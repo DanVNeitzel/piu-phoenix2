@@ -8,19 +8,12 @@
   const minimumSamples = 8;
   const maxTapError = 0.25;
   const maxSpread = 0.045;
-  const travelTime = 1.25;
-  const lanes = [
-    ['dl','DownLeft','Inferior esquerda','↙'], ['ul','UpLeft','Superior esquerda','↖'],
-    ['c','Center','Centro','●'], ['ur','UpRight','Superior direita','↗'],
-    ['dr','DownRight','Inferior direita','↘']
-  ];
-  const sequence = [0,2,3,1,4,2,0,3,4,1,2,0];
+  const travelTime = 0.52;
   const mobile = matchMedia('(max-width:1023px),(orientation:portrait),(pointer:coarse)');
 
-  function arrow(lane, className) {
-    const [id,file,,symbol] = lanes[lane];
-    const art = new URL(`piured-engine/noteskins/PHOENIX2/UHD/${file}%20TapNote%203x2.PNG`,document.baseURI).href;
-    return `<span class="calibration-arrow ${className}" data-lane="${id}" style="--lane:${lane};--arrow-art:url('${art}')" aria-hidden="true">${symbol}</span>`;
+  function arrow(className, hidden = false) {
+    const art = new URL('piured-engine/noteskins/PHOENIX2/UHD/Center%20TapNote%203x2.PNG',document.baseURI).href;
+    return `<span class="calibration-arrow ${className}" style="--arrow-art:url('${art}')" aria-hidden="true"${hidden ? ' hidden' : ''}></span>`;
   }
 
   function median(values) {
@@ -82,7 +75,7 @@
     const stage = document.createElement('section');
     stage.className = 'calibration-stage';
     stage.hidden = true;
-    stage.setAttribute('aria-label','Calibração de áudio com setas');
+    stage.setAttribute('aria-label','Calibração de áudio com a seta central');
     stage.innerHTML = `
       <header class="calibration-stage-header">
         <div><h3>CALIBRAÇÃO DE ÁUDIO</h3><p class="calibration-stage-mode"></p></div>
@@ -90,21 +83,19 @@
         <button type="button" class="settings-secondary calibration-stage-stop">Parar</button>
       </header>
       <div class="calibration-track">
-        <div class="calibration-receptors">${lanes.map((_,i)=>arrow(i,'calibration-receptor')).join('')}</div>
-        <div class="calibration-notes"></div>
+        ${arrow('calibration-receptor')}
+        ${arrow('calibration-note',true)}
       </div>
       <p class="calibration-stage-status" role="status"></p>
-      <div class="calibration-pads" role="group" aria-label="Controles da calibração">
-        ${lanes.map(([id,,label],i)=>`<button type="button" data-calibration-lane="${id}" aria-label="${label}">${arrow(i,'calibration-pad-arrow')}</button>`).join('')}
-      </div>`;
+      <button type="button" class="calibration-stage-pad" aria-label="Tocar seta central">${arrow('calibration-pad-arrow')}</button>`;
     modalContent.append(stage);
     const stageCount = stage.querySelector('.calibration-stage-count');
     const stageMode = stage.querySelector('.calibration-stage-mode');
     const stageStatus = stage.querySelector('.calibration-stage-status');
     const stageStop = stage.querySelector('.calibration-stage-stop');
-    const noteLayer = stage.querySelector('.calibration-notes');
-    const receptors = [...stage.querySelectorAll('.calibration-receptor')];
-    const pads = [...stage.querySelectorAll('[data-calibration-lane]')];
+    const movingNote = stage.querySelector('.calibration-note');
+    const receptor = stage.querySelector('.calibration-receptor');
+    const pad = stage.querySelector('.calibration-stage-pad');
     const find = selector => card.querySelector(selector);
     const open = find('[data-calibration-open]');
     const flow = find('#settings-calibration-flow');
@@ -143,7 +134,7 @@
       covered.forEach(element=>{element.inert = !stage.hidden;});
       find('.calibration-instructions').hidden = !running && suggestion !== null;
       find('.calibration-instructions').textContent = mobile.matches
-        ? 'Use a mesma saída de áudio da partida. Toque a pista da seta quando ela chegar ao receptor, no ritmo do metrônomo.'
+        ? 'Use a mesma saída de áudio da partida. Toque o botão central quando a seta amarela chegar ao receptor, no ritmo do metrônomo.'
         : 'Use a mesma saída de áudio da partida. Após quatro batidas de preparação, pressione Espaço ou toque no botão a cada batida.';
       find('[data-calibration-current]').textContent = ms(PiuGameSettings.read().offset);
       find('[data-calibration-suggestion]').textContent = suggestion === null ? '—' : ms(suggestion);
@@ -157,9 +148,9 @@
       clearTimeout(previous.countInTimer);
       clearTimeout(previous.endTimer);
       cancelAnimationFrame(previous.animation);
-      noteLayer.replaceChildren();
-      receptors.forEach(receptor=>receptor.classList.remove('is-hit'));
-      pads.forEach(pad=>pad.classList.remove('is-hit','is-wrong'));
+      movingNote.hidden = true;
+      receptor.classList.remove('is-hit');
+      pad.classList.remove('is-hit');
       if (previous.audio.state !== 'closed') previous.audio.close().catch(() => {});
     }
 
@@ -201,18 +192,13 @@
         : timestamp?.performanceTime > 0
           ? Math.min(run.audio.currentTime, timestamp.contextTime + (performance.now() - timestamp.performanceTime) / 1000)
           : run.audio.currentTime;
-      for (const [index,note] of run.notes.entries()) {
-        const remaining = run.beats[index] - clock;
-        note.hidden = remaining > travelTime || remaining < -maxTapError || run.taps.has(index);
-        if (!note.hidden) note.style.top = (18 + remaining / travelTime * 76) + '%';
-      }
-      const flash = run.flash;
-      const active = flash && performance.now() < flash.until;
-      receptors.forEach((receptor,i)=>receptor.classList.toggle('is-hit',!!active && flash.lane === i && flash.hit));
-      pads.forEach((pad,i)=>{
-        pad.classList.toggle('is-hit',!!active && flash.lane === i && flash.hit);
-        pad.classList.toggle('is-wrong',!!active && flash.lane === i && !flash.hit);
-      });
+      const nextBeat = run.beats.find((beat,index)=>!run.taps.has(index) &&
+        beat - clock <= travelTime && beat - clock > travelTime - interval);
+      movingNote.hidden = nextBeat === undefined;
+      if (!movingNote.hidden) movingNote.style.top = (18 + Math.max(0,nextBeat - clock) / travelTime * 76) + '%';
+      const active = performance.now() < run.flashUntil;
+      receptor.classList.toggle('is-hit',active);
+      pad.classList.toggle('is-hit',active);
       run.animation = requestAnimationFrame(()=>animatePlayfield(run));
     }
 
@@ -225,7 +211,7 @@
       let run;
       try {
         if (!Audio) throw new Error('Web Audio indisponível');
-        run = {audio: new Audio(), testing, testOffset: suggestion, currentOffset, taps: new Map(), playfield:mobile.matches};
+        run = {audio: new Audio(), testing, testOffset: suggestion, currentOffset, taps: new Map(), playfield:mobile.matches, flashUntil:0};
         session = run;
         stopMusicPreview();
         stageMode.textContent = testing ? 'TESTE DO OFFSET SUGERIDO' : 'MEDIÇÃO · 100 BPM';
@@ -237,15 +223,11 @@
         const first = run.audio.currentTime + 0.2;
         const leadIn = Array.from({length: countIn}, (_, i) => first + i * interval);
         run.beats = Array.from({length: sampleCount}, (_, i) => first + (i + countIn) * interval);
-        if (run.playfield) {
-          noteLayer.innerHTML = sequence.map(lane=>arrow(lane,'calibration-note')).join('');
-          run.notes = [...noteLayer.children];
-          animatePlayfield(run);
-        }
+        if (run.playfield) animatePlayfield(run);
         leadIn.forEach(at => clickAt(run.audio, at, true));
         run.beats.forEach(at => clickAt(run.audio, at, false));
         run.countInTimer = setTimeout(() => {
-          if (session === run) message(run.playfield ? 'Toque a pista quando a seta chegar ao receptor.'
+          if (session === run) message(run.playfield ? 'Toque o botão central quando a seta chegar ao receptor.'
             : testing ? 'Teste em andamento. Marque cada batida.' : 'Agora marque cada batida.');
         }, Math.max(0, (run.beats[0] - maxTapError - run.audio.currentTime) * 1000));
         const end = run.beats[run.beats.length - 1] + maxTapError;
@@ -262,7 +244,7 @@
       }
     }
 
-    function record(event,lane) {
+    function record(event) {
       if (!session?.beats) return;
       const {audio, beats, taps} = session;
       // Translate the event timestamp into the audio clock without counting handler delay.
@@ -271,11 +253,7 @@
       const index = Math.round((audioTime - beats[0]) / interval);
       const error = audioTime - beats[index];
       if (index < 0 || index >= beats.length || taps.has(index) || Math.abs(error) > maxTapError) return;
-      if (session.playfield) {
-        const hit = lane === sequence[index];
-        session.flash = {lane,hit,until:performance.now() + 145};
-        if (!hit) return;
-      }
+      if (session.playfield) session.flashUntil = performance.now() + 145;
       taps.set(index, error);
       updateProgress();
       if (session.testing) {
@@ -336,19 +314,17 @@
     tap.addEventListener('click', event => {
       if (event.detail === 0) record(event);
     });
-    pads.forEach((pad,lane)=>{
-      pad.addEventListener('pointerdown',event=>{if (event.button === 0) record(event,lane);});
-      pad.addEventListener('click',event=>{if (event.detail === 0) record(event,lane);});
-    });
+    pad.addEventListener('pointerdown',event=>{if (event.isPrimary && event.button === 0) record(event);});
+    pad.addEventListener('click',event=>{if (event.detail === 0) record(event);});
     document.addEventListener('keydown', event => {
       if (!session) return;
-      const lane = session.playfield
-        ? lanes.findIndex(([id])=>getDancePadCurrentValue('l',id)?.toLowerCase() === event.key.toLowerCase())
-        : -1;
-      if (session.playfield ? lane < 0 : event.code !== 'Space') return;
+      const matches = session.playfield
+        ? getDancePadCurrentValue('l','c')?.toLowerCase() === event.key.toLowerCase()
+        : event.code === 'Space';
+      if (!matches) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (!event.repeat) record(event,lane);
+      if (!event.repeat) record(event);
     }, true);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden || !session) return;

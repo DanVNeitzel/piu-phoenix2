@@ -278,11 +278,11 @@ class SelectionBrowserTests(unittest.TestCase):
                     return {started, clicks};
                 }""")
                 self.assertEqual(len(timeline['clicks']), 16)
-                notes = self.page.locator('.calibration-notes .calibration-note')
                 if input_type == 'touch':
                     self.assertTrue(self.page.locator('.calibration-stage').is_visible())
                     self.assertTrue(tap.is_hidden())
-                    self.assertEqual(notes.count(), 12)
+                    self.assertEqual(self.page.locator('.calibration-note').count(), 1)
+                    self.assertEqual(self.page.locator('.calibration-stage button').count(), 2)  # Pad and stop.
                     self.page.evaluate("""() => Promise.all([...document.querySelectorAll('.calibration-receptor')].map(el=>{
                       const image = new Image();
                       image.src = getComputedStyle(el).backgroundImage.slice(5,-2);
@@ -294,13 +294,11 @@ class SelectionBrowserTests(unittest.TestCase):
                     if input_type == 'keyboard':
                         self.page.keyboard.press('Space')
                     else:
-                        lane = notes.nth(index).get_attribute('data-lane')
                         event = {'pointerType':'touch','isPrimary':True,'button':0}
                         if index == 0:
-                            wrong_lane = 'ul' if lane != 'ul' else 'dr'
-                            self.page.locator('[data-calibration-lane="'+wrong_lane+'"]').dispatch_event('pointerdown',event)
+                            self.page.keyboard.press('Q')
                             self.assertEqual(self.page.locator('.calibration-stage-count').inner_text(),'0 / 12')
-                        self.page.locator('[data-calibration-lane="'+lane+'"]').dispatch_event('pointerdown',event)
+                        self.page.get_by_role('button',name='Tocar seta central').dispatch_event('pointerdown',event)
                         self.assertEqual(self.page.locator('.calibration-stage-count').inner_text(),str(index+1)+' / 12')
                 self.page.clock.fast_forward(10000)
                 self.assertEqual(self.page.evaluate('calibrationAudio.at(-1).state'), 'closed')

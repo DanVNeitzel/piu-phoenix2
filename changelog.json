@@ -1,7 +1,13 @@
 {
-  "version": "0.8.92",
+  "version": "0.8.93",
   "date": "2026-11-28",
   "updates": [
+    {
+      "category": "Calibração com uma única seta",
+      "items": [
+        "A medição e o teste da calibração no celular usam apenas a seta central amarela, com um único receptor e botão de toque."
+      ]
+    },
     {
       "category": "Calibração de áudio com setas no celular",
       "items": [
