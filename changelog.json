@@ -1,7 +1,13 @@
 {
-  "version": "0.8.93",
-  "date": "2026-11-28",
+  "version": "0.8.94",
+  "date": "2026-11-29",
   "updates": [
+    {
+      "category": "Correção da tela inicial",
+      "items": [
+        "Corrigida a sobreposição do logo, do texto da versão e do botão de início na transição para a seleção de músicas."
+      ]
+    },
     {
       "category": "Calibração com uma única seta",
       "items": [

@@ -159,14 +159,29 @@ class SelectionBrowserTests(unittest.TestCase):
                     page.mouse.click(6,height/2)
                 expect(ready).to_be_visible()
                 expect(ready).to_have_attribute('src','assets/img/phx2/READY.png')
+                expect(page.locator('#selector')).to_have_count(1)
+                expect(page.locator('#arcade-title .startGameTitle > #btnModalLogin')).to_be_visible()
+                if width < height:
+                    layout = page.evaluate("""() => {
+                      const rect = selector => document.querySelector('#arcade-title '+selector).getBoundingClientRect();
+                      const build = rect('.arcade-build'), logo = rect('.arcade-opening-logo');
+                      const pad = rect('#btnModalLogin'), footer = rect('.arcade-opening-footer');
+                      return [build.bottom <= logo.top, logo.bottom <= pad.top, pad.bottom <= footer.top];
+                    }""")
+                    self.assertEqual(layout,[True,True,True])
                 self.assertFalse(page.evaluate("document.body.classList.contains('arcade-opening-entering')"))
                 glow=page.locator('#btnModalLogin .arcade-pad').evaluate("node=>({filter:getComputedStyle(node).filter,animation:getComputedStyle(node).animationName})")
                 self.assertIn('drop-shadow',glow['filter'])
                 self.assertEqual(glow['animation'],'none')
-                page.locator('#btnModalLogin').click()
+                start = page.locator('#btnModalLogin')
+                if touch:
+                    start.tap()
+                else:
+                    start.click()
                 page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
                 page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
                 expect(ready).to_be_hidden()
+                expect(page.locator('#selector')).to_be_visible()
         self.assertFalse(self.errors)
 
     def aligned(self):
