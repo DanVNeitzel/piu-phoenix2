@@ -4,6 +4,7 @@
   const modal=document.getElementById('confirmPlayModal');
   const byId=id=>document.getElementById(id);
   const playerBar=byId('playerLog'),playerSlot=byId('ps-player-slot'),playerMode=byId('levelUserGame');
+  const commandRail=byId('desktop-options'),commandRailHome=commandRail.parentElement;
   const playerActions=playerBar.querySelectorAll('button[data-bs-toggle="modal"]');
   const playerHome=document.createComment('player bar home');
   playerBar.after(playerHome);
@@ -126,17 +127,6 @@
     state.ssc=sscpath;
     byId('ps-title').textContent=selsong.meta.TITLE || song.name;
     byId('ps-artist').textContent=selsong.meta.ARTIST || '';
-    const commands=PiuGameSettings.read();
-    if(selsong.levels[chart_level].COOP){commands.skin=PiuCoop.noteskin;commands.randomNote=false;}
-    PiuActiveModifiers.render(modal.querySelector('.ps-commands'),commands,{tag:'div',onSelect:openCommand});
-    PiuControlMode.render(byId('ps-control-mode'),commands.touch);
-    byId('ps-speed-kind').textContent=commands.mode==='auto'?'AV':'SPEED';
-    byId('ps-speed').textContent=commands.mode==='auto'?commands.av:'X'+commands.speed;
-    byId('ps-bga').textContent=commands.bga.toUpperCase();byId('ps-rush').textContent=Math.round(commands.rush*100)+'%';
-    byId('ps-bga').parentElement.hidden=commands.bga.toLowerCase()==='on';
-    byId('ps-rush').parentElement.hidden=Number(commands.rush)===1;
-    byId('ps-noteskin').src=PiuGameSettings.skinImage(commands.skin);
-    byId('ps-noteskin').title=commands.randomNote ? 'RANDOM NOTE: tema sorteado ao iniciar a partida' : commands.skin;
     renderCharts();updateChart();renderImage();return true;
   }
   function close() {
@@ -220,12 +210,6 @@
   byId('ps-cancel').addEventListener('click',()=>moveChart(-1));
   byId('ps-next').addEventListener('click',()=>moveChart(1));
   byId('ps-confirm').addEventListener('click',start);
-  const commandGroups=['speed','display','noteskin','rush','touch'];
-  modal.querySelectorAll('.ps-commands>div:not([data-active-modifier])').forEach((control,index)=>{
-    control.dataset.psCommand=commandGroups[index];control.tabIndex=0;
-    control.setAttribute('role','button');control.setAttribute('aria-label','Abrir Command Window: '+commandGroups[index]);
-    control.addEventListener('click',()=>openCommand(commandGroups[index],control));
-  });
   modal.addEventListener('show.bs.modal',event=>{
     state.returnFocus=event.relatedTarget || document.activeElement;
     root.PiuCommand?.close();root.PiuMobileCommand?.close();
@@ -233,6 +217,7 @@
     playerSlot.append(playerBar);
     playerActions.forEach(button=>button.removeAttribute('data-bs-toggle'));
     if(!populate()) {restorePlayerBar();event.preventDefault();return;}
+    modal.append(commandRail);
     setStarting(false);document.body.classList.add('prestart-open');
     commandSequence='';
     if(!returningFromPanel){
@@ -252,6 +237,7 @@
     confirmationVersion++;finishConfirmationSound?.();
     document.body.classList.remove('prestart-open');
     restorePlayerBar();
+    commandRailHome.append(commandRail);
     if(!playerPanel && !state.starting && state.returnFocus?.isConnected) state.returnFocus.focus({preventScroll:true});
     setStarting(false);
   });
@@ -266,9 +252,9 @@
     if(!isOpen() || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('input,select,textarea')) return;
     if(root.PiuCommand?.isOpen() || root.PiuMobileCommand?.isOpen() || document.querySelector('dialog[open]'))return;
     const key=event.key.toLowerCase();
-    const command=event.target.closest('[data-ps-command]');
+    const command=event.target.closest('#desktop-options [data-command-category]');
     if(command && ['enter',' ','s'].includes(key)){
-      event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)openCommand(command.dataset.psCommand,command);return;
+      event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)openCommand(command.dataset.commandCategory,command);return;
     }
     if(['arrowleft','arrowright','arrowup','arrowdown','z','c'].includes(key)) {
       event.preventDefault();event.stopImmediatePropagation();

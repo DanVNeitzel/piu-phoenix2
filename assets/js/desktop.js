@@ -37,8 +37,16 @@
   const frame = document.createElement('div'); frame.className = 'desktop-arcade';
   frame.innerHTML = '<button id="desktop-return" aria-label="Voltar às músicas"><img src="assets/img/phx2/arrow_red_shift_l.png" alt=""></button>' +
     '<button id="desktop-channels-right" aria-label="Selecionar canal" title="Canais"><img src="assets/img/phx2/arrow_red_shift_r.png" alt=""></button><div id="desktop-channel"></div>' +
-    '<div id="desktop-options"><button data-command-category="speed" data-bs-toggle="modal" data-bs-target="#commandWindow" aria-label="Ajustar velocidade"><small>SPEED</small><span id="desktop-speed">1X</span></button><button data-command-category="noteskin" data-bs-toggle="modal" data-bs-target="#commandWindow" aria-label="Ajustar noteskin"><img id="desktop-noteskin" alt="Noteskin atual"></button><button data-command-category="display" data-bs-toggle="modal" data-bs-target="#commandWindow" aria-label="Ajustar fundo"><small>BGA</small><span id="desktop-bga">ON</span></button><button data-command-category="rush" data-bs-toggle="modal" data-bs-target="#commandWindow" aria-label="Ajustar rush"><small>RUSH</small><span id="desktop-rush">100%</span></button><button id="desktop-control-mode" data-command-category="touch" data-bs-toggle="modal" data-bs-target="#commandWindow"></button></div><div id="desktop-footer"></div>';
+    '<aside id="desktop-options" aria-label="Comandos da partida"><button data-command-category="speed" aria-label="Ajustar velocidade"><small>SPEED</small><span id="desktop-speed">1X</span></button><button data-command-category="noteskin" aria-label="Ajustar noteskin"><img id="desktop-noteskin" alt="Noteskin atual"></button><button data-command-category="display" aria-label="Ajustar fundo"><small>BGA</small><span id="desktop-bga">ON</span></button><button data-command-category="rush" aria-label="Ajustar rush"><small>RUSH</small><span id="desktop-rush">100%</span></button><button id="desktop-control-mode" data-command-category="touch"></button></aside><div id="desktop-footer"></div>';
   document.body.append(frame);
+  const commandRail=byId('desktop-options');
+  commandRail.addEventListener('click',event=>{
+    const command=event.target.closest('button[data-command-category]');
+    if(!command)return;
+    const category=command.dataset.commandCategory;
+    if(window.PiuPrestart?.isOpen())window.PiuPrestart.openCommand(category,command);
+    else window.PiuCommand?.open(category,command);
+  });
   const playerMenu = document.createElement('button'); playerMenu.id='mobile-player-menu-trigger'; playerMenu.type='button';
   playerMenu.className='mobile-only'; playerMenu.textContent='☰';playerMenu.setAttribute('aria-label','Menu do jogador');
   playerMenu.setAttribute('data-bs-toggle','modal');playerMenu.setAttribute('data-bs-target','#mobile-player-menu');
@@ -149,7 +157,9 @@
   }
   function updateOptions() {
     const commands=PiuGameSettings.read(), touch=commands.touch;
-    PiuActiveModifiers.render(byId('desktop-options'),commands);
+    const coop = commandRail.closest('#confirmPlayModal') && selsong?.levels[chart_level]?.COOP;
+    if(coop){commands.skin=PiuCoop.noteskin;commands.randomNote=false;}
+    PiuActiveModifiers.render(commandRail,commands);
     if(byId('desktop-control-mode').dataset.touch!==String(touch)){PiuControlMode.render(byId('desktop-control-mode'),touch);byId('desktop-control-mode').dataset.touch=String(touch);}
     const scroll = PiuScroll.state();
     byId('desktop-speed').textContent = scroll.mode === 'auto' ? scroll.target : 'X' + scroll.multiplier;
@@ -158,8 +168,9 @@
     byId('desktop-rush').textContent = Math.round(Number(document.querySelector('.rush-option.focus')?.value || 1) * 100) + '%';
     byId('desktop-bga').parentElement.hidden = byId('desktop-bga').textContent === 'ON';
     byId('desktop-rush').parentElement.hidden = Number(document.querySelector('.rush-option.focus')?.value || 1) === 1;
-    const skin=PiuGameSettings.skinImage(PiuGameSettings.read().skin);
+    const skin=PiuGameSettings.skinImage(commands.skin);
     if(byId('desktop-noteskin').getAttribute('src')!==skin) byId('desktop-noteskin').src=skin;
+    byId('desktop-noteskin').title=commands.randomNote?'RANDOM NOTE: tema sorteado ao iniciar a partida':commands.skin;
     const channelName = currentChannel === 'favorites' ? 'FAVORITES' : songsJson?.children[stageIndex]?.name || 'CARREGANDO BIBLIOTECA';
     byId('desktop-channel').textContent = channelName.replace(/^\d+\s*-\s*/, '') + (channelChartFilter?.level ? ' · LV. ' + channelChartFilter.level : '');
     byId('desktop-channel').title = byId('desktop-channel').textContent;
@@ -204,6 +215,8 @@
   document.addEventListener('piu:levelchange', () => { updateOptions(); if (desktop.matches) byId('level').querySelector('.active')?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); });
   document.addEventListener('click', () => requestAnimationFrame(updateOptions));
   document.addEventListener('piu:settingschange', updateOptions);
+  byId('confirmPlayModal').addEventListener('shown.bs.modal',updateOptions);
+  byId('confirmPlayModal').addEventListener('hidden.bs.modal',()=>queueMicrotask(updateOptions));
   byId('online-song').addEventListener('click', event => {
     const selected = event.target.closest('.listSong:not(.wheel-ghost)');
     if (!selecting() || !selected || Number(selected.dataset.songIndex ?? selected.dataset.idx) !== songIndex ||

@@ -21,10 +21,6 @@
 #confirmPlayModal #ps-player-slot #playerLog{position:absolute}
 #confirmPlayModal #ps-player-slot .levelUser{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #confirmPlayModal .ps-scene{position:relative;min-height:0;overflow:hidden}
-#confirmPlayModal .ps-commands{position:absolute;top:20%;left:var(--safe-l);display:flex;flex-direction:column;gap:5px}
-#confirmPlayModal .ps-commands>div{width:44px;min-height:37px;border:1px solid #b4eb78;border-radius:7px;background:#04130dd9;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:9px;line-height:1}
-#confirmPlayModal .ps-commands strong{font-size:13px}
-#confirmPlayModal .ps-commands img{width:30px;height:30px;object-fit:contain}
 #confirmPlayModal .ps-phase{position:absolute;right:calc(var(--safe-r) + 3px);top:12px;font-size:8px;letter-spacing:1px;color:#779f9c}
 #confirmPlayModal .ps-titlebar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(90deg,#07212e55,#154354ce,#07212e55);border-block:1px solid #195a63;min-width:0;text-align:center;padding:3px 12%}
 #confirmPlayModal .ps-titlebar h1{font:700 clamp(13px,2.4svh,23px)/1.3 numberLevel;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin:0}
@@ -69,8 +65,6 @@
 #confirmPlayModal .ps-screen{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #confirmPlayModal .ps-topbar{flex:0 0 54px;padding:4px 56px 0}
 #confirmPlayModal .ps-scene{flex:1 0 170px;min-height:170px;max-height:29svh}
-#confirmPlayModal .ps-commands{top:20px;gap:4px}
-#confirmPlayModal .ps-commands>div{width:38px;min-height:34px}
 #confirmPlayModal .ps-phase{left:55px;right:auto;font-size:7px;max-width:150px;line-height:1.5;top:8px}
 #confirmPlayModal .ps-titlebar{flex:0 0 64px;padding:7px 10px;gap:5px}
 #confirmPlayModal .ps-titlebar h1{font-size:15px;white-space:normal}
@@ -149,9 +143,6 @@
 #confirmPlayModal .ps-screen:after{top:47%}
 }
 #confirmPlayModal .ps-record-status{display:block;font:8px numberLevel,system-ui;color:#c6d5ba;line-height:1.2;min-height:10px}
-#confirmPlayModal .ps-commands{z-index:2}
-#confirmPlayModal .ps-commands>[role=button]{cursor:pointer}
-#confirmPlayModal .ps-commands>[role=button]:focus-visible{outline:2px solid #eaff8a;outline-offset:3px}
 #confirmPlayModal .ps-phase{color:#c1d8c6}
 #confirmPlayModal .ps-large-level.ps-half>span{font-size:7px}
 #confirmPlayModal .ps-record.ps-last .ps-record-status{color:#c5d2d6}
@@ -168,10 +159,6 @@
 }
 @media(max-height:450px) and (orientation:landscape){
  #confirmPlayModal .ps-scene{overflow:visible}
- #confirmPlayModal .ps-commands{top:8px;display:grid;grid-template-columns:40px 40px;gap:3px;width:83px}
- #confirmPlayModal .ps-commands>div{width:40px;min-height:32px;height:32px;font-size:8px}
- #confirmPlayModal .ps-commands>div strong{font-size:11px}
- #confirmPlayModal .ps-commands img{width:27px;height:27px}
  #confirmPlayModal .ps-record{padding-top:4px;padding-bottom:4px}
  #confirmPlayModal .ps-record h2{margin-bottom:2px}
  #confirmPlayModal .ps-record-data{gap:2px}

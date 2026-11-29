@@ -70,6 +70,5 @@
   body.desktop-song-select .assign_play,body.desktop-channel-select .assign_play{display:none}
   body.desktop-channel-select #desktop-channels-right{display:block}
   body.desktop-channel-select #selector .blockSelectChannel{background:transparent}
-  body.desktop-channel-select #desktop-options{display:none}
   body.desktop-song-select button:focus-visible,body.desktop-channel-select button:focus-visible,body.desktop-song-select a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 }

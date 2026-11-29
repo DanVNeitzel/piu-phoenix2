@@ -58,7 +58,6 @@
  body.arcade-mobile #desktop-options{position:fixed;left:var(--safe-l);right:auto;top:max(70px,calc(env(safe-area-inset-top) + 64px));bottom:calc(var(--safe-b) + var(--bottom-zone) + var(--cover-h) + 8px);width:96px;display:grid;grid-template-columns:44px 44px;align-content:start;gap:4px;overflow-y:auto;scrollbar-width:none;z-index:14;pointer-events:auto}
  body.arcade-mobile #desktop-options button{width:44px;min-height:44px;height:44px;display:flex!important;align-items:center;justify-content:center;flex-direction:column;padding:2px;border:1px solid #95d55c;border-radius:3px;background:#041508;color:#e5f6d6;font:11px numberLevel,system-ui;line-height:1.2;box-shadow:none}
  body.arcade-mobile #desktop-options small{font-size:9px}body.arcade-mobile #desktop-options img{height:34px;width:34px;object-fit:contain}
- body.arcade-mobile.desktop-channel-select #desktop-options{display:none}
  body.arcade-mobile #desktop-footer{position:fixed;bottom:calc(var(--safe-b) + 3px);left:10%;width:80%;text-align:center;color:#eff74f;font:7px numberLevel,system-ui;white-space:nowrap;z-index:14}
  body.arcade-mobile.desktop-channel-select .blockSelectChannel{border:0!important;background:none!important;box-shadow:none}
  body.arcade-mobile.desktop-channel-select #stage{position:fixed;top:82px;left:12px;right:12px;bottom:45px;width:auto!important;height:auto;max-height:none;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:10px;overflow:auto!important;margin:0;padding:6px}

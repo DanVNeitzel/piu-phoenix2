@@ -1,7 +1,13 @@
 {
-  "version": "0.8.94",
+  "version": "0.8.95",
   "date": "2026-11-29",
   "updates": [
+    {
+      "category": "Blocos de comandos nas seleções",
+      "items": [
+        "Os mesmos blocos de comandos aparecem na seleção de músicas, níveis e canais, com visual, ordem e controles compartilhados."
+      ]
+    },
     {
       "category": "Correção da tela inicial",
       "items": [

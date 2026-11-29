@@ -16,7 +16,7 @@
     '<p id="cw-description" role="status" aria-live="polite"></p><span class="visually-hidden" id="cw-instructions">Z e C ou setas esquerda e direita navegam. S ou Enter seleciona. Q, E ou Esc volta ou fecha. Z C Z C Z C abre a janela durante a seleção de música.</span>';
   document.body.append(panel);
   const byId = id => document.getElementById(id);
-  const allowed=()=>document.body.matches('.desktop-song-select,.desktop-channel-select.difficulty-level-select');
+  const allowed=()=>document.body.matches('.desktop-song-select,.desktop-channel-select');
   const groups = [
     {id:'reset', label:'RESET', help:'Reset all commands'},
     {id:'speed', label:'SPEED', help:'Change the note speed'},
@@ -232,7 +232,7 @@
     const host = prestart || document.body;
     if (desktop.matches) {
       host.append(panel);
-      commandRail = prestart ? prestart.querySelector('.ps-commands') : byId('desktop-options');
+      commandRail = byId('desktop-options');
     } else {
       host.append(mobileDialog);
       mobileDialog.append(panel);

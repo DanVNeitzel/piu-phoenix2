@@ -210,6 +210,45 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
 
+    def test_command_blocks_are_shared_across_selection_screens(self):
+        self.load()
+        page = self.page
+        for width,height in [(1280,800),(844,390),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height})
+            page.evaluate("""() => {
+              PiuGameSettings.apply({...PiuGameSettings.read(),speed:4,bga:'dark',autoplay:true});
+              window.testCommandRail = document.getElementById('desktop-options');
+            }""")
+
+            def snapshot():
+                return page.evaluate("""() => {
+                  const rail=document.getElementById('desktop-options');
+                  if (rail!==window.testCommandRail) return null;
+                  return [...rail.querySelectorAll('button:not([hidden])')].map(button=>{
+                    const {x,y,width,height}=button.getBoundingClientRect();
+                    return [button.dataset.commandCategory,x,y,width,height];
+                  });
+                }""")
+
+            songs = snapshot()
+            autoplay = page.locator('#desktop-options [data-active-modifier="autoplay"]')
+            self.assertTrue(autoplay.is_visible())
+            page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
+            expect(page.locator('#confirmPlayModal #desktop-options')).to_be_visible()
+            self.assertEqual(snapshot(),songs)
+            autoplay.click()
+            expect(page.locator('#confirmPlayModal #arcade-command')).to_be_visible()
+            self.assertEqual(page.locator('#arcade-command').get_attribute('data-category'),'autoplay')
+            page.evaluate('PiuCommand.close();PiuPrestart.close();selectChannel(true)')
+            expect(page.locator('body')).to_have_class(re.compile(r'\bdesktop-channel-select\b'))
+            self.assertEqual(snapshot(),songs)
+            autoplay.click()
+            expect(page.locator('#arcade-command')).to_be_visible()
+            self.assertTrue(page.evaluate('PiuChannels.isRootPicker()'))
+            page.evaluate('PiuCommand.close();choiceChannel()')
+            expect(page.locator('body')).to_have_class(re.compile(r'\bdesktop-song-select\b'))
+        self.assertFalse(self.errors)
+
     def test_player_bar_is_shared_by_song_and_level_selection(self):
         self.load()
         page = self.page

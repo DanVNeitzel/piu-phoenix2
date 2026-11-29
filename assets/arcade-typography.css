@@ -9,8 +9,6 @@ body{--arcade-label:clamp(12px,1.65svh,16px);--arcade-small:clamp(11px,1.4svh,14
 #playerLog .exp-text{font-family:system-ui,sans-serif}
 #playerLog :is(#playerSettings,#playerHistory,#playerDetails){color:#fff;padding:0}
 #confirmPlayModal .ps-corner span{font-size:var(--arcade-small)}
-#confirmPlayModal .ps-commands>div{width:clamp(52px,6.8svh,66px);min-height:46px;font-size:var(--arcade-small);line-height:1.15}
-#confirmPlayModal .ps-commands strong{font-size:var(--arcade-label)}
 #confirmPlayModal .ps-phase{font-size:var(--arcade-small);letter-spacing:.3px}
 #confirmPlayModal .ps-titlebar h1{font-size:var(--arcade-title);line-height:1.15}
 #confirmPlayModal .ps-titlebar p{font-size:var(--arcade-label);line-height:1.2}
@@ -52,7 +50,6 @@ body{--arcade-label:clamp(12px,1.65svh,16px);--arcade-small:clamp(11px,1.4svh,14
  #confirmPlayModal .ps-orb{font-size:20px}
 }
 @media(orientation:portrait){
- #confirmPlayModal .ps-commands>div{width:48px;min-height:40px}
  #confirmPlayModal .ps-record{height:148px}
  #confirmPlayModal .ps-record h2{font-size:11px;margin-bottom:5px}
  #confirmPlayModal .ps-record .ps-score{font-size:19px}
@@ -73,9 +70,6 @@ body{--arcade-label:clamp(12px,1.65svh,16px);--arcade-small:clamp(11px,1.4svh,14
  #confirmPlayModal .ps-focus{left:40%;width:20%;justify-content:flex-end;padding-bottom:4px}
  #confirmPlayModal .ps-center-prompt{left:50%;transform:translateX(-50%);top:-12px}
  #confirmPlayModal .ps-focus:after{display:none}
- #confirmPlayModal .ps-commands{grid-template-columns:48px 48px;width:99px}
- #confirmPlayModal .ps-commands>div{width:48px;min-height:34px;height:34px;font-size:10px}
- #confirmPlayModal .ps-commands>div strong{font-size:12px}
  #confirmPlayModal .ps-record h2{font-size:10px;margin-bottom:2px}
  #confirmPlayModal .ps-record .ps-score{font-size:16px;padding-block:1px}
  #confirmPlayModal .ps-record-data{gap:2px}
