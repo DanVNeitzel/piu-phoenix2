@@ -1,7 +1,13 @@
 {
-  "version": "0.8.91",
+  "version": "0.8.92",
   "date": "2026-11-28",
   "updates": [
+    {
+      "category": "Calibração de áudio com setas no celular",
+      "items": [
+        "A calibração guiada no celular usa cinco pistas, receptores e uma sequência de setas ao ritmo do metrônomo. A sugestão ainda pode ser testada antes de salvar."
+      ]
+    },
     {
       "category": "Navegação do Command Window",
       "items": [
