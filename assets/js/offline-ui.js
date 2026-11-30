@@ -1,5 +1,20 @@
 /* Adapt the original Phoenix interface to local play without account requests. */
 'use strict';
+function renderPlayerAbility(records) {
+  const {total} = LocalRecords.ability(records);
+  const rank = LocalRecords.abilityRank(total);
+  const points = total.toLocaleString('pt-BR');
+  const badge = document.getElementById('playerAbilityBadge');
+  const icon = document.getElementById('playerAbilityRank');
+  document.getElementById('playerAbilityPoints').textContent = points;
+  document.getElementById('playerAbilityUnranked').hidden = !!rank;
+  icon.hidden = !rank;
+  if (rank) icon.src = rank.icon;
+  else icon.removeAttribute('src');
+  const description = `Habilidade local, ${points} pontos, ${rank?.label || 'sem faixa'}`;
+  badge.setAttribute('aria-label', description);
+  badge.title = description;
+}
 function getInfoPlayer() {
   const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   ['nameUserGame','nameUserLogin','nameUser'].forEach(id => text(id, 'PIUWeb'));
@@ -14,6 +29,7 @@ function getInfoPlayer() {
   });
   let records = [];
   try { records = LocalRecords.read(); } catch (error) { showNotification('Não foi possível ler os recordes locais.', 'error'); }
+  renderPlayerAbility(records);
   text('singleTotalScore', formatMilhar(records.filter(r => r.type === 'pump-single').reduce((sum,r) => sum + r.score, 0)));
   text('doubleTotalScore', formatMilhar(records.filter(r => r.type !== 'pump-single').reduce((sum,r) => sum + r.score, 0)));
   const plates = {perfect_game:'PG',ultimate_game:'UG',extreme_game:'EG',superb_game:'SG',marvelous_game:'MG',talented_game:'TG',rough_game:'RG',fair_game:'FG'};

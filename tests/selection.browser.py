@@ -188,9 +188,11 @@ class SelectionBrowserTests(unittest.TestCase):
                 else:
                     page.evaluate('loginContinue(false)')
                     expect(page.locator('#desktop-options [data-command-category="speed"]')).to_be_visible()
+                    expect(page.locator('#playerAbilityBadge')).to_be_hidden()
                     for key in 'zqsecesqz':
                         page.keyboard.press(key)
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+                expect(page.locator('#playerAbilityBadge')).to_be_visible()
                 expect(levels).to_have_count(5)
                 self.assertIn('Circle_Single_Diff_Eval',levels.first.evaluate("node=>getComputedStyle(node,'::after').backgroundImage"))
                 expect(page.locator('#desktop-options')).to_be_visible()
@@ -340,6 +342,33 @@ class SelectionBrowserTests(unittest.TestCase):
                 page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
                 expect(ready).to_be_hidden()
                 expect(page.locator('#selector')).to_be_visible()
+        self.assertFalse(self.errors)
+
+    def test_player_bar_places_ability_points_above_rank_beside_the_avatar(self):
+        self.load()
+        badge=self.page.locator('#playerAbilityBadge')
+        expect(badge).to_have_attribute('aria-label','Habilidade local, 0 pontos, sem faixa')
+        self.page.evaluate("""() => {
+          const {record}=createSingleConfig();
+          LocalRecords.merge([{...record,score:1000000,combo:100,grade:'SSS+',date:new Date().toISOString()}]);
+          getInfoPlayer();
+        }""")
+        expect(badge).to_have_attribute('aria-label','Habilidade local, 80 pontos, Faixa local 1')
+        self.page.wait_for_function("document.getElementById('playerAbilityRank').naturalWidth > 0")
+        for width,height in [(1280,800),(844,390),(568,320),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for surface in ('songs','levels'):
+                if surface=='levels':
+                    self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
+                self.assertTrue(self.page.evaluate("""() => {
+                  const rect=id=>document.getElementById(id).getBoundingClientRect();
+                  const bar=rect('playerLog'), badge=rect('playerAbilityBadge'), avatar=rect('profileUserGame');
+                  const points=rect('playerAbilityPoints'), rank=document.querySelector('.player-ability-mark').getBoundingClientRect();
+                  return badge.width>0 && rank.height>0 && points.bottom<=rank.top+.5 &&
+                    badge.right<=avatar.left && badge.top>=bar.top && badge.bottom<=bar.bottom &&
+                    badge.left>=0 && avatar.right<=bar.right;
+                }"""),(width,height,surface))
+            self.page.evaluate('PiuPrestart.close()')
         self.assertFalse(self.errors)
 
     def aligned(self):

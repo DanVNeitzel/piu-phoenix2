@@ -1,7 +1,19 @@
 {
-  "version": "0.8.103",
+  "version": "0.8.105",
   "date": "2026-11-30",
   "updates": [
+    {
+      "category": "Habilidade na barra do jogador",
+      "items": [
+        "O indicador de habilidade ao lado do avatar aparece apenas no Full Mode."
+      ]
+    },
+    {
+      "category": "Habilidade na barra do jogador",
+      "items": [
+        "A barra do jogador mostra os pontos de Habilidade local acima do emblema da faixa, à esquerda do avatar."
+      ]
+    },
     {
       "category": "Velocidade no Basic Mode",
       "items": [
