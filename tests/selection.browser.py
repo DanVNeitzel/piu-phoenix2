@@ -59,6 +59,11 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == '/piu-songs/songs.json':
             data=catalog(self.server.empty)
+            if self.server.phoenix_pack:
+                pack={'name':'22-PHOENIX 2','path':'./Songs/22-PHOENIX 2','children':[track(10),track(11)]}
+                if self.server.phoenix_pack == 'with-id':
+                    pack['channelId']='phoenix2'
+                data['children'][0]['children'].append(pack)
             if self.server.difficulty_style:
                 mode={'pump-single':'single','pump-double':'double','pump-halfdouble':'half-double'}[self.server.difficulty_style]
                 data['children'][0]['children'][3]={'name':'Difficulty Zone '+mode,'channelId':'difficulty-'+mode,'children':[track(i) for i in range(4)]}
@@ -128,6 +133,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.server.difficulty_style = None
         self.server.meter = 8
         self.server.mode_charts = False
+        self.server.phoenix_pack = None
         self.server.index_requests = []
         self.server.index_delay = 0
         self.server.index_error = 0
@@ -190,6 +196,25 @@ class SelectionBrowserTests(unittest.TestCase):
                 expect(page.locator('#desktop-options')).to_be_visible()
                 page.reload()
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+
+    def test_basic_catalog_loads_phoenix_2_by_id_or_folder_name(self):
+        for kind in ('with-id','legacy'):
+            self.server.phoenix_pack = kind
+            with self.browser.new_context() as context:
+                context.route('https://**/*',lambda route:route.abort())
+                context.add_init_script("localStorage.setItem('piu_last_channel_id','arcade-mix')")
+                page=context.new_page()
+                page.goto(self.origin+'/index.html?library=local')
+                page.wait_for_function('chart_level!==null')
+                self.assertEqual(page.evaluate('createSingleConfig().selection.channelName'),'22-PHOENIX 2')
+                self.assertEqual(page.evaluate('selsong.meta.TITLE'),'Test 10')
+                self.assertEqual(page.evaluate("localStorage.getItem('piu_last_channel_id')"),'arcade-mix')
+                page.evaluate('changeOnlineSong(1)')
+                expect(page.locator('#t')).to_have_text('Test 11')
+                page.reload()
+                page.wait_for_function('chart_level!==null')
+                self.assertEqual(page.evaluate('selsong.meta.TITLE'),'Test 11')
+                self.assertEqual(page.evaluate("localStorage.getItem('piu_last_channel_id')"),'arcade-mix')
 
     def test_basic_level_selection_keeps_large_choices_and_controls_inside_the_viewport(self):
         self.server.mode_charts = True

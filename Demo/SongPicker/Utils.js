@@ -563,7 +563,10 @@ async function changeOnlineSong(i, preferredChart = null) {
   songLoadController?.abort();
   const controller = songLoadController = new AbortController();
   localStorage.setItem('last_song', i);
-  if (currentChannel !== 'favorites') localStorage.setItem('piu_last_song_key',PiuLibrary.songKey(entry));
+  if (currentChannel !== 'favorites') {
+    const songKey = window.PiuModes?.isBasic() ? 'piu_basic_last_song_key' : 'piu_last_song_key';
+    localStorage.setItem(songKey,PiuLibrary.songKey(entry));
+  }
   clear('level'); chart_level = null; selsong = null;
   document.getElementById('song-coop-link')?.remove();
   songIndex = i; song = entry;
@@ -663,7 +666,7 @@ async function change_stage(i, selectedSong = 0, selection = null) {
   resetSongSelection();
   document.querySelector('.favorite-unavailable')?.remove();
   localStorage.setItem('last_stage', i);
-  localStorage.setItem('piu_last_channel_id',stage.channelId || stage.path);
+  if (!window.PiuModes?.isBasic()) localStorage.setItem('piu_last_channel_id',stage.channelId || stage.path);
   clear('online-song');
   currentChannel = null; // Resetar canal ao mudar de stage normal
   imageMusic = ''; // Resetar imageMusic para evitar valores antigos
@@ -959,12 +962,16 @@ async function readSongList() {
     const sameCatalog = localStorage.getItem('piu_catalog_source') === resources;
     if(returnSelection?.library && returnSelection.library!==resources)returnSelection=null;
     const returnStage=returnSelection ? songsJson.children.findIndex(stage=>(returnSelection.channelId && (stage.channelId || stage.path)===returnSelection.channelId) || stage.name===returnSelection.channelName) : -1;
-    const savedStage = returnStage>=0 ? returnStage : PiuLibrary.initialStage(songsJson,sameCatalog && !window.PiuModes?.isBasic() ? localStorage.getItem('piu_last_channel_id') : null);
-    const savedKey = returnSelection?.songKey || (sameCatalog ? localStorage.getItem('piu_last_song_key') : null);
-    const savedSong = songsJson.children[savedStage]?.children.findIndex(entry => PiuLibrary.songKey(entry) === savedKey) ?? 0;
+    const basic = window.PiuModes?.isBasic();
+    const preferredChannel = basic ? 'phoenix2' : sameCatalog ? localStorage.getItem('piu_last_channel_id') : null;
+    const defaultStage = PiuLibrary.initialStage(songsJson,preferredChannel);
+    const restoreSelection = returnStage >= 0 && (!basic || returnStage === defaultStage);
+    const initialStage = restoreSelection ? returnStage : defaultStage;
+    const songKey = basic ? 'piu_basic_last_song_key' : 'piu_last_song_key';
+    const savedKey = (restoreSelection ? returnSelection.songKey : null) || (sameCatalog ? localStorage.getItem(songKey) : null);
+    const savedSong = songsJson.children[initialStage]?.children.findIndex(entry => PiuLibrary.songKey(entry) === savedKey) ?? 0;
     localStorage.setItem('piu_catalog_source', resources);
-    const initialStage=songsJson.children[savedStage] ? savedStage : 0;
-    if(channelSongCount(initialStage))await change_stage(initialStage,savedSong,returnStage>=0?returnSelection:null);
+    if(channelSongCount(initialStage))await change_stage(initialStage,savedSong,restoreSelection?returnSelection:null);
     else {
       resetSongSelection();stageIndex=null;channelChartFilter=null;
       blockSelectSong.classList.add('hide');btnSelectMusic.classList.add('hide');

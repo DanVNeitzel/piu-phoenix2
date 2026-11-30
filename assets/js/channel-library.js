@@ -136,7 +136,9 @@
   }
   function initialStage(catalog, savedId) {
     const stages = catalog.children || [];
-    const saved = stages.findIndex(stage => (stage.channelId || stage.path) === savedId && songCount(stage,catalog)>0);
+    const saved = stages.findIndex(stage => savedId &&
+      ((stage.channelId || stage.path) === savedId || (!stage.channelId && channelNames[normalize(stage.name)] === savedId)) &&
+      songCount(stage,catalog)>0);
     if (saved >= 0) return saved;
     const arcade = stages.findIndex(stage => stage.channelId === 'arcade-mix' && songCount(stage)>0);
     return arcade >= 0 ? arcade : Math.max(0,stages.findIndex(stage => stage.children.some(song => songKey(song))));

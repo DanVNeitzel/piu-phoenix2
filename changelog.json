@@ -1,7 +1,13 @@
 {
-  "version": "0.8.101",
+  "version": "0.8.102",
   "date": "2026-11-30",
   "updates": [
+    {
+      "category": "Catálogo do Basic Mode",
+      "items": [
+        "As músicas da pasta 22-PHOENIX 2 formam o catálogo inicial do Basic Mode."
+      ]
+    },
     {
       "category": "Seleção de níveis no Basic Mode",
       "items": [
