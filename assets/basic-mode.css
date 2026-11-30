@@ -180,3 +180,40 @@ body[data-play-mode="basic"] #title-full-mode,
 }
 #full-mode-sequence li.is-next {border-color:var(--basic-highlight)}
 #full-mode-sequence li.is-complete {background:var(--basic-gold);color:#2b1b05}
+
+body[data-play-mode="basic"] #desktop-options button:not([data-command-category="speed"]),
+body[data-play-mode="basic"] #arcade-command #cw-tabs {
+  display: none !important;
+}
+body[data-play-mode="basic"] #desktop-options [data-command-category="speed"] {
+  border-color: var(--basic-gold);
+  background: #211a0cea;
+  color: var(--basic-highlight);
+}
+body[data-play-mode="basic"] #arcade-command {
+  border-color: var(--basic-gold);
+  background: #221a0df5;
+  box-shadow: 0 0 12px #ecbb4b88;
+}
+body[data-play-mode="basic"] #arcade-command :is(#cw-readout, #cw-description, .cw-item) {
+  border-color: var(--basic-border);
+  background: #342711;
+  color: var(--basic-highlight);
+  box-shadow: none;
+}
+body[data-play-mode="basic"] #arcade-command .cw-item.is-current {
+  border-color: var(--basic-gold);
+  background: #634611;
+}
+body[data-play-mode="basic"] #arcade-command :is(.cw-heading h2, #cw-readout strong, #cw-close) {
+  color: var(--basic-highlight);
+  text-shadow: none;
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  body[data-play-mode="basic"] #arcade-command {height:clamp(205px, 28vh, 265px)}
+}
+@media (max-width: 1023px), (orientation: portrait) {
+  body[data-play-mode="basic"] #mobile-command {
+    height:min(220px, calc(100dvh - var(--cw-safe-top) - var(--cw-safe-bottom)));
+  }
+}

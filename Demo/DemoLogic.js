@@ -67,10 +67,11 @@ function createSingleConfig(settings = null) {
         showNotification('Selecione uma música com áudio e uma dificuldade.', 'error'); return null;
     }
     const level = selsong.levels[chart_level];
+    const basic = window.PiuModes?.isBasic();
     const scroll = PiuScroll.resolve(selsong, chart_level, document.querySelector('.rush-option.focus').value);
     const gameSettings = PiuGameSettings.read();
     const config = {
-        playMode: window.PiuModes?.isBasic() ? 'basic' : 'full',
+        playMode: basic ? 'basic' : 'full',
         basicDifficulty: window.PiuModes?.difficulty(chart_level),
         speed: scroll.speed, scrollMode:scroll.mode, autoVelocity:scroll.target, referenceBpm:scroll.referenceBpm,
         bga: document.querySelector('.bga-option.focus').value,
@@ -98,7 +99,10 @@ function createSingleConfig(settings = null) {
             banner_path:imgpath ? libraryUrl(imgpath) : '',
             background_path:libraryUrl(song.children.find(f => /(?:_B|background)\.(png|jpe?g|webp)$/i.test(f.name))?.path || imgpath || songBanner(song)) }
     };
-    if (settings) {
+    if (basic) {
+        Object.assign(config,{bga:'on',vanish:false,fd:false,hj:false,randomNote:false,autoplay:false,noteTiming:'off',
+            playback:1,noteskin:'PHOENIX2'});
+    } else if (settings) {
         config.autoplay = settings.autoplay === true;
         config.noteTiming = settings.noteTiming ?? config.noteTiming;
         Object.assign(config, {scrollMode:settings.mode,autoVelocity:settings.av,noteskin:settings.skin,
@@ -118,7 +122,7 @@ function play() {
     if (!config) return false;
     try {
         // Check availability before starting a song.
-        localStorage.setItem('last_bga', config.bga);
+        if (config.playMode !== 'basic') localStorage.setItem('last_bga', config.bga);
         sessionStorage.setItem('piu_single_config', JSON.stringify(config));
     } catch(error) { showNotification('Não foi possível acessar o armazenamento local.', 'error'); return false; }
     stopMusicPreview(); resetAudio();

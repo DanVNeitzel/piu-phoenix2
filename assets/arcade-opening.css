@@ -109,7 +109,6 @@ body.arcade-opening-entering .container-mob-title .arcade-opening-logo{animation
  margin:0;padding:9px 14px;border:1px solid #aee46c;border-radius:4px;background:#122e1a;color:#e8ffa9;
  text-align:center;font:700 14px/1.25 system-ui;pointer-events:none
 }
-body[data-play-mode=basic] #desktop-options{display:none!important}
 @media(orientation:portrait){
  #title-full-mode{right:50%;transform:translateX(50%);bottom:max(35px,calc(env(safe-area-inset-bottom) + 24px))}
 }

@@ -187,7 +187,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     page.evaluate('loginContinue(false)')
                 else:
                     page.evaluate('loginContinue(false)')
-                    expect(page.locator('#desktop-options')).to_be_hidden()
+                    expect(page.locator('#desktop-options [data-command-category="speed"]')).to_be_visible()
                     for key in 'zqsecesqz':
                         page.keyboard.press(key)
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
@@ -215,6 +215,54 @@ class SelectionBrowserTests(unittest.TestCase):
                 page.wait_for_function('chart_level!==null')
                 self.assertEqual(page.evaluate('selsong.meta.TITLE'),'Test 11')
                 self.assertEqual(page.evaluate("localStorage.getItem('piu_last_channel_id')"),'arcade-mix')
+
+    def test_basic_command_window_only_changes_its_own_speed(self):
+        for width,height,touch in [(1280,800,False),(844,390,True),(390,844,True)]:
+            with self.browser.new_context(viewport={'width':width,'height':height},has_touch=touch) as context:
+                context.route('https://**/*',lambda route:route.abort())
+                context.add_init_script("""(() => {
+                  for (const [key,value] of Object.entries({last_speed:'4',piu_autoplay:'true',last_playback:'1.2',
+                    piu_scroll_mode:'auto',piu_note_timing:'ms'})) localStorage.setItem(key,value);
+                })()""")
+                page=context.new_page()
+                page.goto(self.origin+'/index.html?library=local')
+                page.wait_for_function('chart_level!==null')
+                page.evaluate('loginContinue(false)')
+                rail=page.locator('#desktop-options')
+                expect(rail.locator('button:visible')).to_have_count(1)
+                expect(rail.locator('#desktop-speed')).to_have_text('X2')
+                self.assertEqual(page.evaluate("""() => {
+                  const {speed,scrollMode,autoplay,playback,noteTiming}=createSingleConfig();
+                  return [speed,scrollMode,autoplay,playback,noteTiming];
+                }"""),[2,'multiplier',False,1,'off'])
+                page.evaluate("PiuCommand.open('autoplay')")
+                self.assertFalse(page.evaluate('PiuCommand.isOpen()'))
+                rail.locator('[data-command-category="speed"]').click()
+                panel=page.locator('#arcade-command')
+                expect(panel).to_be_visible()
+                expect(panel).to_have_attribute('data-category','speed')
+                expect(panel.locator('#cw-tabs button')).to_have_count(0)
+                expect(panel.locator('#cw-readout strong')).to_have_text('2X')
+                panel.locator('#cw-choices').get_by_text('2.5X',exact=True).click()
+                panel.locator('#cw-choices').get_by_text('3X',exact=True).click()
+                panel.locator('#cw-choices .is-current').click()
+                expect(panel.locator('#cw-readout strong')).to_have_text('3X')
+                panel.locator('#cw-close').click()
+                self.assertEqual(page.evaluate('createSingleConfig().speed'),3)
+                self.assertEqual(page.evaluate("localStorage.getItem('last_speed')"),'4')
+                page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
+                rail.locator('[data-command-category="speed"]').click()
+                expect(panel.locator('#cw-readout strong')).to_have_text('3X')
+                panel.locator('#cw-close').click()
+                page.locator('#ps-back').click()
+                page.reload()
+                page.wait_for_function('chart_level!==null')
+                self.assertEqual(page.evaluate('PiuScroll.state().multiplier'),3)
+                for key in 'zqsecesqz':
+                    page.keyboard.press(key)
+                expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+                self.assertEqual(page.evaluate('PiuScroll.state().mode'),'auto')
+                self.assertEqual(page.evaluate('PiuScroll.state().multiplier'),4)
 
     def test_basic_level_selection_keeps_large_choices_and_controls_inside_the_viewport(self):
         self.server.mode_charts = True

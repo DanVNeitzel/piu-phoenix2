@@ -2,7 +2,14 @@
 (function (root) {
   'use strict';
   const changed = () => document.dispatchEvent(new Event('piu:settingschange'));
+  const basicSpeedKey = 'piu_basic_speed';
+  let basicSpeed = 2;
+  try {
+    const savedBasicSpeed = Number(sessionStorage.getItem(basicSpeedKey));
+    if (savedBasicSpeed > 0 && savedBasicSpeed <= 20) basicSpeed = savedBasicSpeed;
+  } catch (_) {}
   function state() {
+    if (root.PiuModes?.isBasic()) return {mode:'multiplier',multiplier:basicSpeed,target:300};
     const multiplier = Number(document.querySelector('.speed-option.focus')?.value || localStorage.getItem('last_speed') || 1);
     const target = Number(localStorage.getItem('piu_auto_velocity')) || 300;
     return {mode:localStorage.getItem('piu_scroll_mode') === 'auto' ? 'auto' : 'multiplier', multiplier,
@@ -11,6 +18,12 @@
   function setMultiplier(value) {
     const multiplier = Number(value);
     if (!Number.isFinite(multiplier) || multiplier <= 0 || multiplier > 20) return;
+    if (root.PiuModes?.isBasic()) {
+      basicSpeed = multiplier;
+      try { sessionStorage.setItem(basicSpeedKey,String(multiplier)); } catch (_) {}
+      changed();
+      return;
+    }
     const buttons = [...document.querySelectorAll('.speed-option')];
     buttons.forEach(button => button.classList.toggle('focus', Number(button.value) === multiplier));
     // The +0.5 command may create values outside the original preset buttons.
@@ -25,6 +38,7 @@
     localStorage.setItem('piu_scroll_mode', 'multiplier'); changed();
   }
   function setAutoVelocity(value) {
+    if (root.PiuModes?.isBasic()) return;
     const number = Number(value);
     if (!Number.isFinite(number)) return;
     localStorage.setItem('piu_auto_velocity', String(Math.max(1, Math.min(2000, Math.round(number)))));

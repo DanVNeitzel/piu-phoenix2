@@ -1,7 +1,14 @@
 {
-  "version": "0.8.102",
+  "version": "0.8.103",
   "date": "2026-11-30",
   "updates": [
+    {
+      "category": "Velocidade no Basic Mode",
+      "items": [
+        "Uma sessão nova começa em X2. A Command Window do Basic Mode oferece somente a velocidade das notas.",
+        "A velocidade ajustada no Basic Mode é salva na aba, separada das preferências do Full Mode."
+      ]
+    },
     {
       "category": "Catálogo do Basic Mode",
       "items": [

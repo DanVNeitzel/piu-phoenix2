@@ -16,7 +16,8 @@
     '<p id="cw-description" role="status" aria-live="polite"></p><span class="visually-hidden" id="cw-instructions">Z e C ou setas esquerda e direita navegam. S ou Enter seleciona. Q, E ou Esc volta ou fecha. Z C Z C Z C abre a janela durante a seleção de música.</span>';
   document.body.append(panel);
   const byId = id => document.getElementById(id);
-  const allowed=()=>!window.PiuModes?.isBasic() && document.body.matches('.desktop-song-select,.desktop-channel-select');
+  const basic=()=>window.PiuModes?.isBasic();
+  const allowed=()=>document.body.matches(basic() ? '.desktop-song-select' : '.desktop-song-select,.desktop-channel-select');
   const groups = [
     {id:'reset', label:'RESET', help:'Reset all commands'},
     {id:'speed', label:'SPEED', help:'Change the note speed'},
@@ -96,7 +97,7 @@
         }},
       ];
       case 'speed': return PiuGameSettings.options().speeds
-        .concat(desktop.matches ? [] : PiuScroll.state().multiplier)
+        .concat(desktop.matches && !basic() ? [] : PiuScroll.state().multiplier)
         .filter((speed,index,speeds)=>speeds.indexOf(speed)===index)
         .sort((a,b)=>a-b)
         .map(speed => ({label:speed + 'X', value:String(speed),
@@ -166,6 +167,7 @@
     option?.apply(); feedback = option?.help || ''; render();
   }
   function back() {
+    if (basic()) {close();return;}
     if (commandModifier) { PiuCommandAudio.play('move'); const modifier = commandModifier, label = modifier.toUpperCase(); commandModifier = null; cursor = options().findIndex(item => item.value === modifier || item.label === label); feedback = ''; render(); return; }
     if (detail) { PiuCommandAudio.play('move'); detail = false; feedback = ''; render(); }
     else close();
@@ -193,7 +195,9 @@
   function render() {
     if (!opened) return;
     panel.dataset.view = detail ? 'detail' : 'category'; panel.dataset.category = group().id;
-    byId('cw-back').hidden = !detail;
+    byId('cw-back').hidden = !detail || basic();
+    const tabs = byId('cw-tabs');
+    tabs.hidden = basic();
     const readout = byId('cw-readout'); readout.replaceChildren();
     if (detail) {
       const label = document.createElement('span');
@@ -221,7 +225,8 @@
       readout.append(value);
       if (slider) readout.append(slider);
       wheel(byId('cw-choices'),options(),cursor, delta => delta === 0 ? apply() : move(delta));
-      wheel(byId('cw-tabs'),groups,category, delta => {
+      if (basic()) tabs.replaceChildren();
+      else wheel(tabs,groups,category, delta => {
         PiuCommandAudio.play('move');
         category = (category + delta + groups.length) % groups.length;
         commandModifier = null;
@@ -235,7 +240,7 @@
   }
   function open(id = 'speed', trigger) {
     commandModifier = null;
-    if (!allowed()) return;
+    if (!allowed() || (basic() && id !== 'speed')) return;
     returnFocus = trigger || document.activeElement;
     const prestart=document.querySelector('#confirmPlayModal.show');
     const host = prestart || document.body;
@@ -255,7 +260,8 @@
     category = Math.max(0,groups.findIndex(item => item.id === id));
     detail = false; feedback = ''; opened = true; panel.hidden = false;
     document.body.classList.add('command-panel-open');
-    render();
+    if (basic()) begin(false);
+    else render();
     if (!desktop.matches && !mobileDialog.open) mobileDialog.showModal();
     panel.focus({preventScroll:true});
   }
@@ -303,6 +309,7 @@
   panel.addEventListener('wheel',event => { if(!desktop.matches)return;event.preventDefault();event.stopPropagation();move(event.deltaY > 0 ? 1 : -1); },{passive:false});
   document.addEventListener('show.bs.modal',event => { if (event.target !== original) close(); });
   document.addEventListener('piu:settingschange',render);
+  document.addEventListener('piu:playmodechange',close);
   document.addEventListener('keydown',event => {
     if (!opened || document.querySelector('dialog[open]:not(#mobile-command)') || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (event.target.tagName === 'INPUT') {
