@@ -1,0 +1,182 @@
+body[data-play-mode="basic"], #performance[data-play-mode="basic"] {
+  --basic-gold: #ffdf50;
+  --basic-highlight: #fff3a4;
+  --basic-border: #af8c32;
+}
+
+[data-basic-difficulty] {
+  --basic-rim: #fff2a1;
+  --basic-orb: radial-gradient(circle at 36% 24%, #957c27, #756019 30%, #342701 65%, #d7a838 83%, #402700 94%);
+}
+[data-basic-difficulty="EASY"] {
+  --basic-rim: #9bd5ff;
+  --basic-orb: radial-gradient(circle at 36% 24%, #387cd9, #22599f 30%, #0a2248 65%, #358bf3 83%, #091b41 94%);
+}
+[data-basic-difficulty="HARD"] {
+  --basic-rim: #ff9c81;
+  --basic-orb: radial-gradient(circle at 36% 24%, #c85a49, #9d291f 30%, #420c08 65%, #e83e2c 83%, #340806 94%);
+}
+
+body[data-play-mode="basic"] #selector #level .listStep[data-basic-difficulty]::after,
+body[data-play-mode="basic"] #confirmPlayModal .ps-orb[data-basic-difficulty]::after {
+  border: 1px solid var(--basic-rim);
+  border-radius: 50%;
+  background: var(--basic-orb);
+  filter: none;
+}
+body[data-play-mode="basic"] #selector #level .listStep[data-basic-difficulty] {
+  position: relative;
+  padding-top: .35em !important;
+}
+.basic-orb-label {
+  position: absolute;
+  inset: 12% 0 auto;
+  color: #fff;
+  text-align: center;
+  font: italic 700 clamp(6px,1.5svh,12px)/1 numberLevel,system-ui;
+  text-shadow: 0 1px 2px #0c0a08, 0 0 2px #0c0a08;
+  pointer-events: none;
+}
+body[data-play-mode="basic"] #selector #level .listStep.active {
+  outline: 2px solid var(--basic-highlight);
+  outline-offset: 2px;
+  box-shadow: 0 0 9px #ffbe365c;
+}
+body[data-play-mode="basic"] #selector #level .listStep.active::before {
+  color: var(--basic-highlight);
+  text-shadow: 0 1px 2px #321f00;
+}
+#performance.phoenix-results[data-play-mode="basic"] #resultLevelBadge {
+  border: 2px solid var(--basic-rim);
+  border-radius: 50%;
+  background: var(--basic-orb);
+  box-shadow: inset 0 0 0 2px #0006, 0 0 10px #0007;
+}
+
+body[data-play-mode="basic"].desktop-song-select #desktop-channel,
+body[data-play-mode="basic"] #confirmPlayModal .ps-titlebar p span {
+  color: var(--basic-highlight);
+}
+body[data-play-mode="basic"].desktop-song-select #playerLog,
+body[data-play-mode="basic"] #confirmPlayModal #playerLog {
+  border-color: var(--basic-gold) !important;
+  box-shadow: 0 0 10px #ffdc5070;
+}
+body[data-play-mode="basic"].desktop-song-select #online-song .listSong.active {
+  border-color: var(--basic-gold) !important;
+  box-shadow: 0 0 0 1px #644510, 0 0 14px #f8bc39;
+}
+body[data-play-mode="basic"].desktop-song-select #online-song .listSong:not(.active) {
+  border-color: var(--basic-border) !important;
+}
+body[data-play-mode="basic"].desktop-song-select.has-song-background .bg-static::after {
+  filter: sepia(1) saturate(3);
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-screen::before,
+body[data-play-mode="basic"] #confirmPlayModal .ps-screen::after {
+  border-color: var(--basic-gold);
+  box-shadow: 0 5px 12px #d3a84366;
+}
+body[data-play-mode="basic"].desktop-song-select #online-song .listSong.active::before,
+body[data-play-mode="basic"].desktop-song-select #online-song .listSong.active::after {
+  background-color: var(--basic-highlight);
+  box-shadow: 0 0 8px #ffd55a;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-titlebar,
+#performance.phoenix-results[data-play-mode="basic"] .result-titlebar {
+  border-color: var(--basic-border);
+  background: linear-gradient(90deg,#1b12099c,#48320de0,#1b12099c);
+}
+body[data-play-mode="basic"] #confirmPlayModal {
+  --basic-level-size: clamp(64px, min(22vw, 24svh), 164px);
+  --basic-level-gap: clamp(10px, 2.25vw, 28px);
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-screen {
+  display: grid;
+  grid-template-rows: var(--head-row, var(--head)) minmax(0, 1fr) clamp(38px, 8svh, 66px) calc(var(--basic-level-size) + 36px) clamp(58px, 11svh, 88px);
+  overflow: hidden;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-scene {
+  min-height: 0;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-screen::after {
+  display: none;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-records {
+  display: none;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-difficulty {
+  background: linear-gradient(90deg, #0c1729e8, #18140deb 48%, #1b0d10eb);
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-levels {
+  justify-content: flex-start;
+  gap: var(--basic-level-gap);
+  padding: 8px max(5vw, 12px) 14px;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-blue {
+  bottom: max(16px, var(--safe-b));
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-orb[data-basic-difficulty] {
+  flex-basis: var(--basic-level-size);
+  width: var(--basic-level-size);
+  height: var(--basic-level-size);
+  flex-direction: column;
+  gap: 3px;
+  color: #fff;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-orb[data-basic-difficulty]::after {
+  border-width: clamp(2px, .55svh, 5px);
+  box-shadow: inset 0 0 0 3px #0008, inset 0 0 14px #0007, 0 3px 8px #000c;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-orb[aria-pressed="true"] {
+  outline: 2px solid var(--basic-gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 17px #ffc0389c;
+}
+body[data-play-mode="basic"] #confirmPlayModal .ps-orb[aria-pressed="true"]::before {
+  content: '';
+  top: auto;
+  bottom: -10px;
+  left: 34%;
+  right: 34%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--basic-gold);
+}
+#confirmPlayModal .ps-orb .basic-orb-label {
+  position: static;
+  font-size: clamp(9px, 2.15svh, 18px);
+}
+#confirmPlayModal .basic-orb-value {
+  font: clamp(25px, min(8vw, 8svh), 68px)/1 numberLevelV2, system-ui;
+  text-shadow: 0 2px 2px #000, 0 0 4px #000;
+}
+@media (max-width: 1023px), (orientation: portrait) {
+  body[data-play-mode="basic"] #confirmPlayModal .ps-levels {justify-content: center}
+}
+@media (orientation: portrait) {
+  body[data-play-mode="basic"] #confirmPlayModal .ps-footer {
+    position: static;
+    min-height: 0;
+    border-color: var(--basic-border);
+  }
+  #confirmPlayModal .ps-orb .basic-orb-label {font-size: clamp(9px,3vw,14px)}
+}
+
+body[data-play-mode="basic"] #title-full-mode,
+#full-mode-dialog {
+  border-color: var(--basic-gold);
+  background: #241c0c;
+}
+#full-mode-dialog :is(#full-mode-title, #full-mode-progress) {
+  color: var(--basic-highlight);
+}
+#full-mode-dialog #full-mode-pad button,
+#full-mode-dialog form button,
+#full-mode-sequence li {
+  border-color: var(--basic-border);
+  color: var(--basic-highlight);
+  background: #3b2a11;
+}
+#full-mode-sequence li.is-next {border-color:var(--basic-highlight)}
+#full-mode-sequence li.is-complete {background:var(--basic-gold);color:#2b1b05}

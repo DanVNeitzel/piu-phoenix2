@@ -81,3 +81,5 @@
   #mobile-command #arcade-command[data-category=offset][data-view=detail] #cw-readout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
   #mobile-command #arcade-command[data-category=offset] #cw-readout>span{grid-column:1/-1}
 }
+#arcade-command[data-category="noteTiming"][data-view="detail"] #cw-choices .cw-item strong{white-space:nowrap}
+#arcade-command[data-category="noteTiming"][data-view="detail"] #cw-choices .cw-item[data-value="fast-late"]:not(.is-current) strong{font-size:clamp(7px,1.45dvh,11px)}

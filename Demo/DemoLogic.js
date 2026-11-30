@@ -68,17 +68,21 @@ function createSingleConfig(settings = null) {
     }
     const level = selsong.levels[chart_level];
     const scroll = PiuScroll.resolve(selsong, chart_level, document.querySelector('.rush-option.focus').value);
+    const gameSettings = PiuGameSettings.read();
     const config = {
+        playMode: window.PiuModes?.isBasic() ? 'basic' : 'full',
+        basicDifficulty: window.PiuModes?.difficulty(chart_level),
         speed: scroll.speed, scrollMode:scroll.mode, autoVelocity:scroll.target, referenceBpm:scroll.referenceBpm,
         bga: document.querySelector('.bga-option.focus').value,
-        vanish: PiuGameSettings.read().vanish,
-        fd: PiuGameSettings.read().fd,
-        hj: PiuGameSettings.read().hj,
-        randomNote: PiuGameSettings.read().randomNote,
-        autoplay: PiuGameSettings.read().autoplay,
+        vanish: gameSettings.vanish,
+        fd: gameSettings.fd,
+        hj: gameSettings.hj,
+        randomNote: gameSettings.randomNote,
+        autoplay: gameSettings.autoplay,
+        noteTiming: gameSettings.noteTiming,
         playback: Number(document.querySelector('.rush-option.focus').value),
         offset: Number(document.getElementById('offset').value),
-        noteskin: PiuGameSettings.read().skin,
+        noteskin: gameSettings.skin,
         touchpadSize: 1.2 - Number(document.getElementById('touchpadSize').value) / 10,
         useTouchInput: document.getElementById('touchInput').checked,
         resources:'', sscpath:libraryUrl(sscpath), mp3path:libraryUrl(mp3path), resourcePath: 'piured-engine/',
@@ -96,6 +100,7 @@ function createSingleConfig(settings = null) {
     };
     if (settings) {
         config.autoplay = settings.autoplay === true;
+        config.noteTiming = settings.noteTiming ?? config.noteTiming;
         Object.assign(config, {scrollMode:settings.mode,autoVelocity:settings.av,noteskin:settings.skin,
             bga:settings.bga,vanish:settings.vanish === true,fd:settings.fd === true,hj:settings.hj === true,randomNote:settings.randomNote === true,playback:settings.rush,offset:settings.offset,
             touchpadSize:1.2-Number(settings.size)/10,touchLayout:settings.touchLayout});

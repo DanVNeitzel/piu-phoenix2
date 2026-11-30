@@ -24,6 +24,9 @@ let config = null;
 let finished = false;
 let gameplayProtected = false;
 const touchPreview = new URLSearchParams(location.search).get('preview') === 'touchpad';
+const noteTimingLabel = document.getElementById('game-note-timing');
+const noteTiming = {fast:0,onTime:0,late:0,totalMs:0};
+let noteTimingTimeout;
 function protectGameplay() {return gameplayProtected && !touchPreview && !finished;}
 window.addEventListener('keydown', event => {
     const refresh = event.key === 'F5' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r');
@@ -68,6 +71,33 @@ function updateAutoplayLabel(){
     label.style.left=Math.max(label.offsetWidth/2+8,Math.min(innerWidth-label.offsetWidth/2-8,(anchor.x+1)*innerWidth/2))+'px';
     label.style.top=Math.max(8,targetY)+'px';
 }
+function positionNoteTiming() {
+    if (noteTimingLabel.hidden) return;
+    const judgment = engine.stage._playerStages[0].judgment.object;
+    engine.camera.updateMatrixWorld(true);
+    const anchor = judgment.localToWorld(new THREE.Vector3(0,.34,0)).project(engine.camera);
+    const halfWidth = noteTimingLabel.offsetWidth / 2 + 8;
+    noteTimingLabel.style.left = Math.max(halfWidth,Math.min(innerWidth-halfWidth,(anchor.x+1)*innerWidth/2)) + 'px';
+    noteTimingLabel.style.top = Math.max(noteTimingLabel.offsetHeight+8,(1-anchor.y)*innerHeight/2) + 'px';
+}
+function hideNoteTiming() {
+    clearTimeout(noteTimingTimeout);
+    noteTimingLabel.hidden = true;
+}
+function showNoteTiming(seconds) {
+    const milliseconds = Math.round(seconds * 1000);
+    const direction = milliseconds < -10 ? 'fast' : milliseconds > 10 ? 'late' : 'onTime';
+    noteTiming[direction]++;
+    noteTiming.totalMs += milliseconds;
+    noteTimingLabel.dataset.direction = direction;
+    noteTimingLabel.textContent = config.noteTiming === 'ms'
+        ? (milliseconds > 0 ? '+' : '') + milliseconds + ' ms'
+        : {fast:'FAST',onTime:'NO TEMPO',late:'LATE'}[direction];
+    noteTimingLabel.hidden = false;
+    positionNoteTiming();
+    clearTimeout(noteTimingTimeout);
+    noteTimingTimeout = setTimeout(hideNoteTiming,650);
+}
 function updateHudLayout(){
     const modifiers=document.getElementById('game-modifiers');
     const beside=matchMedia('(orientation:landscape) and (max-width:1023px), (orientation:landscape) and (pointer:coarse)').matches;
@@ -111,6 +141,7 @@ function clearGameInput() {
 function pauseGame() {
     if (finished || pauseDialog.open) return;
     if (engine) engine.paused = true;
+    hideNoteTiming();
     fpsCounter?.reset();
     clearGameInput();
     document.getElementById('game-pause-error').hidden = true;
@@ -264,6 +295,9 @@ try {
         playerConfig.fd = config.fd === true;
         playerConfig.hardJudgment = config.hj === true;
         playerConfig.autoplay = config.autoplay === true;
+        if (!playerConfig.autoplay && ['fast-late','ms'].includes(config.noteTiming)) {
+            playerConfig.onNoteTiming = showNoteTiming;
+        }
         engine.addPlayer(playerConfig);
         const coop=engine.song.levels[config.chartLevel].COOP;
         config.coop=coop;config.record.coop=coop;
@@ -303,6 +337,7 @@ try {
                 touchControls.updateResponsiveLayout();
             }
             updateAutoplayLabel();
+            positionNoteTiming();
         }
         updateHudLayout();
         let hudFrame=null;
@@ -319,17 +354,28 @@ try {
             if (finished) return;
             if (engine.paused) {pendingClear = performances; return;}
             finished = true;
+            hideNoteTiming();
             fpsCounter?.stop();
             const perf = performances[0], outcome = LocalRecords.evaluate(perf), points = outcome.score;
             const result = {...config.record, ...outcome, autoplay:config.autoplay === true, date:new Date().toISOString(), performance:{...perf}, config,
                 previousBest:null, newRecord:false};
+            const {fast,onTime,late,totalMs} = noteTiming;
+            const hits = fast + onTime + late;
+            if (hits) result.noteTiming = {fast,onTime,late,averageMs:Math.round(totalMs/hits)};
             try {
                 result.previousBest = LocalRecords.best(config.record);
                 if (!result.autoplay) {
                     result.newRecord = result.passed && (!result.previousBest || points > result.previousBest.score);
-                    LocalRecords.merge([{...config.record, score:points, combo:perf.maxCombo,
+                    const record = {...config.record, score:points, combo:perf.maxCombo,
                         plate:result.plate, grade:result.grade, date:result.date, broken:result.broken, passed:result.passed,
-                        performance:{p:perf.p,gr:perf.gr,go:perf.go,b:perf.b,m:perf.m,maxCombo:perf.maxCombo,broken:result.broken}}]);
+                        performance:{p:perf.p,gr:perf.gr,go:perf.go,b:perf.b,m:perf.m,maxCombo:perf.maxCombo,broken:result.broken}};
+                    const tracksAbility = LocalRecords.abilityPoints(record) > 0;
+                    const priorAbility = tracksAbility && result.newRecord ? LocalRecords.ability().total : null;
+                    const savedRecords = LocalRecords.merge([record]);
+                    if (tracksAbility) {
+                        const {total} = LocalRecords.ability(savedRecords);
+                        result.ability = {total, gain:priorAbility === null ? 0 : Math.max(0,total-priorAbility)};
+                    }
                     const history = JSON.parse(localStorage.getItem('piu_history') || '[]');
                     history.unshift({...config.record, score:points, grade:result.grade.replace(/\+/g, '_plus'),
                         plate:result.plate, broken:result.broken, passed:result.passed, date:result.date, step_type:result.type, song_level:result.level,

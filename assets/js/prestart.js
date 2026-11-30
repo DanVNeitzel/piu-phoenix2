@@ -69,7 +69,8 @@
   }
   function updateChart() {
     const level=selsong?.levels[chart_level];if(!level) return;
-    const label=level.COOP?'CO-OP':typeName(level.STEPSTYPE);
+    const difficulty=window.PiuModes?.difficulty(chart_level);
+    const label=difficulty || (level.COOP?'CO-OP':typeName(level.STEPSTYPE));
     byId('ps-type').textContent=label;byId('ps-level').textContent=level.COOP?'×'+level.COOP.count:String(level.METER).padStart(2,'0');
     byId('ps-large-level').classList.toggle('ps-coop',!!level.COOP);
     PiuCoop.applyBadge(byId('ps-large-level'),level.COOP);
@@ -103,9 +104,19 @@
     state.charts.forEach(index=>{
       const chart=selsong.levels[index],button=document.createElement('button');button.type='button';
       button.className='ps-orb'+(chart.STEPSTYPE==='pump-single'?'':chart.STEPSTYPE==='pump-halfdouble'?' ps-double ps-half':' ps-double');button.dataset.chart=String(index);
-      button.textContent=String(chart.METER).padStart(2,'0');
+      const meter=String(chart.METER).padStart(2,'0');
+      const difficulty=window.PiuModes?.difficulty(index);
+      if(difficulty){
+        const label=document.createElement('span');
+        label.className='basic-orb-label';
+        label.textContent=button.dataset.basicDifficulty=difficulty;
+        const value=document.createElement('strong');
+        value.className='basic-orb-value';
+        value.textContent=meter;
+        button.append(label,value);
+      }else button.textContent=meter;
       if(chart.COOP){button.classList.add('ps-coop');button.textContent='×'+chart.COOP.count;PiuCoop.applyBadge(button,chart.COOP);}
-      button.setAttribute('aria-label',typeName(chart.STEPSTYPE)+' '+chart.METER+(chart.DESCRIPTION?', '+chart.DESCRIPTION:''));
+      button.setAttribute('aria-label',(difficulty || typeName(chart.STEPSTYPE))+' '+chart.METER+(chart.DESCRIPTION?', '+chart.DESCRIPTION:''));
       button.title=[typeName(chart.STEPSTYPE),chart.METER,chart.DESCRIPTION,chart.CREDIT].filter(Boolean).join(' · ');
       if(chart.COOP){button.title='CO-OP · '+chart.COOP.count+' jogadores · nível '+chart.METER;button.setAttribute('aria-label',button.title);}
       button.addEventListener('click',()=>chooseChart(index));byId('ps-levels').append(button);

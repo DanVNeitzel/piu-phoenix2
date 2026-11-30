@@ -289,6 +289,7 @@ async function nextStage() {
 }
 
 function selectionBack() {
+  if(window.PiuModes?.isBasic()){PiuModes.open();return;}
   if(window.PiuChannels?.isRootPicker())return;
   if(window.PiuChannels?.back())return;
   if(!blockSelectChannel.classList.contains('hide'))choiceChannel();
@@ -296,6 +297,7 @@ function selectionBack() {
 }
 
 function selectChannel(main = false) {
+  if(window.PiuModes?.isBasic()){PiuModes.open();return;}
   if(!main && currentChannel!=='favorites' && PiuLibrary.isSeries(songsJson?.children[stageIndex]) && window.PiuChannels){
     window.PiuChannels.openSeries();return;
   }

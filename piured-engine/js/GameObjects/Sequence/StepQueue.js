@@ -506,6 +506,9 @@ class StepQueue extends GameObject {
                 } else {
                     // Has taps (and maybe holds) - call grade() for the taps
                     const grade = this.playerStage.judgment.grade(difference);
+                    if (grade) this.playerStage.playerConfig.onNoteTiming?.(
+                        (currentAudioTime - stepInfo.timeStamp) / this.beatManager.playBackSpeed
+                    );
                     
                     // Also activate any holds that might be in the mix
                     if (hasHolds) {

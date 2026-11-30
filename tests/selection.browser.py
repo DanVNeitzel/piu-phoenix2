@@ -79,9 +79,13 @@ class Handler(SimpleHTTPRequestHandler):
             chart=f'''#NOTEDATA:;\n#STEPSTYPE:{self.server.difficulty_style or 'pump-single'};
               #DESCRIPTION:Test;\n#DIFFICULTY:Easy;\n#METER:{self.server.meter};\n#CREDIT:Test;
               #NOTES:\n00000\n00000\n00100\n00000\n;'''
+            extra=''
+            if self.server.mode_charts:
+                extra=''.join(chart.replace('#METER:8;',f'#METER:{meter};') for meter in (3,5,18))
+                extra+=chart.replace('pump-single','pump-double').replace('00000','0000000000').replace('00100','0010000000')
             self.send(f'''#TITLE:Test {index};\n#ARTIST:PIUWeb;\n#MUSIC:Test{index}.wav;
               #BANNER:Title.PNG;\n#BACKGROUND:Title.PNG;\n#BPMS:0=120;\n#OFFSET:0;
-              '''+chart+(chart if self.server.difficulty_style else ''), 'text/plain')
+              '''+chart+(chart if self.server.difficulty_style else '')+extra, 'text/plain')
         elif path.startswith('/piu-songs/') and path.endswith('.PNG'):
             self.send((ROOT / 'favicon.png').read_bytes(), 'image/png')
         elif path.endswith('.wav'):
@@ -123,10 +127,12 @@ class SelectionBrowserTests(unittest.TestCase):
         self.server.charts = []
         self.server.difficulty_style = None
         self.server.meter = 8
+        self.server.mode_charts = False
         self.server.index_requests = []
         self.server.index_delay = 0
         self.server.index_error = 0
         self.context = self.browser.new_context(viewport={'width': 1280, 'height': 800})
+        self.context.add_init_script("sessionStorage.setItem('piu_full_mode','true')")
         self.context.route('https://**/*', lambda route: route.abort())
         self.page = self.context.new_page()
         self.page.set_default_timeout(6000)
@@ -143,6 +149,85 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.wait_for_function("selsong?.levels.length && chart_level!==null")
         self.page.locator('#arcade-insert').click()
         self.page.evaluate('loginContinue(false)')
+
+    def test_basic_mode_limits_charts_and_unlocks_using_keys_or_touch(self):
+        self.server.mode_charts = True
+        for touch in (False, True):
+            with self.browser.new_context(viewport={'width':568,'height':320},has_touch=touch) as context:
+                context.route('https://**/*', lambda route: route.abort())
+                page=context.new_page()
+                page.goto(self.origin+'/index.html?library=local')
+                page.locator('#arcade-insert').click()
+                expect(page.locator('body')).to_have_attribute('data-play-mode','basic')
+                levels=page.locator('#level .listStep')
+                expect(levels).to_have_count(3)
+                palettes=levels.evaluate_all("""nodes=>nodes.map(node=>[
+                  node.dataset.basicDifficulty,getComputedStyle(node,'::after').backgroundImage])""")
+                self.assertEqual([label for label,_ in palettes],['EASY','NORMAL','HARD'])
+                self.assertEqual(len({color for _,color in palettes if color.startswith('radial-gradient')}),3)
+                self.assertEqual(page.evaluate("""() => {
+                  const {playMode,basicDifficulty}=createSingleConfig();
+                  return [playMode,basicDifficulty];
+                }"""),['basic','EASY'])
+                if touch:
+                    page.locator('#title-full-mode').tap()
+                    pad=page.locator('#full-mode-pad')
+                    pad.locator('[data-step=z]').tap()
+                    pad.locator('[data-step=s]').tap()
+                    expect(page.locator('#full-mode-progress')).to_have_text('0 de 9 passos')
+                    for key in 'zqsecesqz':
+                        pad.locator(f'[data-step={key}]').tap()
+                    expect(page.locator('#full-mode-dialog')).to_be_hidden()
+                    page.evaluate('loginContinue(false)')
+                else:
+                    page.evaluate('loginContinue(false)')
+                    expect(page.locator('#desktop-options')).to_be_hidden()
+                    for key in 'zqsecesqz':
+                        page.keyboard.press(key)
+                expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+                expect(levels).to_have_count(5)
+                self.assertIn('Circle_Single_Diff_Eval',levels.first.evaluate("node=>getComputedStyle(node,'::after').backgroundImage"))
+                expect(page.locator('#desktop-options')).to_be_visible()
+                page.reload()
+                expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+
+    def test_basic_level_selection_keeps_large_choices_and_controls_inside_the_viewport(self):
+        self.server.mode_charts = True
+        with self.browser.new_context(reduced_motion='reduce') as context:
+            context.route('https://**/*',lambda route:route.abort())
+            page=context.new_page()
+            page.goto(self.origin+'/index.html?library=local')
+            page.wait_for_function('chart_level!==null')
+            page.evaluate("""() => {
+              loginContinue(false);
+              bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show();
+            }""")
+            levels=page.locator('#ps-levels .ps-orb')
+            expect(levels).to_have_count(3)
+            expect(page.locator('#confirmPlayModal .ps-records')).to_be_hidden()
+            for width,height in [(1280,800),(844,390),(568,320),(390,844),(320,568)]:
+                page.set_viewport_size({'width':width,'height':height})
+                bounds=page.evaluate("""() => {
+                  const bounds=id=>document.getElementById(id).getBoundingClientRect();
+                  const levels=[...document.querySelectorAll('#ps-levels .ps-orb')].map(el=>el.getBoundingClientRect());
+                  const title=bounds('ps-title'),confirm=bounds('ps-confirm');
+                  return {
+                    inside:[...levels,confirm,bounds('ps-back'),bounds('ps-cancel'),bounds('ps-next')].every(r=>
+                      r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight),
+                    size:Math.min(...levels.map(r=>r.width)),
+                    separated:levels.every(r=>r.top>=title.bottom&&r.bottom<confirm.top),
+                    scroll:document.getElementById('ps-screen').scrollHeight-bounds('ps-screen').height
+                  };
+                }""")
+                self.assertTrue(bounds['inside'] and bounds['separated'] and bounds['scroll']<=1,(width,height,bounds))
+                self.assertGreaterEqual(bounds['size'],64)
+            levels.nth(1).click()
+            expect(levels.nth(1)).to_have_attribute('aria-pressed','true')
+            self.assertEqual(page.evaluate('createSingleConfig().basicDifficulty'),'NORMAL')
+            page.locator('#ps-next').click()
+            expect(levels.nth(2)).to_have_attribute('aria-pressed','true')
+            page.locator('#ps-back').click()
+            expect(page.locator('#confirmPlayModal')).to_be_hidden()
 
     def test_opening_first_tap_anywhere_reveals_ready_before_second_activation(self):
         for width,height,touch in [(1280,800,False),(390,844,True),(844,390,True)]:
@@ -401,6 +486,58 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.evaluate('PiuCommand.close()')
         self.assertFalse(self.errors)
 
+    def test_note_timing_command_updates_the_gameplay_and_result(self):
+        self.page.set_viewport_size({'width': 568, 'height': 320})
+        self.load()
+        self.assertEqual(self.page.evaluate('createSingleConfig().noteTiming'), 'off')
+        self.page.evaluate("PiuCommand.open('noteTiming')")
+        choices = self.page.locator('#cw-choices')
+        choices.locator('.is-current').click()
+        choices.get_by_text('MS', exact=True).click()
+        choices.locator('.is-current').click()
+        self.assertEqual(self.page.evaluate('createSingleConfig().noteTiming'), 'ms')
+        self.open_frozen_stage('pump-double', True)
+        actual = self.page.evaluate("""() => {
+          document.getElementById('touch-editor').close();
+          const stage=engine.stage._playerStages[0], queue=stage.stepQueue;
+          let time;
+          Object.defineProperty(stage.beatManager,'currentAudioTime',{get:()=>time});
+          return [-24,0,36].map(ms=>{
+            const row=queue.stepQueue[0];
+            time=row.timeStamp+ms/1000;
+            for(const note of row.stepList) queue.stepPressed(note.kind,note.padId);
+            const label=document.getElementById('game-note-timing');
+            return [label.textContent,label.dataset.direction,label.hidden];
+          });
+        }""")
+        self.assertEqual(actual,[['-24 ms','fast',False],['0 ms','onTime',False],['+36 ms','late',False]])
+        expect(self.page.locator('#game-note-timing')).to_be_hidden()
+        self.page.evaluate("""() => {
+          engine.paused=false;
+          engine._onStageCleared([{...engine.stage._playerStages[0].judgment.stats}]);
+        }""")
+        self.page.wait_for_url('**/index.html')
+        expect(self.page.locator('#resultTimingFast')).to_have_text('1')
+        expect(self.page.locator('#resultTimingOnTime')).to_have_text('1')
+        expect(self.page.locator('#resultTimingLate')).to_have_text('1')
+        expect(self.page.locator('#resultTimingAverage')).to_have_text('+4 ms')
+        expect(self.page.locator('#resultAbilityTotal')).to_have_text('80 pts')
+        expect(self.page.locator('#resultAbilityGain')).to_have_text('+80')
+        self.page.wait_for_function("document.getElementById('resultAbilityRank').naturalWidth > 0")
+        self.assertTrue(self.page.evaluate("""() => {
+          const footer=document.querySelector('.result-controls').getBoundingClientRect();
+          return ['resultNoteTiming','resultAbility'].every(id=>{
+            const box=document.getElementById(id).getBoundingClientRect();
+            return box.left>=0 && box.right<=innerWidth && box.top>=0 && box.bottom<=footer.top;
+          });
+        }"""))
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+        expect(self.page.locator('.pp-ability-total')).to_have_text('80 pts')
+        expect(self.page.locator('.pp-ability-next')).to_have_text('Próxima faixa em 45 pts')
+        self.page.locator('.pp-ability-details summary').click()
+        expect(self.page.locator('.pp-ability-list li')).to_contain_text('Double 8')
+        self.assertFalse(self.errors)
+
     def test_autoplay_command_perfects_holds_and_result_without_saved_data(self):
         self.page.set_viewport_size({'width':844,'height':390})
         self.load()
@@ -417,7 +554,7 @@ class SelectionBrowserTests(unittest.TestCase):
             width=5 if style=='pump-single' else 10 if style=='pump-double' else 6
             rows=[r+'0'*(width-5) for r in ['11000','20000','01100','00000','00011','30000','10101','00000']]
             ssc='#TITLE:Autoplay;\n#MUSIC:Test0.wav;\n#BPMS:0=120;\n#OFFSET:0;\n#NOTEDATA:;\n#STEPSTYPE:'+style+';\n#METER:10;\n#NOTES:\n'+'\n'.join(rows)+'\n;'
-            self.open_frozen_stage(style,True,{'autoplay':True,'hj':True,'sscContent':ssc})
+            self.open_frozen_stage(style,True,{'autoplay':True,'hj':True,'noteTiming':'ms','sscContent':ssc})
             actual=self.page.evaluate("""()=>{
               const s=engine.stage._playerStages[0],q=s.stepQueue;
               let time=-.1;
@@ -447,6 +584,8 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate('PiuResults.finishCount()')
         expect(self.page.locator('#score')).to_have_text('1000000')
         expect(self.page.locator('#resultNewRecord')).to_be_hidden()
+        expect(self.page.locator('#resultNoteTiming')).to_be_hidden()
+        expect(self.page.locator('#resultAbility')).to_be_hidden()
         expect(self.page.locator('.result-actions>span')).to_have_text('AUTOPLAY · PONTUAÇÃO NÃO SALVA')
         after=self.page.evaluate("Object.fromEntries(['piu_single_records_v1','piu_history','last_playCount'].map(k=>[k,localStorage.getItem(k)]))")
         self.assertEqual(after,before)
@@ -819,18 +958,22 @@ class SelectionBrowserTests(unittest.TestCase):
                   if(mode==='coop')config.coop={count:4,players:[1,2,3,4]};
                   PiuResults.show({...config.record,title:'INFINITE ENERZY -Overdoze-',artist:'Reku Mochizuki',
                     config,score:1000000,performance:{p:1303,gr:0,go:0,b:0,m:0,maxCombo:1303},
-                    previousBest:mode==='first'?null:{score:920000,combo:1000,performance:{p:1200,m:8,maxCombo:1000},date:'2026-11-26'}});
+                    ability:mode==='best'?{total:1200,gain:25}:null,
+                    noteTiming:mode==='best'?{fast:400,onTime:703,late:200,averageMs:-4}:null,
+                    previousBest:mode==='first'?null:{score:920000,combo:1000,plate:'MG',performance:{p:1200,m:8,maxCombo:1000},date:'2026-11-26'}});
                   PiuResults.finishCount();
                   const root=document.getElementById('performance'),footer=document.querySelector('.result-controls').getBoundingClientRect();
                   const targets=['#score','#gradeResult','#plateResult','#resultAccuracy','#resultOutcome','#resultLevelBadge',
                     '#perfect','#great','#good','#bad','#miss','#maxCombo','#resultKcal','#resultRetry','#resultNext','#resultExport'];
                   if(mode==='first')targets.push('#resultBestEmpty');else targets.push('#resultBestScore','#resultBestGrade','#resultProgress');
+                  if(mode==='best')targets.push('#resultAbility','#resultNoteTiming','#resultBestPlate');
                   const outside=targets.filter(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();
                     return r.width<1||r.height<1||r.left<-.5||r.right>innerWidth+.5||r.top<-.5||r.bottom>innerHeight+.5;});
                   const table=document.querySelector('.result-judgments').getBoundingClientRect();
                   const current=document.querySelector('.result-current').getBoundingClientRect();
+                  const extraBottom=mode==='best'?document.getElementById('resultAbility').getBoundingClientRect().bottom:0;
                   return {outside,scroll:root.scrollHeight-root.clientHeight,wide:root.scrollWidth-root.clientWidth,
-                    footerOverlap:Math.max(table.bottom,current.bottom)-footer.top};
+                    footerOverlap:Math.max(table.bottom,current.bottom,extraBottom)-footer.top};
                 }""",mode)
                 self.assertEqual(actual['outside'],[],(width,height,mode,actual))
                 self.assertLessEqual(actual['scroll'],1,(width,height,mode,actual))

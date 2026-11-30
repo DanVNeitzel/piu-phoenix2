@@ -179,6 +179,7 @@
   }
   function show(incoming) {
     const config=incoming.config || {};
+    view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';
     retryConfig=config.record && config.sscpath && config.mp3path ? JSON.parse(JSON.stringify(config)) : null;
     enableActions();
     view.classList.remove('results-leaving','awards-pending','awards-ready');
@@ -192,6 +193,29 @@
     let best = incoming.previousBest;
     if (!Object.hasOwn(incoming,'previousBest')) { try { best = LocalRecords.best(incoming); } catch (_) { best = null; } }
     const autoplay = incoming.autoplay === true || config.autoplay === true;
+    const ability = incoming.ability;
+    const abilitySummary = byId('resultAbility');
+    abilitySummary.hidden = autoplay || !passed || !Number.isSafeInteger(ability?.total);
+    if (!abilitySummary.hidden) {
+      const rank = LocalRecords.abilityRank(ability.total);
+      const badge = byId('resultAbilityRank');
+      badge.hidden = !rank;
+      if (rank) {
+        badge.src = rank.icon;
+        badge.alt = rank.label;
+      }
+      byId('resultAbilityTotal').textContent = ability.total.toLocaleString('pt-BR') + ' pts';
+      byId('resultAbilityGain').textContent = ability.gain > 0 ? '+' + ability.gain.toLocaleString('pt-BR') : '';
+    }
+    const timing = incoming.noteTiming;
+    const timingSummary = byId('resultNoteTiming');
+    timingSummary.hidden = autoplay || !timing || !(timing.fast + timing.onTime + timing.late);
+    if (!timingSummary.hidden) {
+      byId('resultTimingFast').textContent = timing.fast;
+      byId('resultTimingOnTime').textContent = timing.onTime;
+      byId('resultTimingLate').textContent = timing.late;
+      byId('resultTimingAverage').textContent = (timing.averageMs > 0 ? '+' : '') + timing.averageMs + ' ms';
+    }
     view.dataset.autoplay=String(autoplay);
     placeResultDetails();
     const newRecord = !autoplay && passed && (incoming.newRecord ?? (!best || score > best.score));
@@ -215,11 +239,13 @@
     if (!art.hidden) art.src = result.background_path || result.banner_path;
     else art.removeAttribute('src');
     const type = result.type || result.step_type || 'pump-single';
-    byId('stepType').textContent = type === 'pump-single' ? 'SINGLE' : type === 'pump-halfdouble' ? 'HALF DOUBLE' : 'DOUBLE';
+    const basicDifficulty = config.playMode === 'basic' ? config.basicDifficulty || '' : '';
+    byId('stepType').textContent = basicDifficulty || (type === 'pump-single' ? 'SINGLE' : type === 'pump-halfdouble' ? 'HALF DOUBLE' : 'DOUBLE');
     byId('songLevel').textContent = String(result.level).padStart(2,'0');
     byId('resultLevelBadge').classList.toggle('double',type === 'pump-double');
     byId('resultLevelBadge').classList.toggle('half',type === 'pump-halfdouble');
     byId('resultLevelBadge').classList.toggle('single',type === 'pump-single');
+    byId('resultLevelBadge').dataset.basicDifficulty = basicDifficulty;
     const coop=result.coop || result.config?.coop;
     byId('resultLevelBadge').classList.toggle('coop',!!coop);
     PiuCoop.applyBadge(byId('resultLevelBadge'),coop);

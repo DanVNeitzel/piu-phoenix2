@@ -3,6 +3,13 @@
   'use strict';
   const storageKey = 'piu_single_records_v1';
   const key = r => JSON.stringify([r.ssc, r.chart, r.playback || 1]);
+  const abilityLimit = 20;
+  const abilityStyles = {'pump-single':'Single','pump-double':'Double','pump-halfdouble':'Half Double'};
+  const abilityRankIcons = [
+    '05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20',
+    '21','22','23','24','25','26','27','28','29','30','31','32','34','35','36'
+  ];
+  const abilityRankStep = 125;
   function valid(r) {
     return r && typeof r.ssc === 'string' && r.ssc.length > 0 &&
       Number.isInteger(r.chart) && r.chart >= 0 && typeof r.title === 'string' &&
@@ -31,7 +38,9 @@
       const previous = records.get(key(r));
       if (!previous || r.score > previous.score) records.set(key(r), r);
     }
-    root.localStorage.setItem(storageKey, JSON.stringify([...records.values()]));
+    const saved = [...records.values()];
+    root.localStorage.setItem(storageKey, JSON.stringify(saved));
+    return saved;
   }
   function score(perf) {
     const total = perf.p + perf.gr + perf.go + perf.b + perf.m;
@@ -67,5 +76,35 @@
     const record = read().find(record => key(record) === key(chart) && !isBroken(record) && record.passed !== false);
     return record ? {...record, grade:grade(record.score)} : null;
   }
-  root.LocalRecords = { read, merge, score, grade, key, isBroken, judgments, plate, evaluate, best };
+  function abilityPoints(record) {
+    if (!Object.hasOwn(abilityStyles,record.type) || record.coop || record.config?.coop ||
+        record.autoplay === true || record.config?.autoplay === true ||
+        record.passed === false || isBroken(record) || (record.playback ?? 1) !== 1) return 0;
+    const level = Number(record.level);
+    if (!Number.isSafeInteger(level) || level <= 0 || !Number.isInteger(record.score) || record.score <= 0 || record.score > 1000000) return 0;
+    return Math.round(level * 10 * (record.score / 1000000) ** 2);
+  }
+  function ability(records = read()) {
+    const charts = new Map();
+    for (const record of records) {
+      const points = abilityPoints(record);
+      if (!points) continue;
+      const id = key(record);
+      if (points > (charts.get(id)?.points ?? 0)) {
+        charts.set(id,{record,points,style:abilityStyles[record.type]});
+      }
+    }
+    const entries = [...charts.values()].sort((a,b)=>b.points-a.points || b.record.score-a.record.score).slice(0,abilityLimit);
+    return {entries,total:entries.reduce((sum,entry)=>sum+entry.points,0),limit:abilityLimit};
+  }
+  function abilityRank(total) {
+    if (!Number.isSafeInteger(total) || total <= 0) return null;
+    const index = Math.min(Math.floor(total / abilityRankStep),abilityRankIcons.length-1);
+    return {
+      icon:'assets/img/phx2/pumpbility_rank/pumbility_' + abilityRankIcons[index] + '.png',
+      label:'Faixa local ' + (index+1),
+      nextAt:index+1 < abilityRankIcons.length ? (index+1)*abilityRankStep : null
+    };
+  }
+  root.LocalRecords = { read, merge, score, grade, key, isBroken, judgments, plate, evaluate, best, ability, abilityPoints, abilityRank };
 })(globalThis);

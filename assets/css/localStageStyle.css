@@ -319,3 +319,20 @@ hide {
   text-shadow: 1px 1px 1px #000;
 }
 #game-autoplay[hidden] { display: none; }
+#game-note-timing {
+  position: fixed;
+  z-index: 12;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  user-select: none;
+  padding: .22em .68em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: #051319eF;
+  color: #e3ffaf;
+  font: clamp(10px, 2.6vmin, 18px)/1.2 numberLevel, sans-serif;
+  white-space: nowrap;
+}
+#game-note-timing[data-direction="fast"] { color: #74edff; }
+#game-note-timing[data-direction="late"] { color: #ffd07a; }
+#game-note-timing[hidden] { display: none; }

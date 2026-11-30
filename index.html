@@ -39,8 +39,8 @@
   <script src="Demo/Filter.js"></script>
   <script src="Demo/BrowserInput.js"></script>
   <script src="assets/js/channel-library.js?v=0.8.32"></script>
-  <script src="Demo/SongPicker/Utils.js?v=0.8.31"></script>
-  <script src="Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.24"></script>
+  <script src="Demo/SongPicker/Utils.js?v=0.8.99"></script>
+  <script src="Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.100"></script>
 
   <link href="assets/css/mobile.css" rel="stylesheet">
   <link href="assets/css/noteskin.css?v=0.8.82" rel="stylesheet">
@@ -51,7 +51,7 @@
   <link rel="stylesheet" href="assets/css/material_symbols_outlined.css" />
 <style>.circle-single{background-image:url('assets/img/phx2/Circle_Single_Diff_Eval.png')}.circle-double{background-image:url('assets/img/phx2/Circle_Double_Diff_Eval.png')}.circle-default{background-image:url('assets/img/elements/random_orb_bg.png')}.levelGrade{background-image:url('assets/img/elements/eval_null.png')}.bg-static,.black_screen{background-image:url('assets/img/bg-static.png')}#btnContinue,#CardLogin,#loginWindow,#guestWarningModal,#registerBlock,#playerLogout,.btnCreateBattle{display:none!important}</style>
 <link rel="stylesheet" href="assets/desktop.css?v=0.8.95">
-<link rel="stylesheet" href="assets/command-panel.css?v=0.8.91">
+<link rel="stylesheet" href="assets/command-panel.css?v=0.8.96">
 <link rel="stylesheet" href="assets/results.css">
 <link rel="stylesheet" href="assets/mobile-arcade.css?v=0.8.95">
 <link rel="stylesheet" href="assets/results-mobile.css?v=0.8.33">
@@ -64,21 +64,22 @@
 <link rel="stylesheet" href="assets/arcade-arrows.css">
 <link rel="stylesheet" href="assets/phoenix-levels.css?v=0.8.25">
 <link rel="stylesheet" href="assets/arcade-navigation-labels.css?v=0.8.30">
-<link rel="stylesheet" href="assets/arcade-opening.css?v=0.8.41">
+<link rel="stylesheet" href="assets/arcade-opening.css?v=0.8.99">
 <link rel="stylesheet" href="assets/app-settings.css?v=0.8.93">
 <link rel="stylesheet" href="assets/changelog.css">
-<link rel="stylesheet" href="assets/player-panels.css">
+<link rel="stylesheet" href="assets/player-panels.css?v=0.8.98">
 <link rel="stylesheet" href="assets/touch-preview.css">
 <link rel="stylesheet" href="assets/channel-carousel.css?v=0.8.95">
 <link rel="stylesheet" href="assets/channel-library.css">
 <link rel="stylesheet" href="assets/app-update-notice.css">
-<link rel="stylesheet" href="assets/results-details.css?v=0.8.86">
+<link rel="stylesheet" href="assets/results-details.css?v=0.8.98">
+<link rel="stylesheet" href="assets/basic-mode.css?v=0.8.101">
 </head>
 
 <body id="activeScreen">
 
   <section class="black_screen arcade-opening" aria-label="Abertura arcade">
-    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.95</span><br>Developed by Daniel Neitzel</p>
+    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.101</span><br>Developed by Daniel Neitzel</p>
     <img class="arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
     <button type="button" id="arcade-insert" class="arcade-start-pad"><img class="arcade-prompt" src="assets/img/phx2/press_center_step.png" alt="Press Center Step"><img class="arcade-pad" src="assets/img/phx2/step.png" alt=""><strong>TOQUE PARA ATIVAR</strong><span>ou pressione ENTER</span></button>
     <p class="arcade-opening-footer">FREE PLAY · RECORDES LOCAIS</p>
@@ -229,7 +230,7 @@
 
     <div class="col-12 d-grid my-4 gap-3">
       <div class="col-12 startGameTitle">
-        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.95</span><br>Developed by Daniel Neitzel</p>
+        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.101</span><br>Developed by Daniel Neitzel</p>
         <img class="logoTitle arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
         <button id="btnModalLogin"
           class="arcade-start-pad" type="button" onclick="PiuOpening.start()">
@@ -238,6 +239,7 @@
           <strong>TOUCH TO PLAY</strong><span>toque no centro ou pressione ENTER</span>
         </button>
         <p class="arcade-opening-footer">FREE PLAY · RECORDES LOCAIS</p>
+        <button type="button" id="title-full-mode">DESBLOQUEAR FULL MODE</button>
         <div class="arcade-entry-player" role="status" aria-live="polite"><img id="arcade-entry-avatar" src="assets/img/avatar/default.png" alt=""><div><strong id="arcade-entry-name">PIUWEB</strong><span>SINGLE PLAYER</span></div><b>JOGADOR PRONTO</b></div>
         <button id="btnContinue"
           class="hide sound-startChannel btnPressPlay border-pulse-btn-b btn-piu btn-command-piu btn-block"
@@ -423,11 +425,26 @@
                 <tr><td id="resultKcal" title="Consumo calórico não medido">—</td><th scope="row">KCAL</th><td id="resultBestKcal">—</td></tr>
               </tbody>
             </table>
-</div>            <section class="result-player result-best" aria-label="Recorde pessoal anterior">
+</div>            <section class="result-player result-best" aria-label="Recorde anterior e indicadores da partida">
               <h2 class="result-panel-title">RECORDE PESSOAL</h2><span class="result-score-label">SCORE</span>
               <output id="resultBestScore" class="result-score">—</output><p class="result-delta result-best-caption">RECORDE ANTERIOR</p>
               <img id="resultBestGrade" class="result-rank" alt="" hidden><span id="resultBestEmpty" class="result-no-best">Primeira partida neste step</span>
               <div class="result-plate-slot"><img id="resultBestPlate" class="result-plate" alt="" hidden></div><p id="resultBestOutcome" class="result-outcome"></p>
+              <aside id="resultNoteTiming" class="result-note-timing" aria-label="Resumo do tempo dos acertos da jogada atual" hidden>
+                <header>NOTE TIMING <span>MÉDIA <strong id="resultTimingAverage"></strong></span></header>
+                <dl>
+                  <div class="result-timing-fast"><dt>FAST</dt><dd id="resultTimingFast"></dd></div>
+                  <div><dt>NO TEMPO</dt><dd id="resultTimingOnTime"></dd></div>
+                  <div class="result-timing-late"><dt>LATE</dt><dd id="resultTimingLate"></dd></div>
+                </dl>
+              </aside>
+              <aside id="resultAbility" class="result-ability" aria-label="Habilidade local após a partida" hidden>
+                <img id="resultAbilityRank" alt="" hidden>
+                <div>
+                  <div>HABILIDADE LOCAL</div>
+                  <strong id="resultAbilityTotal"></strong><span id="resultAbilityGain" class="result-ability-gain"></span>
+                </div>
+              </aside>
             </section>
 </div>
 <div class="result-controls">            <aside class="result-modifiers" aria-label="Configurações usadas"><div id="resultAutoplayModifier" class="result-modifier" hidden><small>MODO</small></div><div class="result-modifier"><small id="resultSpeedKind">SPEED</small><strong id="songSpeed">X1</strong></div><div class="result-modifier"><small>BGA</small><strong id="bgaStatus">ON</strong></div><div class="result-modifier"><img id="resultNoteskin" alt="Noteskin usada"></div><div class="result-modifier"><small>RUSH</small><strong id="songRush">100%</strong></div><div id="resultControlMode" class="result-modifier"></div><div class="result-modifier result-stage-break" title="A partida continua mesmo se a barra de vida chegar a zero."><small>STAGE BREAK</small><strong>OFF</strong></div></aside>
@@ -1263,30 +1280,52 @@
     </div>
   </div>
 
-  <script src="assets/js/local-records.js?v=0.8.54"></script>
+  <script src="assets/js/local-records.js?v=0.8.98"></script>
   <script src="assets/js/touch-layout-settings.js?v=0.8.43"></script>
   <script src="assets/js/exp-config.js"></script>
   <script src="assets/js/scroll-settings.js"></script>
-  <script src="assets/js/results-view.js?v=0.8.70"></script>
-  <script src="Demo/DemoLogic.js?v=0.8.54"></script>
+  <script src="assets/js/results-view.js?v=0.8.100"></script>
+  <script src="Demo/DemoLogic.js?v=0.8.100"></script>
   <script src="assets/js/offline-service.js?v=changelog-080"></script>
-  <script src="assets/js/mobile.js?v=0.8.30"></script>
+  <dialog id="full-mode-dialog" aria-labelledby="full-mode-title">
+    <header>
+      <h2 id="full-mode-title">Desbloquear Full Mode</h2>
+      <form method="dialog"><button type="submit" aria-label="Fechar">×</button></form>
+    </header>
+    <p>Toque nas setas ou pressione as teclas na ordem abaixo.</p>
+    <ol id="full-mode-sequence" aria-label="Sequência do Full Mode">
+      <li>↙<kbd>Z</kbd></li><li>↖<kbd>Q</kbd></li><li>●<kbd>S</kbd></li>
+      <li>↗<kbd>E</kbd></li><li>↘<kbd>C</kbd></li><li>↗<kbd>E</kbd></li>
+      <li>●<kbd>S</kbd></li><li>↖<kbd>Q</kbd></li><li>↙<kbd>Z</kbd></li>
+    </ol>
+    <div id="full-mode-pad" role="group" aria-label="Setas do código">
+      <button type="button" data-step="q" aria-label="Superior esquerda, Q">↖<kbd>Q</kbd></button>
+      <button type="button" data-step="e" aria-label="Superior direita, E">↗<kbd>E</kbd></button>
+      <button type="button" data-step="s" aria-label="Centro, S">●<kbd>S</kbd></button>
+      <button type="button" data-step="z" aria-label="Inferior esquerda, Z">↙<kbd>Z</kbd></button>
+      <button type="button" data-step="c" aria-label="Inferior direita, C">↘<kbd>C</kbd></button>
+    </div>
+    <p id="full-mode-progress" role="status"></p>
+  </dialog>
+  <p id="full-mode-notice" role="status" hidden>Full Mode desbloqueado</p>
+  <script src="assets/js/mobile.js?v=0.8.99"></script>
   <script src="assets/js/html2canvas.min.js"></script>
 <script src="assets/js/offline-ui.js"></script>
-<script src="assets/js/game-settings.js?v=0.8.85"></script>
+<script src="assets/js/game-settings.js?v=0.8.96"></script>
 <script src="assets/js/control-mode.js"></script>
 <script src="assets/js/active-modifiers.js?v=0.8.95"></script>
 <script src="assets/js/arrow-feedback.js"></script>
-<script src="assets/js/desktop.js?v=0.8.95"></script>
+<script src="assets/js/desktop.js?v=0.8.99"></script>
 <script src="assets/js/command-audio.js"></script>
-<script src="assets/js/command-panel.js?v=0.8.95"></script>
-<script src="assets/js/prestart.js?v=0.8.95"></script>
+<script src="assets/js/command-panel.js?v=0.8.99"></script>
+<script src="assets/js/prestart.js?v=0.8.101"></script>
+<script src="assets/js/arcade-modes.js?v=0.8.100"></script>
 <script src="assets/js/arcade-opening.js?v=0.8.40"></script>
 <script src="assets/js/app-update.js"></script>
 <script src="piured-engine/js/Config/StageConfig.js?v=0.8.85"></script>
 <script src="assets/js/audio-calibration.js?v=0.8.93"></script>
 <script src="assets/js/app-settings.js?v=0.8.85"></script>
-<script src="assets/js/player-panels.js"></script>
+<script src="assets/js/player-panels.js?v=0.8.98"></script>
 <script src="assets/js/touch-preview.js"></script>
 <script src="assets/js/arcade-keyboard.js"></script>
 <script src="assets/js/channel-carousel.js?v=0.8.30"></script>

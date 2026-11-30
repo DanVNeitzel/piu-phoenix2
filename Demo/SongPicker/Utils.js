@@ -369,7 +369,7 @@ function clear(id) {
 function change_level(l) {
   // alert('The option with value ' + $(this).val());
 
-  if (!selsong?.levels[l] || !PiuLibrary.matchesChart(selsong.levels[l],channelChartFilter)) return;
+  if (!selsong?.levels[l] || !document.querySelector(`#level .listStep[data-idx="${l}"]`)) return;
   const changed = Number.isInteger(chart_level) && chart_level !== l;
   document.querySelectorAll('#level .listStep').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === l));
   localStorage.setItem('last_level', l)
@@ -599,7 +599,7 @@ async function changeOnlineSong(i, preferredChart = null) {
     registerCoop(entry,selsong.levels);
     const coopCharts=selsong.levels.map((level,index)=>({level,index})).filter(item=>item.level.COOP);
     const oldLink=document.getElementById('song-coop-link');oldLink?.remove();
-    if(coopCharts.length && !channelChartFilter?.coop){
+    if(coopCharts.length && !channelChartFilter?.coop && !window.PiuModes?.isBasic()){
       const link=document.createElement('button');link.id='song-coop-link';link.type='button';link.className='coop-route';
       link.textContent='CO-OP · '+[...new Set(coopCharts.map(item=>item.level.COOP.count))].join('/')+' jogadores · ABRIR CANAL';
       link.onclick=()=>openCoopSong(entry,coopCharts[0].index);document.getElementById('level').after(link);
@@ -608,9 +608,9 @@ async function changeOnlineSong(i, preferredChart = null) {
     if (!mp3path && selsong.meta.MUSIC) mp3path = folder + selsong.meta.MUSIC;
     if (!imgpath && selsong.meta.BANNER) imgpath = folder + selsong.meta.BANNER;
     const compatible = Number(document.querySelector('#level .listStep')?.dataset.idx ?? -1);
-    if (compatible < 0 && coopCharts.length && !channelChartFilter?.coop)return openCoopSong(entry,coopCharts[0].index);
+    if (compatible < 0 && coopCharts.length && !channelChartFilter?.coop && !window.PiuModes?.isBasic())return openCoopSong(entry,coopCharts[0].index);
     if (compatible < 0) throw new Error(channelChartFilter?.coop?'Nenhum chart CO-OP marcado neste arquivo.':'Nenhuma dificuldade compatível com este modo.');
-    change_level(Number.isInteger(preferredChart) && selsong.levels[preferredChart] && PiuLibrary.matchesChart(selsong.levels[preferredChart],channelChartFilter) ? preferredChart : compatible);
+    change_level(Number.isInteger(preferredChart) && document.querySelector(`#level .listStep[data-idx="${preferredChart}"]`) ? preferredChart : compatible);
     document.querySelectorAll('.btnSelectMusic').forEach(el => el.disabled = false);
     if (mp3path) previewMusic(mp3path);
     document.dispatchEvent(new CustomEvent('piu:songready'));
@@ -959,7 +959,7 @@ async function readSongList() {
     const sameCatalog = localStorage.getItem('piu_catalog_source') === resources;
     if(returnSelection?.library && returnSelection.library!==resources)returnSelection=null;
     const returnStage=returnSelection ? songsJson.children.findIndex(stage=>(returnSelection.channelId && (stage.channelId || stage.path)===returnSelection.channelId) || stage.name===returnSelection.channelName) : -1;
-    const savedStage = returnStage>=0 ? returnStage : PiuLibrary.initialStage(songsJson,sameCatalog ? localStorage.getItem('piu_last_channel_id') : null);
+    const savedStage = returnStage>=0 ? returnStage : PiuLibrary.initialStage(songsJson,sameCatalog && !window.PiuModes?.isBasic() ? localStorage.getItem('piu_last_channel_id') : null);
     const savedKey = returnSelection?.songKey || (sameCatalog ? localStorage.getItem('piu_last_song_key') : null);
     const savedSong = songsJson.children[savedStage]?.children.findIndex(entry => PiuLibrary.songKey(entry) === savedKey) ?? 0;
     localStorage.setItem('piu_catalog_source', resources);

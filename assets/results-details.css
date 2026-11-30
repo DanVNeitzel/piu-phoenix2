@@ -191,6 +191,7 @@
   #performance.phoenix-results.has-no-best .result-judgments tr>:first-child{width:20%}
   #performance.phoenix-results.has-no-best .result-judgments tr>th:nth-child(2){width:80%;text-align:center;padding:0;transform:translateX(-25%)}
   #performance.phoenix-results .result-best{height:auto;align-self:center}
+  #performance.phoenix-results .result-best #resultBestScore{font-size:clamp(22px,2.65vw,48px);text-align:center}
   #performance.phoenix-results .result-modifiers{position:absolute;top:25dvh;left:.7vw;width:5vw;flex-direction:column;align-items:center;gap:6px}
   #performance.phoenix-results .result-modifiers .result-modifier{width:clamp(44px,4.5vw,64px);height:clamp(36px,6.5dvh,58px);min-width:0;padding:3px;flex-shrink:0;border-radius:4px;font-size:clamp(9px,1.7dvh,14px)}
   #performance.phoenix-results .result-modifiers .result-stage-break{min-width:0}
@@ -204,4 +205,58 @@
   #performance.phoenix-results .result-modifiers .result-accuracy{font:clamp(8px,2dvh,12px)/1.15 numberLevel,system-ui}
   #performance.phoenix-results .result-modifiers .result-accuracy strong{margin:0;font:700 clamp(10px,2.6dvh,16px)/1.15 system-ui}
   #performance.phoenix-results #resultAutoplayModifier .result-outcome{font-size:inherit;margin:0;padding:0;min-height:0;line-height:1.15}
+}
+
+#performance.phoenix-results .result-note-timing {
+  box-sizing:border-box;
+  width:min(100%,252px);
+  margin-top:4px;
+  padding:4px 5px;
+  border:1px solid #46673c;
+  background:#081910e8;
+  border-radius:4px;
+  font:clamp(8px,2.2dvh,12px)/1.2 numberLevel,system-ui;
+  color:#e3ffaf;
+  text-align:center;
+}
+#performance.phoenix-results .result-note-timing[hidden] {display:none}
+#performance.phoenix-results .result-note-timing header {color:#e0eccd;margin-bottom:3px}
+#performance.phoenix-results .result-note-timing header span {display:block}
+#performance.phoenix-results .result-note-timing dl {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:2px;
+  margin:0;
+}
+#performance.phoenix-results .result-note-timing dl>div {white-space:nowrap}
+#performance.phoenix-results .result-note-timing dd {margin:0;font-size:1.25em}
+#performance.phoenix-results .result-timing-fast {color:#74edff}
+#performance.phoenix-results .result-timing-late {color:#ffd07a}
+#performance.phoenix-results .result-ability {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:min(100%,252px);
+  margin-top:4px;
+  border:1px solid #55873c;
+  border-radius:4px;
+  padding:2px 3px;
+  background:#102519e8;
+  color:#dce9c5;
+  text-align:center;
+  font:clamp(8px,2.2dvh,12px)/1.2 numberLevel,system-ui;
+}
+#performance.phoenix-results .result-ability[hidden] {display:none}
+#performance.phoenix-results .result-ability img {width:clamp(28px,8.3dvh,58px);height:clamp(28px,8.3dvh,58px);object-fit:contain}
+#performance.phoenix-results .result-ability strong {color:#f0ffa3;white-space:nowrap}
+#performance.phoenix-results .result-ability .result-ability-gain:not(:empty) {margin-left:.45em;color:#8befb0;white-space:nowrap}
+@media(max-width:1023px) and (max-height:360px) and (orientation:landscape) {
+  #performance.phoenix-results .result-best {gap:1px}
+  #performance.phoenix-results .result-best #resultBestGrade {min-height:18px}
+  #performance.phoenix-results .result-best .result-plate-slot {height:14px}
+  #performance.phoenix-results .result-best .result-plate-slot:has(img[hidden]) {display:none}
+  #performance.phoenix-results .result-note-timing header span {display:inline;margin-left:3px}
+  #performance.phoenix-results .result-ability img {width:24px;height:24px}
+  #performance.phoenix-results :is(.result-ability,.result-note-timing) {margin-top:2px}
 }

@@ -7,6 +7,7 @@
     'ZERO-CANOND':'CANON','ZERO-EASY':'EASY','ZERO-MUSICAL':'MUSIC','ZERO-POKER':'POKER','ZERO-SLIME':'SLIME'};
   const value = selector => document.querySelector(selector + '.focus')?.value;
   const bounded = (n,min,max,fallback) => Number.isFinite(Number(n)) ? Math.max(min,Math.min(max,Number(n))) : fallback;
+  const noteTimingModes = ['off', 'fast-late', 'ms'];
   function selectedNoteskin() {
     const saved = localStorage.getItem('last_noteskin');
     const skins = [...document.querySelectorAll('.noteskin-option')];
@@ -18,11 +19,13 @@
   }
   function defaults() {
     const touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    return {mode:'multiplier',speed:1,av:300,skin:'PHOENIX2',bga:'on',vanish:false,fd:false,hj:false,randomNote:false,autoplay:false,rush:1,offset:0,touch,size:touch ? 1 : 0,touchLayoutStyle:touchStyle(),touchLayout:PiuTouchLayout.defaults()};
+    return {mode:'multiplier',speed:1,av:300,skin:'PHOENIX2',bga:'on',vanish:false,fd:false,hj:false,randomNote:false,autoplay:false,noteTiming:'off',rush:1,offset:0,touch,size:touch ? 1 : 0,touchLayoutStyle:touchStyle(),touchLayout:PiuTouchLayout.defaults()};
   }
   function read() {
     const scroll = PiuScroll.state();
+    const noteTiming = localStorage.getItem('piu_note_timing');
     return {mode:scroll.mode,speed:scroll.multiplier,av:scroll.target,skin:selectedNoteskin(),autoplay:localStorage.getItem('piu_autoplay') === 'true',
+      noteTiming:noteTimingModes.includes(noteTiming) ? noteTiming : 'off',
       bga:value('.bga-option') || 'on',vanish:localStorage.getItem('piu_vanish') === 'true',fd:localStorage.getItem('piu_fd') === 'true',hj:localStorage.getItem('piu_hj') === 'true',randomNote:localStorage.getItem('piu_random_note') === 'true',rush:Number(value('.rush-option') || 1),offset:Number(document.getElementById('offset').value || 0),
       touch:document.getElementById('touchInput').checked,size:Number(document.getElementById('touchpadSize').value),touchLayoutStyle:touchStyle(),touchLayout:PiuTouchLayout.read(touchStyle())};
   }
@@ -50,6 +53,7 @@
     if (typeof state.hj === 'boolean') setHJ(state.hj);
     if (typeof state.randomNote === 'boolean') setRandomNote(state.randomNote);
     if (typeof state.autoplay === 'boolean') setAutoplay(state.autoplay);
+    if (noteTimingModes.includes(state.noteTiming)) setNoteTiming(state.noteTiming);
     const input = (id,value) => { const el=document.getElementById(id);el.value=String(value);el.dispatchEvent(new Event('change',{bubbles:true})); };
     setOffset(state.offset);
     input('touchpadSize',Math.round(bounded(state.size,0,6,1)));
@@ -85,5 +89,10 @@
     localStorage.setItem('piu_autoplay',String(enabled === true));
     PiuScroll.changed();
   }
-  root.PiuGameSettings = {read,apply,defaults,options,skinImage,setVanish,setFD,setHJ,setRandomNote,setAutoplay,resolveNoteskin,setOffset};
+  function setNoteTiming(mode) {
+    if (!noteTimingModes.includes(mode)) return;
+    localStorage.setItem('piu_note_timing',mode);
+    PiuScroll.changed();
+  }
+  root.PiuGameSettings = {read,apply,defaults,options,skinImage,setVanish,setFD,setHJ,setRandomNote,setAutoplay,setNoteTiming,resolveNoteskin,setOffset};
 })(globalThis);

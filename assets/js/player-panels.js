@@ -67,11 +67,54 @@
     if(!list.length)empty(holder,rows.length?'Nenhuma partida encontrada':'Seu histórico começa aqui',rows.length?'Tente outra busca ou limpe os filtros.':'Conclua uma música para ver sua pontuação e julgamentos.');
     else holder.append(...list.slice(start,start+pageSize).map(card));
   }
+  function abilityCard(records){
+    const ability=LocalRecords.ability(records);
+    const rank=LocalRecords.abilityRank(ability.total);
+    const card=make('section','pp-section pp-ability');
+    card.setAttribute('aria-label','Habilidade local');
+    const heading=make('div','pp-ability-heading');
+    const info=make('div');
+    info.append(make('h3','','Habilidade local'),make('p','pp-muted',ability.entries.length
+      ? `${ability.entries.length} de ${ability.limit} charts no índice`
+      : 'Conclua um chart solo em velocidade normal para começar.'));
+    const status=make('div','pp-ability-status');
+    const points=make('div');
+    points.append(make('strong','pp-ability-total',fmt(ability.total)+' pts'));
+    if(rank){
+      const icon=make('img','pp-ability-rank');
+      icon.src=rank.icon;
+      icon.alt=rank.label;
+      status.append(icon);
+      const milestone=rank.nextAt===null ? 'Faixa máxima' : 'Próxima faixa em '+fmt(rank.nextAt-ability.total)+' pts';
+      points.append(make('small','pp-ability-next',milestone));
+    }
+    status.append(points);
+    heading.append(info,status);
+    card.append(heading);
+    const details=make('details','pp-ability-details');
+    details.append(make('summary','',ability.entries.length ? 'Ver charts e cálculo' : 'Como funciona'));
+    if(ability.entries.length){
+      const list=make('ol','pp-ability-list');
+      for(const {record,points,style} of ability.entries){
+        const row=make('li'), label=make('div');
+        label.append(make('strong','',record.title),make('span','',`${style} ${record.level} · ${fmt(record.score)}`));
+        row.append(label,make('b','',fmt(points)+' pts'));
+        list.append(row);
+      }
+      details.append(list);
+    }
+    details.append(make('p','pp-muted','Somam-se os 20 melhores charts solo com Stage Pass, em velocidade normal. Por chart, os pontos são o nível × 10 × (score ÷ 1.000.000)², arredondados.'));
+    card.append(details);
+    return card;
+  }
   function renderProfile(){
-    const body=byId('profile-panel-body');body.replaceChildren();let rows=[],records=[],error=false;
-    try{rows=readHistory();records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
+    const body=byId('profile-panel-body');body.replaceChildren();let rows=[],records=null,error=false;
+    try{rows=readHistory();}catch(_){error=true;}
+    try{records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
     const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · PERFIL LOCAL'));identity.append(avatar,name);body.append(identity);
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
+    if(records)body.append(abilityCard(records));
+    records ??= [];
     const passes=rows.filter(r=>r.passed),metrics=make('section','pp-metrics');metrics.setAttribute('aria-label','Resumo do jogador');
     let plays=rows.length;try{plays=Math.max(rows.length,count(localStorage.getItem('last_playCount')));}catch(_){}
     const combo=Math.max(0,...rows.map(r=>count(r.raw.max_combo??r.raw.combo??r.raw.performance?.maxCombo)));

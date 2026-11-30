@@ -16,7 +16,7 @@
     '<p id="cw-description" role="status" aria-live="polite"></p><span class="visually-hidden" id="cw-instructions">Z e C ou setas esquerda e direita navegam. S ou Enter seleciona. Q, E ou Esc volta ou fecha. Z C Z C Z C abre a janela durante a seleção de música.</span>';
   document.body.append(panel);
   const byId = id => document.getElementById(id);
-  const allowed=()=>document.body.matches('.desktop-song-select,.desktop-channel-select');
+  const allowed=()=>!window.PiuModes?.isBasic() && document.body.matches('.desktop-song-select,.desktop-channel-select');
   const groups = [
     {id:'reset', label:'RESET', help:'Reset all commands'},
     {id:'speed', label:'SPEED', help:'Change the note speed'},
@@ -27,7 +27,13 @@
     {id:'noteskin', label:'NOTE SKIN', help:'Change the note skin'},
     {id:'rush', label:'RUSH', help:'Change the music playback speed'},
     {id:'touch', label:'TOUCHPAD', help:'Ativar e ajustar touchpad com prévia'},
-    {id:'offset', label:'OFFSET', help:'Adjust music synchronization'}
+    {id:'offset', label:'OFFSET', help:'Adjust music synchronization'},
+    {id:'noteTiming', label:'NOTE TIMING', help:'Exibir o tempo dos acertos durante a partida'}
+  ];
+  const timingOptions = [
+    {label:'OFF', value:'off', help:'Ocultar o indicador e o resumo de timing.'},
+    {label:'FAST/LATE', value:'fast-late', help:'Mostrar FAST, NO TEMPO ou LATE a cada acerto.'},
+    {label:'MS', value:'ms', help:'Mostrar em milissegundos quanto cada acerto adiantou ou atrasou.'}
   ];
   let opened = false, detail = false, category = 1, cursor = 0, returnFocus = null, feedback = '';
   let commandModifier = null;
@@ -68,12 +74,14 @@
     PiuGameSettings.setHJ(false);
     PiuGameSettings.setRandomNote(false);
     PiuGameSettings.setAutoplay(false);
+    PiuGameSettings.setNoteTiming('off');
     choose('.rush-option','last_playback','1',selectRush);
     byId('offset').value = '0'; localStorage.setItem('last_offset','0'); signal();
     feedback = 'Commands reset';
   }
   function options() {
     switch (group().id) {
+      case 'noteTiming': return timingOptions.map(option => ({...option,apply:()=>PiuGameSettings.setNoteTiming(option.value)}));
       case 'autoplay': return [false,true].map(enabled => ({label:enabled?'ON':'OFF',value:String(enabled),
         help:enabled?'A máquina acerta todas as notas com PERFECT. Não salva recordes, histórico ou contagem de partidas.':'Jogar manualmente e salvar resultados normalmente',
         apply:()=>PiuGameSettings.setAutoplay(enabled)}));
@@ -140,7 +148,7 @@
     feedback = '';
     if (group().id === 'reset' && desktop.matches) { detail = false; cursor = 0; reset(); render(); return; }
     detail = true;
-    const value = {autoplay:String(PiuGameSettings.read().autoplay),speed:String(PiuScroll.state().multiplier),display:selected('.bga-option'),noteskin:PiuGameSettings.read().skin,rush:selected('.rush-option')}[group().id];
+    const value = {autoplay:String(PiuGameSettings.read().autoplay),noteTiming:PiuGameSettings.read().noteTiming,speed:String(PiuScroll.state().multiplier),display:selected('.bga-option'),noteskin:PiuGameSettings.read().skin,rush:selected('.rush-option')}[group().id];
     cursor = group().id === 'auto' ? 3 : group().id === 'offset' ? 2 : Math.max(0, options().findIndex(item => item.value === value));
     render();
   }
@@ -173,6 +181,7 @@
       const item = items[(index + delta + items.length) % items.length];
       const button = document.createElement('button'); button.type = 'button';
       button.className = 'cw-item' + (delta === 0 ? ' is-current' : '') + (categories ? ' cw-category' : '');
+      if (item.value) button.dataset.value = item.value;
       button.setAttribute('aria-pressed',String(delta === 0));
       button.setAttribute('aria-label', item.help || item.label);
       if (item.image) { const img = document.createElement('img'); img.src = item.image; img.alt = ''; button.append(img); }
@@ -188,7 +197,7 @@
     const readout = byId('cw-readout'); readout.replaceChildren();
     if (detail) {
       const label = document.createElement('span');
-      label.textContent = commandModifier === 'randomNote' ? 'RANDOM NOTE' : commandModifier ? commandModifier.toUpperCase() : {auto:'CURRENT BPM',speed:'CURRENT SPEED',display:'DISPLAY',judge:'JUDGE',noteskin:'NOTE SKIN',rush:'MUSIC RATE',touch:'TOUCHPAD',offset:'OFFSET',autoplay:'AUTOPLAY',reset:'RESET'}[group().id];
+      label.textContent = commandModifier === 'randomNote' ? 'RANDOM NOTE' : commandModifier ? commandModifier.toUpperCase() : {auto:'CURRENT BPM',speed:'CURRENT SPEED',display:'DISPLAY',judge:'JUDGE',noteskin:'NOTE SKIN',rush:'MUSIC RATE',touch:'TOUCHPAD',offset:'OFFSET',autoplay:'AUTOPLAY',noteTiming:'NOTE TIMING',reset:'RESET'}[group().id];
       readout.append(label);
       let value;
       let slider;
@@ -207,7 +216,7 @@
       } else {
         value = document.createElement('strong');
         value.textContent = {judge:commandModifier === 'hj' ? (PiuGameSettings.read().hj ? 'ON' : 'OFF') : (PiuGameSettings.read().hj ? 'HJ' : 'NORMAL'),speed:PiuScroll.state().multiplier + 'X',display:commandModifier ? (PiuGameSettings.read()[commandModifier] ? 'ON' : 'OFF') : (selected('.bga-option') || 'on').toUpperCase(),
-          autoplay:PiuGameSettings.read().autoplay?'ON':'OFF',noteskin:PiuGameSettings.read().skin.replace('EXCEED2-',''),rush:Math.round(Number(selected('.rush-option') || 1) * 100) + '%',touch:PiuGameSettings.read().touch?'ON':'OFF',offset:Number(byId('offset').value || 0) + 's',reset:'PADRÕES'}[group().id];
+          autoplay:PiuGameSettings.read().autoplay?'ON':'OFF',noteTiming:timingOptions.find(option=>option.value===PiuGameSettings.read().noteTiming).label,noteskin:PiuGameSettings.read().skin.replace('EXCEED2-',''),rush:Math.round(Number(selected('.rush-option') || 1) * 100) + '%',touch:PiuGameSettings.read().touch?'ON':'OFF',offset:Number(byId('offset').value || 0) + 's',reset:'PADRÕES'}[group().id];
       }
       readout.append(value);
       if (slider) readout.append(slider);
