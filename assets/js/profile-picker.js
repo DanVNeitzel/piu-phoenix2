@@ -1,15 +1,17 @@
-/* READY profile chooser. Uses the same identity throughout selection and results. */
+﻿/* READY profile selection and creation use separate native dialogs. */
 (function(root){
   'use strict';
-  const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-  const dialog=make('dialog');dialog.id='local-profile-dialog';dialog.setAttribute('aria-labelledby','local-profile-heading');
-  dialog.innerHTML='<header><h2 id="local-profile-heading">Escolha seu jogador</h2><button type="button" id="profile-picker-close" aria-label="Fechar">×</button></header><p>Perfis salvos somente neste navegador, sem senha.</p><div id="local-profile-list"></div><form id="local-profile-form"><h3>Criar perfil local</h3><label>Nome do jogador<input id="local-profile-name" name="name" required maxlength="24" autocomplete="off" placeholder="Seu nome"></label><fieldset><legend>Escolha seu avatar</legend><div id="local-profile-avatars"></div></fieldset><label class="profile-copy"><input type="checkbox" id="local-profile-copy"> Copiar recordes, histórico e contador do jogador original (PIUWeb)</label><button type="submit">Criar e selecionar perfil</button></form><p id="local-profile-error" role="alert"></p>';
-  document.body.append(dialog);
-  let selectedAvatar=PiuProfiles.avatars[0];
-  const grid=dialog.querySelector('#local-profile-avatars');
+  const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+  const dialog=make('dialog');dialog.id='local-profile-dialog';dialog.className='local-profile-modal';dialog.setAttribute('aria-labelledby','local-profile-heading');
+  dialog.innerHTML='<header><h2 id="local-profile-heading">Escolha seu jogador</h2><button type="button" id="profile-picker-close" aria-label="Fechar">×</button></header><p>Selecione o perfil para jogar neste navegador.</p><div id="local-profile-list"></div><footer><button type="button" id="profile-create-open">Criar novo perfil</button></footer><p id="profile-selection-error" role="alert"></p>';
+  const creation=make('dialog');creation.id='local-profile-create-dialog';creation.className='local-profile-modal';creation.setAttribute('aria-labelledby','local-profile-create-heading');
+  creation.innerHTML='<header><h2 id="local-profile-create-heading">Criar perfil local</h2><button type="button" id="profile-create-close" aria-label="Voltar à seleção de perfis">×</button></header><p>Escolha seu nome e avatar. Os dados ficam salvos neste navegador, sem senha.</p><form id="local-profile-form"><label>Nome do jogador<input id="local-profile-name" name="name" required maxlength="24" autocomplete="off" placeholder="Seu nome"></label><fieldset><legend>Escolha seu avatar</legend><div id="local-profile-avatars"></div></fieldset><label class="profile-copy"><input type="checkbox" id="local-profile-copy"> Copiar recordes, histórico e contador do jogador original (PIUWeb)</label><div class="profile-create-actions"><button type="button" id="profile-create-back">Voltar</button><button type="submit">Criar e selecionar perfil</button></div></form><p id="local-profile-error" role="alert"></p>';
+  document.body.append(dialog,creation);
+  let selectedAvatar=PiuProfiles.avatars[0],returnToPicker=false;
+  const grid=creation.querySelector('#local-profile-avatars');
   for(const [i,path] of PiuProfiles.avatars.entries()){
     const label=make('label'),input=make('input'),image=make('img');
-    input.type='radio';input.name='profile-avatar';input.value=path;input.checked=i===0;input.setAttribute('aria-label','Avatar '+(i+1));
+    input.type='radio';input.name='profile-avatar';input.value=path;input.defaultChecked=i===0;input.checked=i===0;input.setAttribute('aria-label','Avatar '+(i+1));
     input.onchange=()=>selectedAvatar=path;
     image.src=path;image.alt='';image.loading='lazy';label.append(input,image);grid.append(label);
   }
@@ -20,26 +22,43 @@
     for(const id of ['nameUserGame','nameUserLogin','nameUser']){const el=document.getElementById(id);if(el)el.textContent=player.name;}
     for(const id of ['profileUserGame','arcade-entry-avatar']){const el=document.getElementById(id);if(el)el.src=player.avatar;}
     ready.replaceChildren();const img=make('img');img.src=player.avatar;img.alt='';
-    const text=make('span');text.append(make('strong',player.name),make('small','Selecionar ou criar perfil'));ready.append(img,text);
+    const text=make('span');text.append(make('strong',player.name),make('small','Selecionar perfil'));ready.append(img,text);
   }
   function render(){
     const holder=dialog.querySelector('#local-profile-list');holder.replaceChildren();
-    for(const player of [{id:'guest',name:'PIUWeb · jogador original',avatar:'assets/img/avatar/default.png'},...PiuProfiles.list()]){
-      const button=make('button');button.type='button';button.setAttribute('aria-pressed',String(player.id===PiuProfiles.current().id));
-      const image=make('img');image.src=player.avatar;image.alt='';button.append(image,make('span',player.name));
-      button.onclick=()=>{try{PiuProfiles.select(player.id);dialog.close();}catch(error){errorText(error);}};holder.append(button);
+    const selected=PiuProfiles.current().id;
+    for(const player of [PiuProfiles.get('guest'),...PiuProfiles.list()]){
+      const button=make('button');button.type='button';button.dataset.profileId=player.id;button.setAttribute('aria-pressed',String(player.id===selected));
+      const image=make('img',undefined,'profile-choice-avatar');image.src=player.avatar;image.alt='';
+      const info=make('span',undefined,'profile-choice-identity');
+      info.append(make('strong',player.name),make('small',PiuTitles.equipped(player.id).name,'profile-choice-title'));
+      if(player.id==='guest')info.append(make('small','Jogador original','profile-choice-origin'));
+      const rating=make('span',undefined,'profile-choice-rating');
+      try{
+        const {total}=LocalRecords.ability(LocalRecords.read(player.id)),badge=LocalRecords.abilityRank(total);
+        if(badge){const icon=make('img',undefined,'profile-choice-badge');icon.src=badge.icon;icon.alt=badge.label;rating.append(icon);}
+        const points=make('span');points.append(make('small','PUMBILITY'),make('b',total.toLocaleString('pt-BR')+' pts'),make('small',badge?.label||'Sem faixa'));rating.append(points);
+      }catch(_){rating.append(make('small','Pumbility indisponível'));}
+      button.append(image,info,rating);
+      button.onclick=()=>{try{PiuProfiles.select(player.id);if(player.id==='guest')root.PiuModes.startBasic();dialog.close();}catch(error){dialog.querySelector('#profile-selection-error').textContent=error.message;}};
+      holder.append(button);
     }
-    dialog.querySelector('#local-profile-copy').checked=false;
   }
-  function errorText(error){dialog.querySelector('#local-profile-error').textContent=error.message;}
-  function open(){try{render();dialog.querySelector('#local-profile-error').textContent='';dialog.showModal();}catch(error){root.showNotification?.(error.message,'error');}}
+  function open(){try{render();dialog.querySelector('#profile-selection-error').textContent='';dialog.showModal();}catch(error){root.showNotification?.(error.message,'error');}}
+  function openCreate(){
+    dialog.close();creation.querySelector('form').reset();selectedAvatar=PiuProfiles.avatars[0];
+    creation.querySelector('#local-profile-error').textContent='';returnToPicker=true;creation.showModal();creation.querySelector('#local-profile-name').focus();
+  }
   dialog.querySelector('#profile-picker-close').onclick=()=>dialog.close();
-  dialog.querySelector('form').onsubmit=event=>{
+  dialog.querySelector('#profile-create-open').onclick=openCreate;
+  for(const id of ['profile-create-close','profile-create-back'])creation.querySelector('#'+id).onclick=()=>creation.close();
+  creation.addEventListener('close',()=>{if(returnToPicker){returnToPicker=false;open();}});
+  creation.querySelector('form').onsubmit=event=>{
     event.preventDefault();
     try{
-      PiuProfiles.create(dialog.querySelector('#local-profile-name').value,selectedAvatar,dialog.querySelector('#local-profile-copy').checked);
-      PiuTitles.notify(PiuTitles.recalculate());dialog.querySelector('#local-profile-name').value='';dialog.close();
-    }catch(error){errorText(error);}
+      PiuProfiles.create(creation.querySelector('#local-profile-name').value,selectedAvatar,creation.querySelector('#local-profile-copy').checked);
+      PiuTitles.notify(PiuTitles.recalculate());returnToPicker=false;creation.close();
+    }catch(error){creation.querySelector('#local-profile-error').textContent=error.message;}
   };
   root.addEventListener('piu-profile-changed',()=>{identity();root.getInfoPlayer?.();});
   identity();root.PiuProfilePicker={open,identity};

@@ -1,7 +1,21 @@
 {
-  "version": "0.8.113",
+  "version": "0.8.115",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Basic Mode do jogador PIUWeb",
+      "items": [
+        "Selecionar o jogador original PIUWeb reinicia o modo em Basic, mesmo que o Full Mode já tenha sido desbloqueado na aba.",
+        "A entrada no jogo com PIUWeb também garante o Basic Mode e restaura seu catálogo inicial."
+      ]
+    },
+    {
+      "category": "Seleção de jogadores",
+      "items": [
+        "Cada perfil na seleção exibe avatar, nome, título equipado, pontos de Pumbility e emblema do próprio jogador.",
+        "A criação de perfil foi movida para uma modal separada, acessível pelo botão Criar novo perfil, com retorno à seleção."
+      ]
+    },
     {
       "category": "Histórico por perfil",
       "items": [

@@ -199,6 +199,49 @@ class SelectionBrowserTests(unittest.TestCase):
                 page.reload()
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
 
+    def test_selecting_piuweb_resets_full_mode_and_restores_basic_catalogue(self):
+        self.server.mode_charts=True
+        self.server.phoenix_pack='with-id'
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function('chart_level!==null')
+        self.page.evaluate("PiuProfiles.create('Named Player',PiuProfiles.avatars[0])")
+        self.page.locator('#arcade-insert').click()
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-list button').filter(has_text='Named Player').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-list [data-profile-id="guest"]').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','basic')
+        self.assertIsNone(self.page.evaluate("sessionStorage.getItem('piu_full_mode')"))
+        self.page.wait_for_function("chart_level!==null && createSingleConfig().selection.channelName==='22-PHOENIX 2'")
+        expect(self.page.locator('#level .listStep')).to_have_count(3)
+        expect(self.page.locator('#title-full-mode')).to_be_enabled()
+        self.assertEqual(self.page.evaluate('PiuProfiles.current().id'),'guest')
+        # The code remains available after entering Basic; selecting PIUWeb resets it again.
+        self.page.locator('#title-full-mode').click()
+        for key in 'zqsecesqz':self.page.locator('#full-mode-pad [data-step="'+key+'"]').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-list [data-profile-id="guest"]').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','basic')
+        self.assertFalse(self.errors)
+
+    def test_piuweb_entry_starts_basic_even_with_full_mode_already_unlocked(self):
+        self.server.mode_charts=True
+        self.server.phoenix_pack='with-id'
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function('chart_level!==null')
+        self.page.locator('#arcade-insert').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.page.locator('#btnModalLogin').click()
+        self.page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
+        self.page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','basic')
+        self.page.wait_for_function("chart_level!==null && createSingleConfig().selection.channelName==='22-PHOENIX 2'")
+        self.assertEqual(self.page.evaluate('createSingleConfig().playMode'),'basic')
+        expect(self.page.locator('#level .listStep')).to_have_count(3)
+        self.assertFalse(self.errors)
+
     def test_basic_catalog_loads_phoenix_2_by_id_or_folder_name(self):
         for kind in ('with-id','legacy'):
             self.server.phoenix_pack = kind
@@ -349,6 +392,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")
         self.page.locator('#arcade-insert').click()
         self.page.locator('#ready-local-profile').click()
+        self.page.locator('#profile-create-open').click()
         expect(self.page.locator('#local-profile-copy')).not_to_be_checked()
         self.page.locator('#local-profile-name').fill('Ana Local')
         self.page.get_by_role('radio',name='Avatar 3',exact=True).check()
@@ -426,6 +470,53 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
         self.page.locator('.pp-title-actions select').select_option('locked')
         expect(self.page.locator('.pp-title-card').filter(has_text='DOUBLE MASTER').get_by_role('button')).to_be_disabled()
+        self.assertFalse(self.errors)
+
+    def test_profile_selection_shows_each_players_title_and_pumbility_and_separate_creation(self):
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")
+        self.page.evaluate("""()=>{
+          window.ratedPlayer=PiuProfiles.create('Rated Player',PiuProfiles.avatars[2]).id;
+          const base=createSingleConfig().record;
+          LocalRecords.merge(Array.from({length:50},(_,chart)=>({...base,chart,level:'28',score:1000000,
+            combo:100,grade:'SSS+',date:new Date().toISOString()})));
+          PiuTitles.recalculate();PiuTitles.equip('single-intermediate-10');
+          window.newPlayer=PiuProfiles.create('New Player',PiuProfiles.avatars[1]).id;
+        }""")
+        rated_id=self.page.evaluate('ratedPlayer')
+        new_id=self.page.evaluate('newPlayer')
+        self.page.locator('#arcade-insert').click()
+        self.page.locator('#ready-local-profile').click()
+        rated=self.page.locator('#local-profile-list [data-profile-id="'+rated_id+'"]')
+        fresh=self.page.locator('#local-profile-list [data-profile-id="'+new_id+'"]')
+        expect(rated).to_contain_text('[S] INTERMEDIATE LV.10')
+        expect(rated).to_contain_text('14.000 pts')
+        expect(rated.locator('.profile-choice-badge')).to_have_attribute('alt','SILVER 4')
+        expect(rated.locator('.profile-choice-avatar')).to_have_attribute('src','assets/img/phx2/avatars/03.png')
+        expect(fresh).to_contain_text('BEGINNER')
+        expect(fresh).to_contain_text('0 pts')
+        expect(fresh).to_have_attribute('aria-pressed','true')
+        self.assertEqual(self.page.evaluate('PiuProfiles.current().id'),new_id)
+        expect(self.page.locator('#local-profile-dialog form')).to_have_count(0)
+        for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.assertTrue(self.page.locator('#local-profile-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+        self.page.locator('#profile-create-open').click()
+        expect(self.page.locator('#local-profile-create-dialog')).to_be_visible()
+        expect(self.page.get_by_role('radio',name='Avatar 1',exact=True)).to_be_checked()
+        expect(self.page.locator('#local-profile-dialog')).not_to_be_visible()
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('#local-profile-dialog')).to_be_visible()
+        expect(self.page.locator('#local-profile-create-dialog')).not_to_be_visible()
+        self.page.locator('#profile-create-open').click()
+        self.page.locator('#local-profile-name').fill('Created Separately')
+        self.page.get_by_role('button',name='Criar e selecionar perfil',exact=True).click()
+        expect(self.page.locator('dialog[open]')).to_have_count(0)
+        self.assertEqual(self.page.evaluate('PiuProfiles.current().name'),'Created Separately')
+        self.page.locator('#ready-local-profile').click()
+        rated.click()
+        self.assertEqual(self.page.evaluate('PiuProfiles.current().id'),rated_id)
+        self.assertEqual(self.page.evaluate('PiuTitles.equipped().id'),'single-intermediate-10')
         self.assertFalse(self.errors)
 
     def test_history_panel_only_shows_selected_profile_and_refreshes_after_switching(self):

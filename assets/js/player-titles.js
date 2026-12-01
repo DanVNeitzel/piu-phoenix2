@@ -25,7 +25,7 @@
     {id:'legacy',name:'LEGACY',kind:'legacy',requirement:'Conquista anterior importada e vinculada a este jogador.',unavailable:'Não há importador de conquistas anteriores com vínculo de jogador.'}
   ];
   catalog.push(...challenges);
-  const key=name=>root.PiuProfiles?.storageKey(name)||name;
+  const key=(name,profileId)=>root.PiuProfiles?.storageKey(name,profileId)||name;
   const eligible=r=>r && !LocalRecords.isBroken(r) && r.passed!==false && r.autoplay!==true && r.config?.autoplay!==true && !r.coop && !r.config?.coop && (r.playback??1)===1;
   function badge(total){
     if(!Number.isSafeInteger(total)||total<10000)return null;
@@ -55,7 +55,7 @@
       (!title.minimumScore||r.score>=title.minimumScore) && (!title.minimumPlate||plates.indexOf(r.plate)>=0 && plates.indexOf(r.plate)<=plates.indexOf(title.minimumPlate)));
     return {value:complete?1:0,target:1,complete};
   }
-  function earned(id){return id==='beginner'||localStorage.getItem(key('piu_title_grant:'+id))!==null;}
+  function earned(id,profileId){return id==='beginner'||localStorage.getItem(key('piu_title_grant:'+id,profileId))!==null;}
   function recalculate(){
     const state=snapshot(),unlocked=[];
     for(const title of catalog){
@@ -67,7 +67,7 @@
     }
     return unlocked;
   }
-  function equipped(){const id=localStorage.getItem(key('piu_title_equipped'))||'beginner';return catalog.find(t=>t.id===id&&earned(id))||catalog[0];}
+  function equipped(profileId){const id=localStorage.getItem(key('piu_title_equipped',profileId))||'beginner';return catalog.find(t=>t.id===id&&earned(id,profileId))||catalog[0];}
   function equip(id){if(!catalog.some(t=>t.id===id)||!earned(id))throw new Error('Este título ainda está bloqueado.');localStorage.setItem(key('piu_title_equipped'),id);return equipped();}
   function notify(ids){
     const names=[...new Set(ids||[])].map(id=>catalog.find(t=>t.id===id)?.name).filter(Boolean);

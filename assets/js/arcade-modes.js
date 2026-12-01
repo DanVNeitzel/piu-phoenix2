@@ -41,6 +41,20 @@
     message.hidden = false;
     setTimeout(()=>{message.hidden = true;},2400);
   }
+  function startBasic(){
+    const changed=full;
+    full=false;position=0;lastInput=0;
+    try{sessionStorage.removeItem(storageKey);}catch(_){}
+    if(dialog.open)dialog.close();
+    document.getElementById('full-mode-notice').hidden=true;
+    renderMode();
+    if(!changed)return;
+    document.dispatchEvent(new Event('piu:playmodechange'));
+    if(songsJson){
+      const initial=PiuLibrary.initialStage(songsJson,'phoenix2');
+      selectionReady=change_stage(initial);
+    }
+  }
   function input(key){
     if (full) return false;
     const now = performance.now();
@@ -81,6 +95,7 @@
   renderMode();
   root.PiuModes = {
     isBasic:()=>!full,
+    startBasic,
     open,
     difficulty:index=>document.querySelector(`#level .listStep[data-idx="${index}"]`)?.dataset.basicDifficulty,
     charts:items=>full ? items : items.filter(({level})=>level.STEPSTYPE === 'pump-single' && !level.COOP).slice(0,3)

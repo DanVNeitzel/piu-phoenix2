@@ -1,7 +1,7 @@
 /* Personal bests, independent of accounts and the server. */
 (function (root) {
   'use strict';
-  const storageKey = () => root.PiuProfiles?.storageKey('piu_single_records_v1') || 'piu_single_records_v1';
+  const storageKey = profileId => root.PiuProfiles?.storageKey('piu_single_records_v1',profileId) || 'piu_single_records_v1';
   const key = r => JSON.stringify([r.ssc, r.chart, r.playback || 1]);
   const abilityLimit = 50;
   const abilityStyles = {'pump-single':'Single','pump-double':'Double'};
@@ -16,8 +16,8 @@
       Number.isInteger(r.combo) && r.combo >= 0 && typeof r.grade === 'string' &&
       typeof r.date === 'string' && Number.isFinite(Date.parse(r.date));
   }
-  function read() {
-    const raw = root.localStorage.getItem(storageKey());
+  function read(profileId) {
+    const raw = root.localStorage.getItem(storageKey(profileId));
     if (!raw) return [];
     const records = JSON.parse(raw);
     if (!Array.isArray(records) || !records.every(valid)) throw new Error('Recordes locais inválidos.');
