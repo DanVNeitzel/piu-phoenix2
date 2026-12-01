@@ -15,7 +15,13 @@
     }
     return rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
-  function get(id){return id==='guest'?guest:list().find(p=>p.id===id);}
+  function get(id){
+    if(id==='guest')return guest;
+    const raw=localStorage.getItem(prefix+id);
+    if(!raw)return undefined;
+    const profile=JSON.parse(raw);
+    return profile?.id===id && typeof profile.name==='string' && avatars.includes(profile.avatar)?profile:undefined;
+  }
   function activeId(){return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}
   function current(){return get(activeId())||guest;}
   function storageKey(key,id=current().id){return id==='guest'?key:key+':player:'+id;}

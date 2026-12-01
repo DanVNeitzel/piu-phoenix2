@@ -8,7 +8,8 @@
   const ranks = ['SSS+','SSS','SS+','SS','S+','S','AAA+','AAA','AA+','AA','A+','A','B','C','D','F'];
   const plates = {UG:'1_ug',PG:'2_pg',EG:'3_eg',SG:'4_sg',MG:'5_mg',TG:'6_tg',FG:'7_fg',RG:'8_rg'};
   const plateNames = {UG:'ULTIMATE GAME',PG:'PERFECT GAME',EG:'EXTREME GAME',SG:'SUPERB GAME',MG:'MARVELOUS GAME',TG:'TALENTED GAME',FG:'FAIR GAME',RG:'ROUGH GAME'};
-  let scoreFrame = null,renderCount = null,resultVersion = 0,awardRevealVersion = -1,leaving=false;
+  let scoreFrame = null,countTimer=null,renderCount = null,resultVersion = 0,awardRevealVersion = -1,leaving=false;
+  let awardImagesReady=Promise.resolve(),cancelAwardImages=()=>{};
   let retryConfig = null;
   const resultTheme=new Audio('assets/sounds/PHOENIX_2_RESULT_GRADE.mp3');
   resultTheme.loop=true;resultTheme.preload='none';resultTheme.volume=.9;
@@ -136,13 +137,23 @@
     promotionPending = false;
     promotion.hidden = true;
   }
+  function prepareAwardImages() {
+    cancelAwardImages();
+    const images=[...view.querySelectorAll('.result-rank,.result-plate')].filter(image=>!image.hidden);
+    if(promotionPending)images.push(byId('resultPromotionRank'));
+    // Decode while the score counts. A stalled resource must never hold the result screen.
+    awardImagesReady=new Promise(resolve=>{
+      const done=()=>{clearTimeout(timer);resolve();};
+      const timer=setTimeout(done,1200);
+      cancelAwardImages=done;
+      Promise.allSettled(images.map(image=>Promise.resolve().then(()=>image.decode?.()))).then(done);
+    });
+  }
   async function revealAwards() {
     if(renderCount!==null || !view.classList.contains('awards-pending') || awardRevealVersion===resultVersion)return;
     const version=resultVersion;
     awardRevealVersion=version;
-    const images=[...view.querySelectorAll('.result-rank,.result-plate')].filter(image=>!image.hidden);
-    if(promotionPending)images.push(byId('resultPromotionRank'));
-    await Promise.allSettled(images.map(image=>image.decode?image.decode():Promise.resolve()));
+    await awardImagesReady;
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await new Promise(resolve=>setTimeout(resolve,300));
     if(version!==resultVersion || !document.body.classList.contains('results-active') || !view.classList.contains('awards-pending'))return;
     view.classList.remove('awards-pending');view.classList.add('awards-ready');
@@ -154,6 +165,7 @@
     }
   }
   function finishCount() {
+    clearTimeout(countTimer);countTimer=null;
     stopCountSound();
     if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);
     scoreFrame=null;renderCount?.(1);renderCount=null;
@@ -166,21 +178,25 @@
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){finishCount();return;}
     renderCount(0);
     countSound.play().catch(()=>{});
-    let started=null,lastPaint=0;
+    const started=performance.now(),version=resultVersion;
+    let lastPaint=0;
     function animate(time){
-      if(started===null)started=time;
+      if(version!==resultVersion || renderCount===null)return;
       const progress=Math.min(1,(time-started)/2400);
       if(time-lastPaint>=1000/30||progress===1){renderCount?.(1-(1-progress)**2);lastPaint=time;}
       if(progress<1)scoreFrame=requestAnimationFrame(animate);
       else finishCount();
     }
     scoreFrame=requestAnimationFrame(animate);
+    // Finalize even if animation frames are throttled or interrupted by the browser.
+    countTimer=setTimeout(()=>{if(version===resultVersion)finishCount();},2600);
   }
   function stopTheme(){resultTheme.pause();resultTheme.currentTime=0;}
   function playTheme(){stopMusicPreview();resetAudio();resultTheme.play().catch(()=>{});}
   async function fadeOut(){
     if(leaving || !document.body.classList.contains('results-active') || root.PiuScoreShare?.isBusy())return false;
     leaving=true;
+    cancelAwardImages();
     clearPromotion();
     stopCountSound();
     const version=resultVersion;
@@ -191,6 +207,7 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    cancelAwardImages();
     clearPromotion();
     retryConfig=null;enableActions();
     view.classList.remove('results-revealing','results-leaving','awards-pending','awards-ready');
@@ -198,6 +215,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    cancelAwardImages();
     clearPromotion();
     const config=incoming.config || {};
     view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';
@@ -301,7 +319,8 @@
     }
     byId('resultNewRecord').hidden = !newRecord;
     const delta = best ? score - best.score : null;
-    const deltaText=value=>(delta>0?'+':delta<0?'−':'±')+Math.floor(value).toLocaleString('pt-BR')+' pts';
+    const deltaFormatter=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+    const deltaText=value=>(delta>0?'+':delta<0?'−':'±')+deltaFormatter.format(Math.floor(value))+' pts';
     byId('resultDelta').textContent = delta === null ? 'SEM RECORDE ANTERIOR' : deltaText(Math.abs(delta));
     byId('resultDelta').title='Diferença em relação ao recorde anterior';
     byId('resultDelta').classList.toggle('is-negative',delta !== null && delta < 0);
@@ -350,6 +369,7 @@
     $('#performance').collapse('show'); window.scrollTo(0,0);
     const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
     view.classList.toggle('results-reduced-motion',reduced);
+    prepareAwardImages();
     animateNumbers(counters);
     view.tabIndex = -1; requestAnimationFrame(() => view.focus({preventScroll:true}));
     playTheme();

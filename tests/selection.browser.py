@@ -1130,6 +1130,51 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertAlmostEqual(actual['plateHeight'],expected,delta=.1)
         self.assertFalse(self.errors)
 
+    def test_result_awards_cannot_wait_forever_for_image_decoding(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          const decode=HTMLImageElement.prototype.decode;
+          HTMLImageElement.prototype.decode=function(){
+            if(this.matches('.result-rank,.result-plate,#resultPromotionRank'))return new Promise(()=>{});
+            return decode.call(this);
+          };
+          const config=createSingleConfig();
+          PiuResults.show({...config.record,config,previousBest:null,score:985000,
+            performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304},ability:{total:12500,gain:31}});
+        }""")
+        expect(self.page.locator('#score')).to_have_text('0985000',timeout=3500)
+        expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'),timeout=1500)
+        expect(self.page.locator('#resultAbilityPromotion')).to_be_visible()
+        self.assertFalse(self.errors)
+
+    def test_result_finishes_when_animation_frames_stop_and_discards_previous_reveal(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          const decode=HTMLImageElement.prototype.decode;
+          window.releaseOldImages=null;
+          HTMLImageElement.prototype.decode=function(){
+            if(this.id==='resultPromotionRank')return new Promise(resolve=>{window.releaseOldImages=resolve;});
+            return decode.call(this);
+          };
+          window.resultSample=()=>{const config=createSingleConfig();return {...config.record,config,previousBest:null,
+            score:985000,performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304}};};
+          PiuResults.show({...resultSample(),ability:{total:12500,gain:31}});
+        }""")
+        self.page.wait_for_function('releaseOldImages!==null')
+        self.page.evaluate("""()=>{
+          const requestFrame=window.requestAnimationFrame;
+          window.requestAnimationFrame=()=>0;
+          PiuResults.show({...resultSample(),score:970000});
+          releaseOldImages();
+          window.requestAnimationFrame=requestFrame;
+        }""")
+        expect(self.page.locator('#score')).to_have_text('0970000',timeout=3500)
+        expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'),timeout=1500)
+        expect(self.page.locator('#resultAbilityPromotion')).to_be_hidden()
+        self.page.evaluate('PiuResults.close()')
+        expect(self.page.locator('#performance')).not_to_have_class(re.compile(r'\bawards-ready\b'))
+        self.assertFalse(self.errors)
+
     def test_pumbility_promotion_waits_for_score_and_only_plays_on_full_mode_rank_up(self):
         self.load()
         self.page.evaluate("""() => {

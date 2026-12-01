@@ -28,6 +28,16 @@ test('profile creation works on local HTTP without the secure-context randomUUID
   const profile=ctx.PiuProfiles.create('LAN player',ctx.PiuProfiles.avatars[0]);
   assert.ok(profile.id.startsWith('local-'));assert.equal(ctx.PiuProfiles.current().name,'LAN player');
 });
+test('active profile and title calculation do not scan unrelated local storage keys',()=>{
+  const {PiuProfiles:p,PiuTitles:t,localStorage:s}=app();
+  const profile=p.create('Direct lookup',p.avatars[0]);
+  for(let i=0;i<1000;i++)s.setItem('unrelated:'+i,'data');
+  s.key=()=>{throw new Error('Unexpected full storage scan');};
+  assert.equal(p.current().id,profile.id);
+  assert.equal(p.storageKey('piu_history'),'piu_history:player:'+profile.id);
+  assert.equal(t.recalculate().length,0);
+  assert.equal(t.equipped().id,'beginner');
+});
 test('4,999 to 5,000 unlocks only the qualifying mode, and reprocessing grants once',()=>{
   const {LocalRecords:r,PiuTitles:t,localStorage:s}=app();
   const records=Array.from({length:49},(_,i)=>record(i));records.push(record(49,10,{score:994987}));

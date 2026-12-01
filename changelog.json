@@ -1,7 +1,15 @@
 {
-  "version": "0.8.110",
+  "version": "0.8.111",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Fluidez da tela de pontuação",
+      "items": [
+        "As imagens das notas, plates e promoção são preparadas durante a contagem, com limite de espera para evitar o bloqueio das animações.",
+        "A contagem tem uma finalização de segurança quando os quadros de animação são interrompidos pelo navegador.",
+        "O perfil ativo é consultado diretamente, sem percorrer todo o armazenamento local a cada leitura."
+      ]
+    },
     {
       "category": "Checkbox dos perfis locais",
       "items": [
