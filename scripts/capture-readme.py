@@ -43,6 +43,14 @@ def main():
 
             def shot(name):
                 page.evaluate('document.fonts.ready')
+                page.evaluate("""async()=>{
+                    const visible=[...document.images].filter(image=>{
+                        const r=image.getBoundingClientRect();
+                        return r.width&&r.height&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
+                    });
+                    await Promise.race([Promise.allSettled(visible.map(image=>image.decode())),
+                        new Promise(resolve=>setTimeout(resolve,1500))]);
+                }""")
                 page.wait_for_timeout(300)
                 page.screenshot(path=str(TARGET / name), type='jpeg', quality=90)
                 print('Captured', name, flush=True)
@@ -53,6 +61,27 @@ def main():
             shot('tela-inicial.jpg')
             page.locator('#arcade-insert').click()
             page.evaluate('loginContinue(false)')
+            page.set_viewport_size({'width':390,'height':844})
+            page.wait_for_function('chart_level!==null')
+            shot('basic-mode.jpg')
+            page.set_viewport_size({'width':1280,'height':800})
+            page.reload()
+            page.wait_for_function('chart_level!==null')
+            page.locator('#arcade-insert').click()
+            page.locator('#ready-local-profile').click()
+            page.locator('#profile-create-open').click()
+            shot('criar-perfil.jpg')
+            page.locator('#local-profile-name').fill('Jogador Phoenix')
+            page.get_by_role('radio',name='Avatar 1',exact=True).check()
+            page.get_by_role('button',name='Criar e selecionar perfil',exact=True).click()
+            shot('ready.jpg')
+            page.locator('#ready-local-profile').click()
+            shot('selecao-perfis.jpg')
+            page.locator('#local-profile-list button').filter(has_text='Jogador Phoenix').click()
+            page.locator('#btnModalLogin').click()
+            page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
+            page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
+            page.wait_for_function('chart_level!==null && !PiuModes.isBasic()')
             page.evaluate("""async()=>{
                 const i=songsJson.children.findIndex(s=>s.children?.some(song=>song.name==='01 Final Audition 2'));
                 if(i<0)throw new Error('Final Audition 2 is missing');
@@ -65,6 +94,10 @@ def main():
             }""")
             page.wait_for_function('selsong?.levels.length && chart_level!==null')
             shot('selecao-musica.jpg')
+            page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+            shot('perfil-jogador.jpg')
+            page.locator('#playerDetailsWindow .pp-close').click()
+            page.wait_for_function("!document.getElementById('playerDetailsWindow').classList.contains('show')")
             page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
             page.wait_for_timeout(400)
             shot('selecao-nivel.jpg')
@@ -134,6 +167,10 @@ def main():
                 }""", {'config': config, 'performance': performance})
                 page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
                 shot(name)
+            saved=page.evaluate("""()=>({records:LocalRecords.read().length,history:PiuProfiles.readHistory().length,
+                plays:Number(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))||0)})""")
+            if any(saved.values()):
+                raise RuntimeError('Capture must not save gameplay records: '+str(saved))
             if errors:
                 raise RuntimeError(errors)
             browser.close()

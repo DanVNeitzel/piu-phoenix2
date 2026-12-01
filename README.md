@@ -1,20 +1,40 @@
-# PIUWeb · Phoenix
+# PIUWeb · Phoenix 2
 
-**Versão 0.8.64 · Atualizado em 27/11/2026**
+**Versão 0.8.120 · Atualizado em 01/12/2026**
 
-Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix, seleção de músicas e dificuldades, controles por teclado ou toque e recordes locais. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
+Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
 ## Preview
 
-Capturas da versão atual executada localmente, com **Final Audition 2**, de **BanYa**, e a noteskin **PHOENIX 2**. A gameplay e o resultado demonstram o modo **AUTOPLAY**, cuja pontuação não é salva em recordes ou histórico.
+Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e os resultados do Full Mode usam **Final Audition 2**, de **BanYa**, com a noteskin **PHOENIX 2**. O perfil **Jogador Phoenix** é criado somente na sessão de demonstração, começando com **0 pontos de Pumbility** e o título **BEGINNER**. A gameplay e o resultado usam **AUTOPLAY**, sem gravar recordes, histórico ou contador de partidas.
 
 ### Tela inicial
 
 ![Tela inicial do PIUWeb Phoenix com logo e botão para ativar](docs/images/tela-inicial.jpg)
 
+### Ready e jogador selecionado
+
+![Tela Ready com o perfil local selecionado e entrada no jogo](docs/images/ready.jpg)
+
+### Seleção de perfis
+
+![Seleção com avatar, nome, título e Pumbility do perfil criado; PIUWeb sem progressão](docs/images/selecao-perfis.jpg)
+
+### Criação de perfil
+
+![Modal separada para criar perfil com nome e escolha entre 40 avatares](docs/images/criar-perfil.jpg)
+
+### Basic Mode no celular
+
+![Basic Mode em retrato, com os rótulos EASY, NORMAL e HARD em uma linha](docs/images/basic-mode.jpg)
+
 ### Seleção de música
 
 ![Carrossel de músicas com Final Audition 2 selecionada](docs/images/selecao-musica.jpg)
+
+### Perfil, Pumbility e títulos
+
+![Perfil local com Pumbility, título equipado e seção de títulos conquistados](docs/images/perfil-jogador.jpg)
 
 ### Seleção de nível
 
@@ -42,7 +62,12 @@ Capturas da versão atual executada localmente, com **Final Audition 2**, de **B
 
 ## Recursos
 
-- Abertura arcade e seleção de músicas por canais, com preview de áudio e favoritos.
+- Abertura arcade com tela Ready, efeitos sonoros e seleção de jogadores.
+- Perfis locais com nome e 40 avatares; criação em uma modal separada da seleção. Cada jogador mantém seus recordes, histórico, contador e conquistas.
+- **PIUWeb** inicia em **Basic Mode**, com catálogo inicial PHOENIX 2 e até três dificuldades Single: **EASY**, **NORMAL** e **HARD**. Os orbs identificam as dificuldades por cor e o ajuste de velocidade começa em X2.
+- Perfis criados entram diretamente no **Full Mode**. PIUWeb também pode desbloquear o Full Mode com a sequência **Z, Q, S, E, C, E, S, Q, Z** ou pelo botão de desbloqueio. Selecionar PIUWeb novamente reinicia o Basic Mode.
+- Pumbility, emblemas, títulos equipáveis e ranking local são exclusivos dos perfis criados. PIUWeb não tem título inicial, pontos de Pumbility ou promoções.
+- Seleção de músicas por canais, com preview de áudio e favoritos.
 - Canais e níveis vazios do Difficulty Zone aparecem com cadeado vermelho e não permitem entrada por clique, toque ou teclado.
 - SERIES ZONE reúne 1ST~ZERO, NX~NXA, FIESTA~FIESTA2, PRIME, PRIME 2, XX, PHOENIX e PHOENIX 2. Escolha a série para acessar suas músicas; voltar segue o caminho músicas → séries → canais principais.
 - Escolha de charts Single, Double e Half Double, quando disponíveis na música.
@@ -52,10 +77,13 @@ Capturas da versão atual executada localmente, com **Final Audition 2**, de **B
 - Pausa e retomada da partida, com confirmação para abandonar.
 - Efeito elétrico na barra de vida quando o combo atual ultrapassa 90, com animação pré-renderizada para reduzir o trabalho durante a gameplay.
 - Resultado com score, precisão em porcentagem, classificação, julgamentos e evolução de score, misses e max combo em relação ao recorde pessoal.
+- Contagem de score e julgamentos a cada quadro da tela; grade e plate entram juntos assim que ela termina, com animação de 0,45 segundo.
+- Promoção de Pumbility no Full Mode dos perfis criados, com novo emblema, ganho de pontos e efeito sonoro de subida de nível.
+- **Note Timing** no Full Mode: OFF, FAST/LATE ou milissegundos, com resumo dos desvios no resultado.
 - Resultado em paisagem ajustado à altura da tela, sem rolagem nem rodapé cobrindo informações. Sem recorde anterior, aparece “Primeira partida neste step”.
 - Botão **Jogar novamente**, mantendo o step e as configurações da partida.
 - **AUTOPLAY** acerta notas, acordes e longs com PERFECT. A pontuação aparece no resultado, mas não gera recordes, histórico ou contagem de partidas.
-- Histórico e recordes salvos no navegador, com opção de compartilhar a pontuação como imagem.
+- Histórico com filtros e paginação, limitado ao perfil selecionado, e opção de compartilhar a pontuação como imagem.
 - Manifest e ícones para adicionar o aplicativo à tela inicial.
 - Aviso de nova versão nos menus de canais, músicas e níveis, com atualização que preserva os dados locais.
 
@@ -69,15 +97,26 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Abra **http://127.0.0.1:8765/** em um navegador com JavaScript, WebGL e áudio habilitados. Use um servidor HTTP para carregar os arquivos e a biblioteca corretamente.
 
-1. Ative a abertura e escolha **Touch to Play**.
-2. Escolha o canal e a música.
-3. Selecione a dificuldade, revise as configurações e confirme.
-4. Se o navegador solicitar uma interação para liberar o áudio, pressione **Iniciar partida**.
-5. Ao terminar, confira o resultado e siga para a próxima música.
+1. Toque na abertura para chegar à tela **Ready**.
+2. Use **Selecionar perfil** para escolher um jogador ou **Criar novo perfil** para definir nome e avatar. A cópia dos dados do jogador original é opcional e começa desmarcada.
+3. Escolha **Touch to Play**: PIUWeb entra no Basic Mode; um perfil criado entra no Full Mode.
+4. Escolha a música, a dificuldade e as configurações disponíveis no modo e confirme.
+5. Se o navegador solicitar uma interação para liberar o áudio, pressione **Iniciar partida**.
+6. Ao terminar, confira o resultado e jogue novamente ou siga para a próxima música.
 
-Para assistir a um chart, abra **Command Window → AUTOPLAY → ON** antes de iniciar. O aviso **AUTOPLAY** permanece visível abaixo do combo e o resultado identifica **PONTUAÇÃO NÃO SALVA**. Selecione **OFF** para voltar a jogar manualmente e registrar resultados normalmente.
+No **Full Mode**, para assistir a um chart, abra **Command Window → AUTOPLAY → ON** antes de iniciar. O aviso **AUTOPLAY** permanece visível abaixo do combo e o resultado identifica **PONTUAÇÃO NÃO SALVA**. Selecione **OFF** para voltar a jogar manualmente e registrar resultados normalmente.
 
 Nos menus de seleção, o jogo verifica novas versões a cada minuto e ao voltar ao aplicativo. **Atualizar agora** baixa os arquivos e reinicia o jogo, preservando recordes, histórico e preferências. **Agora não** recolhe o aviso para um botão discreto; uma nova versão publicada faz o aviso aparecer novamente. Durante a partida, o aviso fica oculto.
+
+### Perfis, Pumbility e títulos
+
+Perfis são locais, sem senha ou conta online. A seleção mostra avatar, nome, título equipado, pontos e emblema de cada perfil criado. O histórico troca junto com o jogador, reiniciando busca, filtros e paginação; as novas partidas guardam o ID do perfil usado na partida. O histórico mantém até 200 registros por jogador. Dados antigos sem identificação permanecem no espaço em que já estavam salvos.
+
+O Pumbility mantém a fórmula local do projeto: **nível × 10 × (score ÷ 1.000.000)²**, arredondado por chart. São calculados os **50 melhores charts de Single**, os **50 de Double** e os **50 melhores da lista geral**. O Total não é a soma dos dois subtotais. Somente clears manuais solo Single/Double em velocidade normal contribuem; Half Double, CO-OP, falhas e AUTOPLAY ficam fora desse índice. Os pontos locais podem divergir do arcade.
+
+Os emblemas vão de **Bronze** a **Abyss Absolute**, começando em 10.000 pontos. Títulos por pontos e desafios são concedidos após as partidas, e a escolha do título equipado permanece com o jogador. O título escolhido é independente do emblema atual e da posição no ranking dos perfis deste navegador.
+
+Para avaliar resultados antigos, abra **Perfil → Títulos → Recalcular conquistas**. A seção permite consultar requisitos e progresso, filtrar conquistados ou bloqueados e equipar títulos já conquistados. **[TWIST S] LV.1** exige SSS ou melhor em Scorpion King S15; **GOLD MEMBER** usa o contador de 100 partidas. Os títulos de CO-OP, Legacy e Canon D S20 permanecem indisponíveis pelos motivos apresentados na interface e em [Perfis locais e títulos](docs/perfis-e-titulos.md).
 
 ### Controles padrão
 
@@ -152,7 +191,7 @@ O ponto principal da engine é [`piured-engine/js/Engine.js`](piured-engine/js/E
 
 ### Atualizar as capturas
 
-O script [`scripts/capture-readme.py`](scripts/capture-readme.py) refaz as oito imagens deste README usando o chart real de Final Audition 2 em AUTOPLAY. Para executá-lo, mantenha a biblioteca em `../piu-songs/`, com `songs.json` e as mídias da música, e instale Playwright com Chromium no ambiente Python:
+O script [`scripts/capture-readme.py`](scripts/capture-readme.py) refaz as 13 imagens deste README: abertura, Ready, seleção e criação de perfis, Basic Mode, perfil do jogador, seleção de música e nível, comandos, gameplay e resultados. A gameplay usa o chart real de Final Audition 2 em AUTOPLAY. Para executá-lo, mantenha a biblioteca em `../piu-songs/`, com `songs.json` e as mídias da música, e instale Playwright com Chromium no ambiente Python:
 
 ```sh
 python -m pip install playwright
@@ -160,7 +199,7 @@ python -m playwright install chromium
 python scripts/capture-readme.py
 ```
 
-O script abre um servidor temporário, captura as telas de desktop e celular e fecha o navegador ao terminar. Ele avança o chart de forma determinística para gerar a demonstração, sem gravar recordes ou histórico. Essas dependências são usadas apenas para gerar as capturas; o jogo continua estático e sem etapa de compilação.
+O script abre um servidor temporário e um navegador isolado, cria o perfil de demonstração, captura as telas de desktop e celular e fecha ambos ao terminar. Ele avança o chart de forma determinística e verifica que não foram gravados recordes, histórico ou contador de partidas. Os perfis do navegador usado para jogar não são alterados. Essas dependências são usadas apenas para gerar as capturas; o jogo continua estático e sem etapa de compilação.
 
 ## Créditos e licença
 

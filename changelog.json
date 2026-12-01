@@ -1,7 +1,14 @@
 {
-  "version": "0.8.119",
+  "version": "0.8.120",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Documentação e capturas",
+      "items": [
+        "README atualizado com Basic Mode, Full Mode, perfis locais, Pumbility, títulos e as melhorias da tela de resultados.",
+        "Capturas refeitas com a interface atual, incluindo Ready, seleção e criação de perfis, Basic Mode e perfil do jogador."
+      ]
+    },
     {
       "category": "Entrada imediata do grade e plate",
       "items": [
