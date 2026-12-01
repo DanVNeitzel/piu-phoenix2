@@ -13,7 +13,7 @@
     const type=String(raw.step_type || raw.type || '');
     return{raw,index,points,broken,passed,type,style:type.includes('half')?'half':type.includes('double')?'double':type.includes('single')?'single':'unknown',level:count(raw.song_level ?? raw.level),title:String(raw.title || 'Música sem título'),artist:String(raw.artist || ''),date:date(raw.played_at || raw.date)};
   }
-  function readHistory(){const rows=JSON.parse(localStorage.getItem('piu_history') || '[]');if(!Array.isArray(rows))throw new Error('Histórico inválido');return rows.filter(r=>r&&typeof r==='object').map(normalize);}
+  function readHistory(){const rows=JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_history')) || '[]');if(!Array.isArray(rows))throw new Error('Histórico inválido');return rows.filter(r=>r&&typeof r==='object').map(normalize);}
   const styleName=r=>({single:'Single',double:'Double',half:'Half Double',unknown:'Estilo não informado'})[r.style];
   const outcome=r=>r.broken?'STAGE BREAK OFF':r.passed?'STAGE PASS':'SEM RESULTADO';
   const dateText=r=>r.date?r.date.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Data não informada';
@@ -87,7 +87,7 @@
       status.append(icon);
       const milestone=rank.nextAt===null ? 'Faixa máxima' : 'Próxima faixa em '+fmt(rank.nextAt-ability.total)+' pts';
       points.append(make('small','pp-ability-next',milestone));
-    }
+    }else points.append(make('small','pp-ability-next','Sem faixa · Bronze em '+fmt(10000-ability.total)+' pts'));
     status.append(points);
     heading.append(info,status);
     card.append(heading);
@@ -103,20 +103,66 @@
       }
       details.append(list);
     }
-    details.append(make('p','pp-muted','Somam-se os 20 melhores charts solo com Stage Pass, em velocidade normal. Por chart, os pontos são o nível × 10 × (score ÷ 1.000.000)², arredondados.'));
+    details.append(make('p','pp-muted','Somam-se os 50 melhores charts Single ou Double com Stage Pass, em velocidade normal. O Top 50 geral é selecionado da lista combinada, sem somar os subtotais. Por chart, os pontos são o nível × 10 × (score ÷ 1.000.000)², arredondados.'));
+    const modes=make('div','pp-rating-modes'),ratings=LocalRecords.ratings(records);
+    for(const mode of ['single','double'])modes.append(make('strong','',mode.toUpperCase()+': '+fmt(ratings[mode].total)+' pts'));
+    card.append(modes);
     card.append(details);
     return card;
+  }
+  function titlesCard(){
+    const section=make('section','pp-section pp-titles');section.append(make('h3','','Títulos'),make('p','pp-equipped-title','Equipado: '+PiuTitles.equipped().name));
+    const actions=make('div','pp-title-actions'),recalc=make('button','','Recalcular conquistas'),filter=make('select');
+    recalc.type='button';recalc.onclick=()=>{try{const ids=PiuTitles.recalculate();PiuTitles.notify(ids);getInfoPlayer();renderProfile();}catch(error){showNotification(error.message,'error');}};
+    filter.setAttribute('aria-label','Exibir títulos');
+    for(const [value,label] of [['earned','Conquistados'],['all','Todos os títulos'],['locked','Bloqueados']]){const option=make('option','',label);option.value=value;filter.append(option);}
+    actions.append(recalc,filter);section.append(actions);
+    const list=make('div','pp-title-list');section.append(list);
+    const state=PiuTitles.snapshot();
+    function populate(){
+      list.replaceChildren();
+      for(const title of PiuTitles.catalog){
+        const earned=PiuTitles.earned(title.id);if(filter.value==='earned'&&!earned||filter.value==='locked'&&earned)continue;
+        const card=make('article','pp-title-card'+(earned?' is-earned':'')),progress=PiuTitles.progress(title,state);
+        card.append(make('h4','',title.name),make('p','',title.requirement));
+        if(title.unavailable)card.append(make('p','pp-muted','Indisponível: '+title.unavailable));
+        else if(!earned){const bar=make('progress');bar.max=progress.target;bar.value=Math.min(progress.value,progress.target);bar.setAttribute('aria-label','Progresso de '+title.name);card.append(bar,make('p','pp-muted',fmt(progress.value)+' / '+fmt(progress.target)));}
+        const equip=make('button','',PiuTitles.equipped().id===title.id?'Equipado':earned?'Equipar':'Bloqueado');equip.type='button';equip.disabled=!earned||PiuTitles.equipped().id===title.id;
+        equip.onclick=()=>{try{PiuTitles.equip(title.id);getInfoPlayer();renderProfile();}catch(error){showNotification(error.message,'error');}};card.append(equip);list.append(card);
+      }
+      if(!list.children.length)list.append(make('p','','Nenhum título nesta seleção.'));
+    }
+    filter.onchange=populate;populate();return section;
+  }
+  function localRanking(){
+    const section=make('section','pp-section'),table=make('table','pp-local-ranking');section.append(make('h3','','Ranking local de Pumbility'),make('p','pp-muted','Top 50 geral de cada perfil neste navegador. O título equipado é escolhido pelo jogador.'));
+    const head=make('thead'),row=make('tr');for(const label of ['Jogador / título','Pontos','Emblema']){const cell=make('th','',label);cell.scope='col';row.append(cell);}head.append(row);table.append(head);
+    const players=[{id:'guest',name:'PIUWeb'},...PiuProfiles.list()].map(player=>{
+      const records=JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_single_records_v1',player.id))||'[]');
+      return {...player,total:LocalRecords.ability(records).total};
+    }).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+    const rows=make('tbody');
+    players.forEach((player,index)=>{
+      const equipped=localStorage.getItem(PiuProfiles.storageKey('piu_title_equipped',player.id))||'beginner';
+      const granted=equipped==='beginner'||localStorage.getItem(PiuProfiles.storageKey('piu_title_grant:'+equipped,player.id))!==null;
+      const title=granted?PiuTitles.catalog.find(t=>t.id===equipped):null;
+      const row=make('tr'),identity=make('td');identity.append(make('strong','',(index+1)+'. '+player.name),make('p','pp-equipped-title',title?.name||'BEGINNER'));
+      const badge=LocalRecords.abilityRank(player.total),badgeCell=make('td');
+      if(badge){const image=make('img');image.src=badge.icon;image.alt=badge.label;badgeCell.append(image,make('span','',badge.label));}else badgeCell.textContent='Sem faixa';
+      row.append(identity,make('td','',fmt(player.total)),badgeCell);rows.append(row);
+    });table.append(rows);section.append(table);return section;
   }
   function renderProfile(){
     const body=byId('profile-panel-body');body.replaceChildren();let rows=[],records=null,error=false;
     try{rows=readHistory();}catch(_){error=true;}
     try{records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
-    const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · PERFIL LOCAL'));identity.append(avatar,name);body.append(identity);
+    const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · PERFIL LOCAL'),make('p','pp-equipped-title',PiuTitles.equipped().name));identity.append(avatar,name);body.append(identity);
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
     if(records)body.append(abilityCard(records));
+    try{body.append(titlesCard(),localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler as conquistas: '+error.message));}
     records ??= [];
     const passes=rows.filter(r=>r.passed),metrics=make('section','pp-metrics');metrics.setAttribute('aria-label','Resumo do jogador');
-    let plays=rows.length;try{plays=Math.max(rows.length,count(localStorage.getItem('last_playCount')));}catch(_){}
+    let plays=rows.length;try{plays=Math.max(rows.length,count(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))));}catch(_){}
     const combo=Math.max(0,...rows.map(r=>count(r.raw.max_combo??r.raw.combo??r.raw.performance?.maxCombo)));
     for(const [label,value]of[['Partidas jogadas',plays],['Músicas com recorde',records.length],['Stage Pass no histórico',passes.length],['Maior combo no histórico',combo]]){const metric=make('div');metric.append(make('strong','',fmt(value)),make('span','',label));metrics.append(metric);}body.append(metrics);
     const columns=make('div','pp-profile-grid'),styles=make('section','pp-section');styles.append(make('h3','','Recordes por estilo'),make('p','pp-muted','Soma dos recordes salvos em cada estilo.'));

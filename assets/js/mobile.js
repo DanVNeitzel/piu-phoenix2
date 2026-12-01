@@ -877,7 +877,7 @@ function updatePlayerData(data) {
   var display = lvlInfo.levelName + ' — ' + formatMilhar(data.total_exp) + ' / ' + nextText2;
   document.querySelector('#levelUserGame').innerHTML = lvlInfo.levelName;
   document.querySelector('#levelUserLogin').innerHTML = lvlInfo.levelName;
-  localStorage.setItem('last_playCount', JSON.stringify(data.songs_count));
+  localStorage.setItem(PiuProfiles.storageKey('last_playCount'), JSON.stringify(data.songs_count));
   // Atualiza barra de experiência e texto
   try {
     var expLine = document.querySelector('.userData .exp-line');
@@ -1032,7 +1032,7 @@ function isHistoryChallenge(songTitle, score) {
 // Histórico local das partidas (guardado em localStorage)
 function getHistory() {
   try {
-    var raw = localStorage.getItem('piu_history');
+    var raw = localStorage.getItem(PiuProfiles.storageKey('piu_history'));
     var entries = raw ? JSON.parse(raw) : [];
     return Array.isArray(entries) ? entries : [];
   } catch (e) {
@@ -1047,7 +1047,7 @@ function saveHistoryEntry(entry) {
     hist.unshift(entry);
     // limita a 200 entradas
     if (hist.length > 200) hist = hist.slice(0, 200);
-    localStorage.setItem('piu_history', JSON.stringify(hist));
+    localStorage.setItem(PiuProfiles.storageKey('piu_history'), JSON.stringify(hist));
   } catch (e) {
     console.warn('Erro ao gravar histórico', e);
   }

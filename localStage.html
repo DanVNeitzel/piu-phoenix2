@@ -209,7 +209,9 @@
   <p class="assign_play">PIUWeb</p>
   <output id="game-fps" aria-label="Quadros por segundo" aria-live="off" hidden>FPS: 00.00</output>
 
-  <script src="assets/js/local-records.js?v=0.8.98"></script>
+  <script src="assets/js/local-profiles.js?v=0.8.109"></script>
+  <script src="assets/js/local-records.js?v=0.8.109"></script>
+  <script src="assets/js/player-titles.js?v=0.8.109"></script>
   <script src="assets/js/touch-layout-settings.js?v=0.8.43"></script>
   <script src="assets/js/touch-editor.js?v=0.8.43"></script>
   <div id="game-autoplay" hidden role="status" aria-label="AUTOPLAY: a máquina está jogando">AUTOPLAY</div>
@@ -231,7 +233,7 @@
     <p id="game-abandon-description">Esta partida não salvará pontuação, recorde ou histórico. Você voltará à seleção de músicas.</p>
     <div class="pause-actions"><button type="button" id="game-abandon-cancel" autofocus>Cancelar</button><button type="button" id="game-abandon-confirm-button">Sim, abandonar</button></div>
   </dialog>
-  <script src="Demo/LocalStage/RunLocalStage.js?v=0.8.98"></script>
+  <script src="Demo/LocalStage/RunLocalStage.js?v=0.8.109"></script>
   <script>
 
     var playNoteSkin = document.getElementById("playNoteSkin");
@@ -250,7 +252,7 @@
       let rush = String(config?.playback ?? localStorage.getItem("last_playback"));
       playDisplay.hidden = !['off','dark'].includes(bga);
       playRush.hidden = !Number.isFinite(Number(rush)) || Number(rush) === 1 || Number(rush) <= 0;
-      let count = localStorage.getItem("last_playCount");
+      let count = localStorage.getItem(PiuProfiles.storageKey("last_playCount"));
       playNoteSkin.src = noteskin.startsWith('PUMP-')
         ? 'assets/img/CW_settings/noteskin_cover/' + noteskin + '.png'
         : imgPath + noteskin + '/thumbnail.gif';

@@ -1,7 +1,17 @@
 {
-  "version": "0.8.108",
+  "version": "0.8.109",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Perfis locais, títulos e Pumbility",
+      "items": [
+        "A tela de Ready permite criar e selecionar perfis locais com nome e um dos 40 avatares, separando recordes, histórico, contador e conquistas por jogador.",
+        "O primeiro perfil pode copiar os dados do jogador original. Os dados originais continuam disponíveis.",
+        "O Pumbility usa o Top 50 geral e calcula também os Top 50 de Single e Double, com títulos por pontos e emblemas de Bronze a Abyss Absolute.",
+        "O perfil oferece títulos conquistados e bloqueados, requisitos, progresso, escolha de título, recálculo de conquistas e ranking dos perfis deste navegador.",
+        "Títulos são avaliados após as partidas manuais. Scorpion King S15 pode conceder TWIST S LV.1; GOLD MEMBER usa o contador de partidas. Títulos que dependem de dados ausentes informam o motivo."
+      ]
+    },
     {
       "category": "Som da promoção de Pumbility",
       "items": [

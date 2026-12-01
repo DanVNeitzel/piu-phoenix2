@@ -71,6 +71,7 @@ function createSingleConfig(settings = null) {
     const scroll = PiuScroll.resolve(selsong, chart_level, document.querySelector('.rush-option.focus').value);
     const gameSettings = PiuGameSettings.read();
     const config = {
+        profileId: PiuProfiles.current().id,
         playMode: basic ? 'basic' : 'full',
         basicDifficulty: window.PiuModes?.difficulty(chart_level),
         speed: scroll.speed, scrollMode:scroll.mode, autoVelocity:scroll.target, referenceBpm:scroll.referenceBpm,
@@ -132,9 +133,11 @@ function play() {
 
 function receiveOfflineResult(result) {
     if (!result.performance || !result.config) return;
+    if(result.config.profileId)PiuProfiles.select(result.config.profileId);
     loginContinue(false); hideElements();
     infoPlay = PiuResults.show(result);
     getInfoPlayer();
+    PiuTitles.notify(result.unlockedTitles);
 }
 
 function selStyleType(type) {

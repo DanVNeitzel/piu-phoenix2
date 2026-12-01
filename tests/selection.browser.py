@@ -344,6 +344,88 @@ class SelectionBrowserTests(unittest.TestCase):
                 expect(page.locator('#selector')).to_be_visible()
         self.assertFalse(self.errors)
 
+    def test_ready_profiles_save_results_to_the_selected_player(self):
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")
+        self.page.locator('#arcade-insert').click()
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-name').fill('Ana Local')
+        self.page.get_by_role('radio',name='Avatar 3',exact=True).check()
+        self.page.get_by_role('button',name='Criar e selecionar perfil').click()
+        expect(self.page.locator('#local-profile-dialog')).not_to_be_visible()
+        expect(self.page.locator('#ready-local-profile')).to_contain_text('Ana Local')
+        profile_id=self.page.evaluate('PiuProfiles.current().id')
+        self.page.reload()
+        self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")
+        self.page.locator('#arcade-insert').click()
+        expect(self.page.locator('#ready-local-profile')).to_contain_text('Ana Local')
+        self.page.locator('#btnModalLogin').click()
+        self.page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
+        self.page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
+        expect(self.page.locator('#nameUserGame')).to_have_text('Ana Local')
+        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/03.png')
+        self.page.evaluate("""()=>{
+          localStorage.setItem(PiuProfiles.storageKey('last_playCount'),'99');
+          play();
+        }""")
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]")
+        self.assertEqual(self.page.evaluate('config.profileId'),profile_id)
+        self.page.evaluate("""()=>{
+          engine.paused=false;
+          engine._onStageCleared([{p:10,gr:0,go:0,b:0,m:0,maxCombo:10,broken:false}]);
+        }""")
+        self.page.wait_for_url('**/index.html')
+        expect(self.page.locator('#resultPlayerName')).to_have_text('Ana Local')
+        expect(self.page.locator('#resultPlayerTitle')).to_have_text('BEGINNER')
+        self.assertEqual(self.page.evaluate('LocalRecords.read().length'),1)
+        self.assertEqual(self.page.evaluate('getHistory().length'),1)
+        self.assertTrue(self.page.evaluate("PiuTitles.earned('gold-member')"))
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+        expect(self.page.locator('.pp-title-card').filter(has_text='GOLD MEMBER')).to_be_visible()
+        self.page.locator('.pp-title-card').filter(has_text='GOLD MEMBER').get_by_role('button',name='Equipar',exact=True).click()
+        expect(self.page.locator('.pp-equipped-title').first).to_have_text('GOLD MEMBER')
+        self.page.evaluate("PiuProfiles.select('guest')")
+        self.assertEqual(self.page.evaluate('LocalRecords.read().length'),0)
+        self.assertEqual(self.page.evaluate('getHistory().length'),0)
+        self.assertFalse(self.page.evaluate("PiuTitles.earned('gold-member')"))
+        self.page.evaluate("""()=>{
+          const other=PiuProfiles.create('Bia Local',PiuProfiles.avatars[1]);
+          window.otherId=other.id;
+        }""")
+        self.assertEqual(self.page.evaluate('LocalRecords.read().length'),0)
+        self.page.evaluate('id=>PiuProfiles.select(id)',profile_id)
+        self.assertEqual(self.page.evaluate('LocalRecords.read().length'),1)
+        self.assertEqual(self.page.evaluate('PiuTitles.equipped().name'),'GOLD MEMBER')
+        self.assertFalse(self.errors)
+
+    def test_normal_clear_unlocks_rating_title_and_recalculation_keeps_one_grant(self):
+        self.server.meter=10
+        self.load()
+        self.page.evaluate("""()=>{
+          PiuProfiles.create('Rating Local',PiuProfiles.avatars[0]);
+          const base=createSingleConfig().record;
+          const records=Array.from({length:50},(_,i)=>({...base,chart:i,score:i===base.chart?994987:1000000,
+            combo:10,grade:'SSS+',date:new Date().toISOString()}));
+          LocalRecords.merge(records);
+        }""")
+        self.assertEqual(self.page.evaluate('LocalRecords.ability().total'),4999)
+        self.page.evaluate('play()')
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]")
+        self.page.evaluate("engine.paused=false;engine._onStageCleared([{p:10,gr:0,go:0,b:0,m:0,maxCombo:10,broken:false}])")
+        self.page.wait_for_url('**/index.html')
+        self.assertEqual(self.page.evaluate('LocalRecords.ability().total'),5000)
+        self.assertTrue(self.page.evaluate("PiuTitles.earned('single-intermediate-1')"))
+        self.assertFalse(self.page.evaluate("PiuTitles.earned('double-intermediate-1')"))
+        self.assertEqual(self.page.evaluate('PiuTitles.equipped().id'),'beginner')
+        self.assertEqual(self.page.evaluate('PiuTitles.recalculate().length'),0)
+        self.assertEqual(self.page.evaluate("Object.keys(localStorage).filter(k=>k.includes('piu_title_grant:single-intermediate-1:')).length"),1)
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+        self.page.locator('.pp-title-actions select').select_option('locked')
+        expect(self.page.locator('.pp-title-card').filter(has_text='DOUBLE MASTER').get_by_role('button')).to_be_disabled()
+        self.assertFalse(self.errors)
+
     def test_player_bar_places_ability_points_above_rank_beside_the_avatar(self):
         self.load()
         badge=self.page.locator('#playerAbilityBadge')
@@ -353,8 +435,8 @@ class SelectionBrowserTests(unittest.TestCase):
           LocalRecords.merge([{...record,score:1000000,combo:100,grade:'SSS+',date:new Date().toISOString()}]);
           getInfoPlayer();
         }""")
-        expect(badge).to_have_attribute('aria-label','Habilidade local, 80 pontos, Faixa local 1')
-        self.page.wait_for_function("document.getElementById('playerAbilityRank').naturalWidth > 0")
+        expect(badge).to_have_attribute('aria-label','Habilidade local, 80 pontos, sem faixa')
+        expect(self.page.locator('#playerAbilityRank')).to_be_hidden()
         for width,height in [(1280,800),(844,390),(568,320),(390,844),(320,568)]:
             self.page.set_viewport_size({'width':width,'height':height})
             for surface in ('songs','levels'):
@@ -625,7 +707,7 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#resultTimingAverage')).to_have_text('+4 ms')
         expect(self.page.locator('#resultAbilityTotal')).to_have_text('80 pts')
         expect(self.page.locator('#resultAbilityGain')).to_have_text('+80')
-        self.page.wait_for_function("document.getElementById('resultAbilityRank').naturalWidth > 0")
+        expect(self.page.locator('#resultAbilityRank')).to_be_hidden()
         self.assertTrue(self.page.evaluate("""() => {
           const footer=document.querySelector('.result-controls').getBoundingClientRect();
           return ['resultNoteTiming','resultAbility'].every(id=>{
@@ -635,7 +717,7 @@ class SelectionBrowserTests(unittest.TestCase):
         }"""))
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
         expect(self.page.locator('.pp-ability-total')).to_have_text('80 pts')
-        expect(self.page.locator('.pp-ability-next')).to_have_text('Próxima faixa em 45 pts')
+        expect(self.page.locator('.pp-ability-next')).to_have_text('Sem faixa · Bronze em 9.920 pts')
         self.page.locator('.pp-ability-details summary').click()
         expect(self.page.locator('.pp-ability-list li')).to_contain_text('Double 8')
         self.assertFalse(self.errors)
@@ -1065,7 +1147,7 @@ class SelectionBrowserTests(unittest.TestCase):
             PiuResults.show({...config.record,config,previousBest:null,score:985000,
               performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304},ability:{total,gain}});
           };
-          showPromotionSample('full',1376,31);
+          showPromotionSample('full',12500,31);
         }""")
         overlay=self.page.locator('#resultAbilityPromotion')
         expect(overlay).to_be_hidden()
@@ -1075,19 +1157,19 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.wait_for_function('promotionAudio.currentTime>0 && !promotionAudio.paused')
         expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
         expect(self.page.locator('#score')).to_have_text('0985000')
-        expect(self.page.locator('#resultPromotionRank')).to_have_attribute('alt','Faixa local 12')
+        expect(self.page.locator('#resultPromotionRank')).to_have_attribute('alt','SILVER 1')
         expect(self.page.locator('#resultPromotionGain')).to_have_text('+31')
         expect(overlay).to_be_hidden()
         self.assertFalse(self.page.evaluate('promotionAudio.paused'))
         self.page.evaluate('PiuResults.finishCount()')
         expect(overlay).to_be_hidden()
         self.assertEqual(self.page.evaluate('promotionPlays'),1)
-        for mode,total,gain,autoplay in [('full',1380,2,False),('basic',1376,31,False),('full',1376,31,True)]:
+        for mode,total,gain,autoplay in [('full',12502,2,False),('basic',12500,31,False),('full',12500,31,True)]:
             self.page.evaluate("params=>{showPromotionSample(...params);PiuResults.finishCount()}",[mode,total,gain,autoplay])
             expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
             expect(overlay).to_be_hidden()
         self.assertEqual(self.page.evaluate('promotionPlays'),1)
-        self.page.evaluate("showPromotionSample('full',1376,31);PiuResults.finishCount()")
+        self.page.evaluate("showPromotionSample('full',12500,31);PiuResults.finishCount()")
         expect(overlay).to_be_visible()
         self.assertEqual(self.page.evaluate('promotionPlays'),2)
         self.page.evaluate('PiuResults.close()')

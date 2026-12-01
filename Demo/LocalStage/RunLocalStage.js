@@ -213,6 +213,7 @@ window.addEventListener('pagehide', () => {
 });
 try {
     config = window.config || JSON.parse(sessionStorage.getItem(touchPreview ? 'piu_touch_preview_config' : 'piu_single_config') || 'null');
+    if(config?.profileId)PiuProfiles.select(config.profileId);
     if (touchPreview) {
         document.body.classList.add('touch-preview');
         THREE.DefaultLoadingManager.onLoad = () => {PiuTouchEditor.refresh();previewMessage({ready:true});};
@@ -376,13 +377,14 @@ try {
                         const {total} = LocalRecords.ability(savedRecords);
                         result.ability = {total, gain:priorAbility === null ? 0 : Math.max(0,total-priorAbility)};
                     }
-                    const history = JSON.parse(localStorage.getItem('piu_history') || '[]');
+                    const history = JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_history')) || '[]');
                     history.unshift({...config.record, score:points, grade:result.grade.replace(/\+/g, '_plus'),
                         plate:result.plate, broken:result.broken, passed:result.passed, date:result.date, step_type:result.type, song_level:result.level,
                         song_speed:config.scrollMode === 'auto' ? 'AV ' + config.autoVelocity : config.speed + 'X', ssc_path:result.ssc, max_combo:perf.maxCombo,
                         perfects:perf.p, greats:perf.gr, goods:perf.go, bads:perf.b, misses:perf.m});
-                    localStorage.setItem('piu_history', JSON.stringify(history.slice(0,200)));
-                    localStorage.setItem('last_playCount', String((Number(localStorage.getItem('last_playCount')) || 0) + 1));
+                    localStorage.setItem(PiuProfiles.storageKey('piu_history'), JSON.stringify(history.slice(0,200)));
+                    localStorage.setItem(PiuProfiles.storageKey('last_playCount'), String((Number(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))) || 0) + 1));
+                    result.unlockedTitles=PiuTitles.recalculate();
                 }
             } catch (error) { result.error = 'Não foi possível salvar os dados locais: ' + error.message; }
             sessionStorage.removeItem('piu_single_config');

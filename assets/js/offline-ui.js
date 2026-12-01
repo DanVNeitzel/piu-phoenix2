@@ -17,11 +17,13 @@ function renderPlayerAbility(records) {
 }
 function getInfoPlayer() {
   const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-  ['nameUserGame','nameUserLogin','nameUser'].forEach(id => text(id, 'PIUWeb'));
-  ['levelUserGame','levelUserLogin','levelUser'].forEach(id => text(id, 'SINGLE PLAYER'));
+  const player=PiuProfiles.current();
+  ['nameUserGame','nameUserLogin','nameUser'].forEach(id => text(id, player.name));
+  const avatar=document.getElementById('profileUserGame');if(avatar)avatar.src=player.avatar;
+  ['levelUserGame','levelUserLogin','levelUser'].forEach(id => text(id, PiuTitles.equipped().name));
   const history = getHistory();
   text('expText', formatMilhar(history.length) + ' PLAYS');
-  text('songsCount', formatMilhar(localStorage.getItem('last_playCount') || history.length));
+  text('songsCount', formatMilhar(localStorage.getItem(PiuProfiles.storageKey('last_playCount')) || history.length));
   text('expUser', 'OFFLINE');
   document.querySelectorAll('[id^="personal_"]').forEach(el => {
     const grade = el.id.slice('personal_'.length);

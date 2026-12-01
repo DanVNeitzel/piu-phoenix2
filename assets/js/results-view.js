@@ -281,7 +281,7 @@
     byId('resultLevelBadge').classList.toggle('coop',!!coop);
     PiuCoop.applyBadge(byId('resultLevelBadge'),coop);
     byId('resultLevelBadge').setAttribute('aria-label',coop?'CO-OP · '+coop.count+' jogadores · pontuação da equipe':byId('stepType').textContent+' '+result.level);
-    document.querySelector('.result-player-heading span').textContent=coop?coop.count+' JOGADORES · EQUIPE':'SINGLE PLAYER';
+    byId('resultPlayerTitle').textContent=coop?coop.count+' JOGADORES · EQUIPE':root.PiuTitles?.equipped().name || 'BEGINNER';
     document.querySelector('.result-actions>span').textContent=coop?'CO-OP · PONTUAÇÃO DA EQUIPE':'SINGLE PLAYER · RECORDES LOCAIS';
     if(coop){byId('stepType').textContent='CO-OP';byId('songLevel').textContent='×'+coop.count;}
     byId('resultScoreLabel').textContent=coop?'PONTUAÇÃO DA EQUIPE':'SCORE';
