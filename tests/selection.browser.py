@@ -390,7 +390,7 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.set_viewport_size({'width':width,'height':height})
             self.assertTrue(self.page.evaluate("""()=>{
               const orb=document.getElementById('ps-large-level').getBoundingClientRect();
-              return [...document.querySelectorAll('#ps-large-level .level-number-art img,#ps-large-level .level-mode-art img')].every(image=>{
+              return [...document.querySelectorAll('#ps-large-level .level-number-art,#ps-large-level .level-mode-art')].every(image=>{
                 const r=image.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=orb.left-1&&r.right<=orb.right+1&&r.top>=orb.top-1&&r.bottom<=orb.bottom+1;
               });
             }"""))

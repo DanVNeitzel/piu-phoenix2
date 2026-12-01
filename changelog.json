@@ -1,7 +1,25 @@
 {
-  "version": "0.8.121",
+  "version": "0.8.124",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Proporções do emblema de nível",
+      "items": [
+        "Ajustados a altura, o tamanho e o centro visual dos números e das inscrições do emblema selecionado conforme a referência."
+      ]
+    },
+    {
+      "category": "Alinhamento do nível selecionado",
+      "items": [
+        "Centralizados horizontalmente os números dentro do emblema de nível selecionado."
+      ]
+    },
+    {
+      "category": "Legibilidade do nível selecionado",
+      "items": [
+        "O emblema destacado da confirmação usa números maiores e SINGLE/DOUBLE ampliados, com proporções ajustadas à referência e sem NEW ou setas laterais."
+      ]
+    },
     {
       "category": "Arte dos níveis de música",
       "items": [

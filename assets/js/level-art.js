@@ -24,6 +24,8 @@
   }
   function mode(target,label){
     render(target,label,label==='SINGLE'?['s_text.png']:label==='DOUBLE'?['d_text.png']:null,'mode');
+    if(label==='SINGLE'||label==='DOUBLE')target.dataset.levelMode=label;
+    else delete target.dataset.levelMode;
   }
   root.PiuLevelArt={number,mode};
 })(globalThis);
