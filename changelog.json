@@ -1,7 +1,13 @@
 {
-  "version": "0.8.117",
+  "version": "0.8.118",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Rótulos dos níveis do Basic Mode",
+      "items": [
+        "EASY, NORMAL e HARD permanecem em uma linha nos orbs de nível, com tamanho de texto ajustado aos orbs compactos do celular."
+      ]
+    },
     {
       "category": "Entrada dos perfis e efeitos sonoros",
       "items": [

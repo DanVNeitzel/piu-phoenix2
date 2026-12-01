@@ -33,9 +33,18 @@ body[data-play-mode="basic"] #selector #level .listStep[data-basic-difficulty] {
   inset: 12% 0 auto;
   color: #fff;
   text-align: center;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  letter-spacing: 0;
   font: italic 700 clamp(6px,1.5svh,12px)/1 numberLevel,system-ui;
   text-shadow: 0 1px 2px #0c0a08, 0 0 2px #0c0a08;
   pointer-events: none;
+}
+@media (max-width: 1023px), (orientation: portrait) {
+  body.arcade-mobile #selector #level .basic-orb-label {
+    font-size: clamp(6px, 2svh, 8px);
+  }
 }
 body[data-play-mode="basic"] #selector #level .listStep.active {
   outline: 2px solid var(--basic-highlight);
