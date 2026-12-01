@@ -192,12 +192,75 @@ class SelectionBrowserTests(unittest.TestCase):
                     for key in 'zqsecesqz':
                         page.keyboard.press(key)
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+                expect(page.locator('#playerAbilityBadge')).to_be_hidden()
+                page.evaluate("PiuProfiles.create('Full Mode Player',PiuProfiles.avatars[0])")
                 expect(page.locator('#playerAbilityBadge')).to_be_visible()
                 expect(levels).to_have_count(5)
                 self.assertIn('Circle_Single_Diff_Eval',levels.first.evaluate("node=>getComputedStyle(node,'::after').backgroundImage"))
                 expect(page.locator('#desktop-options')).to_be_visible()
                 page.reload()
                 expect(page.locator('body')).to_have_attribute('data-play-mode','full')
+
+    def test_profile_modals_selection_creation_and_avatars_play_effects_and_choose_mode(self):
+        self.server.mode_charts=True
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function('chart_level!==null')
+        self.page.evaluate("""()=>{
+          window.savedPlayer=PiuProfiles.create('Saved Player',PiuProfiles.avatars[0]).id;
+          PiuModes.startBasic();
+          window.profileSounds=[];
+          const play=HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play=function(){
+            if(this.src.includes('/PHOENIX_2_CW_'))profileSounds.push(this.src.split('/').pop());
+            return play.call(this);
+          };
+        }""")
+        self.page.locator('#arcade-insert').click()
+        self.page.locator('#ready-local-profile').click()
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_OPEN.mp3')
+        self.page.locator('#profile-create-open').click()
+        self.assertEqual(self.page.evaluate('profileSounds'),['PHOENIX_2_CW_OPEN.mp3']*2)
+        self.page.get_by_role('radio',name='Avatar 3',exact=True).check()
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_MOVE.mp3')
+        self.page.locator('#local-profile-name').fill('Saved Player')
+        self.page.get_by_role('button',name='Criar e selecionar perfil',exact=True).click()
+        expect(self.page.locator('#local-profile-error')).to_contain_text('Já existe')
+        self.assertEqual(self.page.evaluate('profileSounds.length'),3)
+        self.page.locator('#local-profile-name').fill('Created Player')
+        self.page.get_by_role('button',name='Criar e selecionar perfil',exact=True).click()
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_SELECT.mp3')
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.page.wait_for_function('chart_level!==null')
+        expect(self.page.locator('#level .listStep')).to_have_count(5)
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-list [data-profile-id="guest"]').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','basic')
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_SELECT.mp3')
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#local-profile-list button').filter(has_text='Saved Player').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_SELECT.mp3')
+        self.page.locator('#ready-local-profile').click()
+        self.page.locator('#profile-picker-close').click()
+        self.assertEqual(self.page.evaluate('profileSounds.at(-1)'),'PHOENIX_2_CW_CLOSE.mp3')
+        self.assertFalse(self.errors)
+
+    def test_saved_created_profile_enters_full_without_requiring_unlock_sequence(self):
+        self.server.mode_charts=True
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function('chart_level!==null')
+        self.page.evaluate("PiuProfiles.create('Selected Player',PiuProfiles.avatars[0]);PiuModes.startBasic()")
+        self.page.locator('#arcade-insert').click()
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','basic')
+        self.page.locator('#btnModalLogin').click()
+        self.page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
+        self.page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
+        expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+        self.page.wait_for_function('chart_level!==null')
+        self.assertEqual(self.page.evaluate('createSingleConfig().playMode'),'full')
+        self.assertEqual(self.page.evaluate("sessionStorage.getItem('piu_full_mode')"),'true')
+        expect(self.page.locator('#level .listStep')).to_have_count(5)
+        self.assertFalse(self.errors)
 
     def test_selecting_piuweb_resets_full_mode_and_restores_basic_catalogue(self):
         self.server.mode_charts=True

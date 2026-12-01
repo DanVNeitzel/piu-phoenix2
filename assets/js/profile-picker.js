@@ -1,6 +1,7 @@
 ﻿/* READY profile selection and creation use separate native dialogs. */
 (function(root){
   'use strict';
+  const sound=action=>root.PiuCommandAudio?.play(action);
   const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const dialog=make('dialog');dialog.id='local-profile-dialog';dialog.className='local-profile-modal';dialog.setAttribute('aria-labelledby','local-profile-heading');
   dialog.innerHTML='<header><h2 id="local-profile-heading">Escolha seu jogador</h2><button type="button" id="profile-picker-close" aria-label="Fechar">×</button></header><p>Selecione o perfil para jogar neste navegador.</p><div id="local-profile-list"></div><footer><button type="button" id="profile-create-open">Criar novo perfil</button></footer><p id="profile-selection-error" role="alert"></p>';
@@ -12,7 +13,7 @@
   for(const [i,path] of PiuProfiles.avatars.entries()){
     const label=make('label'),input=make('input'),image=make('img');
     input.type='radio';input.name='profile-avatar';input.value=path;input.defaultChecked=i===0;input.checked=i===0;input.setAttribute('aria-label','Avatar '+(i+1));
-    input.onchange=()=>selectedAvatar=path;
+    input.onchange=()=>{selectedAvatar=path;sound('move');};
     image.src=path;image.alt='';image.loading='lazy';label.append(input,image);grid.append(label);
   }
   const ready=make('button');ready.id='ready-local-profile';ready.type='button';ready.onclick=()=>open();
@@ -43,16 +44,17 @@
       }catch(_){rating.append(make('small','Pumbility indisponível'));}
       button.append(image,info);
       if(PiuProfiles.hasProgression(player.id))button.append(rating);
-      button.onclick=()=>{try{PiuProfiles.select(player.id);if(player.id==='guest')root.PiuModes.startBasic();dialog.close();}catch(error){dialog.querySelector('#profile-selection-error').textContent=error.message;}};
+      button.onclick=()=>{try{PiuProfiles.select(player.id);root.PiuModes.startForProfile();sound('select');dialog.close();}catch(error){dialog.querySelector('#profile-selection-error').textContent=error.message;}};
       holder.append(button);
     }
   }
-  function open(){try{render();dialog.querySelector('#profile-selection-error').textContent='';dialog.showModal();}catch(error){root.showNotification?.(error.message,'error');}}
+  function open(){try{render();dialog.querySelector('#profile-selection-error').textContent='';dialog.showModal();sound('open');}catch(error){root.showNotification?.(error.message,'error');}}
   function openCreate(){
     dialog.close();creation.querySelector('form').reset();selectedAvatar=PiuProfiles.avatars[0];
-    creation.querySelector('#local-profile-error').textContent='';returnToPicker=true;creation.showModal();creation.querySelector('#local-profile-name').focus();
+    creation.querySelector('#local-profile-error').textContent='';returnToPicker=true;creation.showModal();sound('open');creation.querySelector('#local-profile-name').focus();
   }
-  dialog.querySelector('#profile-picker-close').onclick=()=>dialog.close();
+  dialog.querySelector('#profile-picker-close').onclick=()=>{sound('close');dialog.close();};
+  dialog.addEventListener('cancel',()=>sound('close'));
   dialog.querySelector('#profile-create-open').onclick=openCreate;
   for(const id of ['profile-create-close','profile-create-back'])creation.querySelector('#'+id).onclick=()=>creation.close();
   creation.addEventListener('close',()=>{if(returnToPicker){returnToPicker=false;open();}});
@@ -60,6 +62,7 @@
     event.preventDefault();
     try{
       PiuProfiles.create(creation.querySelector('#local-profile-name').value,selectedAvatar,creation.querySelector('#local-profile-copy').checked);
+      root.PiuModes.startForProfile();sound('select');
       PiuTitles.notify(PiuTitles.recalculate());returnToPicker=false;creation.close();
     }catch(error){creation.querySelector('#local-profile-error').textContent=error.message;}
   };

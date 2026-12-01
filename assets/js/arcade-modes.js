@@ -55,6 +55,22 @@
       selectionReady=change_stage(initial);
     }
   }
+  function startFull(){
+    const changed=!full;
+    full=true;position=0;lastInput=0;
+    try{sessionStorage.setItem(storageKey,'true');}catch(_){}
+    if(dialog.open)dialog.close();
+    document.getElementById('full-mode-notice').hidden=true;
+    renderMode();
+    if(!changed)return;
+    document.dispatchEvent(new Event('piu:playmodechange'));
+    if(song&&Number.isInteger(songIndex)&&!blockSelectSong.classList.contains('hide')){
+      selectionReady=changeOnlineSong(songIndex,chart_level);
+    }
+  }
+  function startForProfile(){
+    if(root.PiuProfiles.hasProgression())startFull();else startBasic();
+  }
   function input(key){
     if (full) return false;
     const now = performance.now();
@@ -96,6 +112,7 @@
   root.PiuModes = {
     isBasic:()=>!full,
     startBasic,
+    startForProfile,
     open,
     difficulty:index=>document.querySelector(`#level .listStep[data-idx="${index}"]`)?.dataset.basicDifficulty,
     charts:items=>full ? items : items.filter(({level})=>level.STEPSTYPE === 'pump-single' && !level.COOP).slice(0,3)

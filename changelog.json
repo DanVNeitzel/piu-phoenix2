@@ -1,7 +1,14 @@
 {
-  "version": "0.8.116",
+  "version": "0.8.117",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Entrada dos perfis e efeitos sonoros",
+      "items": [
+        "Perfis criados entram diretamente no Full Mode; PIUWeb continua iniciando no Basic Mode.",
+        "Adicionados efeitos sonoros ao abrir as modais de perfis, selecionar um jogador, criar um perfil e escolher um avatar."
+      ]
+    },
     {
       "category": "Progressão exclusiva dos perfis criados",
       "items": [

@@ -41,7 +41,7 @@
   function start(){
     if(inLobby() || phase==='entering' || phase==='closed') return;
     if(phase==='locked'){unlock();return;}
-    if(root.PiuProfiles.current().id==='guest')root.PiuModes.startBasic();
+    root.PiuModes.startForProfile();
     phase='entering';byId('btnModalLogin').disabled=true;
     byId('arcade-entry-name').textContent=byId('nameUserGame').textContent || 'PIUWEB';
     byId('arcade-entry-avatar').src=byId('profileUserGame').src;
