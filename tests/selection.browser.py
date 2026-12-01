@@ -472,6 +472,43 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('.pp-title-card').filter(has_text='DOUBLE MASTER').get_by_role('button')).to_be_disabled()
         self.assertFalse(self.errors)
 
+    def test_piuweb_has_no_rating_or_titles_in_picker_profile_or_game_results(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          const base=createSingleConfig().record;
+          LocalRecords.merge(Array.from({length:50},(_,chart)=>({...base,chart,level:'28',score:1000000,
+            combo:100,grade:'SSS+',date:new Date().toISOString()})));
+          localStorage.setItem('last_playCount','99');
+          localStorage.setItem('piu_title_grant:single-master','legacy');
+          localStorage.setItem('piu_title_equipped','single-master');
+          getInfoPlayer();PiuProfilePicker.open();
+        }""")
+        guest=self.page.locator('#local-profile-list [data-profile-id="guest"]')
+        expect(guest.locator('.profile-choice-title')).to_have_count(0)
+        expect(guest.locator('.profile-choice-rating')).to_have_count(0)
+        self.page.locator('#profile-picker-close').click()
+        expect(self.page.locator('#playerAbilityBadge')).to_be_hidden()
+        expect(self.page.locator('#levelUserGame')).to_have_text('SINGLE PLAYER')
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+        expect(self.page.locator('.pp-ability,.pp-titles,.pp-equipped-title')).to_have_count(0)
+        self.page.locator('#playerDetailsWindow .pp-close').click()
+        self.page.evaluate('play()')
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]")
+        self.page.evaluate('engine.paused=false;engine._onStageCleared([{p:10,gr:0,go:0,b:0,m:0,maxCombo:10,broken:false}])')
+        self.page.wait_for_url('**/index.html')
+        expect(self.page.locator('#resultAbility')).to_be_hidden()
+        expect(self.page.locator('#resultAbilityPromotion')).to_be_hidden()
+        expect(self.page.locator('#resultPlayerTitle')).to_be_hidden()
+        self.assertIsNone(self.page.evaluate('PiuTitles.equipped()'))
+        self.assertFalse(self.page.evaluate("PiuTitles.earned('single-master')"))
+        self.assertFalse(self.page.evaluate("PiuTitles.earned('gold-member')"))
+        self.assertEqual(self.page.evaluate('LocalRecords.ability().total'),0)
+        self.assertEqual(self.page.evaluate('getHistory().length'),1)
+        self.assertEqual(self.page.evaluate("localStorage.getItem('last_playCount')"),'100')
+        self.assertEqual(self.page.evaluate("localStorage.getItem('piu_title_grant:single-master')"),'legacy')
+        self.assertFalse(self.errors)
+
     def test_profile_selection_shows_each_players_title_and_pumbility_and_separate_creation(self):
         self.page.goto(self.origin+'/index.html?library=local')
         self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")

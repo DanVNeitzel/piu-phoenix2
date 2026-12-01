@@ -1,7 +1,14 @@
 {
-  "version": "0.8.115",
+  "version": "0.8.116",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Progressão exclusiva dos perfis criados",
+      "items": [
+        "O jogador original PIUWeb não exibe Pumbility, emblemas ou títulos na seleção, barra do jogador, perfil e resultados, nem participa do ranking de Pumbility.",
+        "PIUWeb não recebe títulos nem promoção de Pumbility. Esses recursos ficam disponíveis somente para perfis locais criados."
+      ]
+    },
     {
       "category": "Basic Mode do jogador PIUWeb",
       "items": [

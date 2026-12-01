@@ -4,6 +4,8 @@ Na tela **Ready**, o botão com o avatar permite selecionar o jogador ou criar u
 
 Os perfis são locais, sem senha ou servidor. Recordes, histórico, contador, títulos conquistados e título equipado pertencem ao jogador selecionado. O jogador original **PIUWeb** preserva as chaves antigas. A criação oferece uma cópia explícita dos recordes, histórico e contador originais; os dados originais não são apagados nem movidos. Limpar os dados do site no navegador apaga os perfis.
 
+O jogador original **PIUWeb** não participa da progressão: não possui Pumbility, emblema, título inicial/equipado ou concessões de títulos, e fica fora do ranking de Pumbility. Esses recursos exigem um perfil criado. Recordes, histórico e contador do jogador original continuam disponíveis; dados antigos de títulos são ignorados sem apagar os dados locais.
+
 ## Pumbility
 
 `LocalRecords.ratings()` retorna os Top 50 de Single, Double e Total. O Total é selecionado da lista combinada; não é a soma dos subtotais. A fórmula local existente foi preservada: `round(nível × 10 × (score / 1.000.000)²)`. Ela não foi substituída pela fórmula da máquina, portanto os pontos locais podem divergir do arcade. Somente clears manuais solo Single/Double em velocidade normal contribuem. Half Double, CO-OP, autoplay, falhas e Rush diferente de 100% ficam fora desse índice.
