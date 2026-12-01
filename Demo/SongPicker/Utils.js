@@ -927,13 +927,19 @@ async function readSongList() {
       const local = new URL('/piu-songs/',location.href).href;
       try {
         const response = await fetch(local + 'songs.json',{cache:'no-store'});
-        if (response.ok) { const data = await response.json(); if (data.children?.[0]?.name === 'Songs') {json = data; resources = local;} }
+        if (response.ok) {
+          // Download in parallel, but keep catalogue parsing/rendering off the score animation.
+          if(returnSelection)await window.PiuResults?.whenCountFinished();
+          const data = await response.json();
+          if (data.children?.[0]?.name === 'Songs') {json = data; resources = local;}
+        }
       } catch (_) { /* Local library is optional; keep the published fallback. */ }
     }
     if (!json) {
       resources = publishedLibrary;
       const response = await fetch(resources + 'songs.json',{cache:'no-cache'});
       if (!response.ok) throw new Error('HTTP ' + response.status);
+      if(returnSelection)await window.PiuResults?.whenCountFinished();
       json = await response.json();
     }
     songsJson = json.children[0];

@@ -1,7 +1,15 @@
 {
-  "version": "0.8.111",
+  "version": "0.8.112",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Contagem fluida dos resultados",
+      "items": [
+        "Score, Perfect, Great, Good, Bad, Miss e Max Combo são atualizados a cada quadro da tela, sem o limite anterior de 30 atualizações por segundo.",
+        "A contagem reutiliza os mesmos nós de texto e os valores finais formatados, reduzindo o trabalho por quadro.",
+        "Ao retornar de uma partida, a biblioteca é baixada em paralelo e sua leitura e reconstrução aguardam o fim da contagem. Avançar para a próxima música libera essa espera imediatamente."
+      ]
+    },
     {
       "category": "Fluidez da tela de pontuação",
       "items": [

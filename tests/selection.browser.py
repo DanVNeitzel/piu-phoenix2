@@ -1130,6 +1130,59 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertAlmostEqual(actual['plateHeight'],expected,delta=.1)
         self.assertFalse(self.errors)
 
+    def test_result_counters_update_on_every_high_refresh_frame_and_keep_exact_totals(self):
+        self.load()
+        actual=self.page.evaluate("""()=>{
+          const originalFrame=window.requestAnimationFrame;
+          let queued;
+          window.requestAnimationFrame=callback=>{
+            if(callback.name==='animate'){queued=callback;return 0;}
+            return originalFrame(callback);
+          };
+          const config=createSingleConfig(),perf={p:5000,gr:3000,go:2000,b:1000,m:800,maxCombo:4000};
+          PiuResults.show({...config.record,config,previousBest:null,score:985000,performance:perf});
+          window.requestAnimationFrame=originalFrame;
+          const ids=['score','perfect','great','good','bad','miss','maxCombo'];
+          const nodes=ids.map(id=>document.getElementById(id).firstChild);
+          const frames=[],start=performance.now();
+          // 120 Hz timestamps: every 8.33ms frame must advance all seven counters.
+          for(let i=1;i<=20;i++){
+            const callback=queued;
+            window.requestAnimationFrame=next=>{queued=next;return 0;};
+            callback(start+i*1000/120);
+            frames.push(ids.map(id=>document.getElementById(id).textContent));
+          }
+          window.requestAnimationFrame=originalFrame;
+          PiuResults.finishCount();
+          return {frames,totals:ids.map(id=>document.getElementById(id).textContent),
+            sameNodes:ids.every((id,i)=>document.getElementById(id).firstChild===nodes[i])};
+        }""")
+        for column in range(7):
+            self.assertEqual(len({row[column] for row in actual['frames']}),20)
+        self.assertTrue(actual['sameNodes'])
+        self.assertEqual(actual['totals'],['0985000','5000','3000','2000','1000','800','4000'])
+        self.assertFalse(self.errors)
+
+    def test_result_restoration_defers_catalogue_rendering_until_count_finishes(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          const config=createSingleConfig();
+          sessionStorage.setItem('piu_single_result',JSON.stringify({...config.record,config,previousBest:null,
+            score:985000,performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304}}));
+        }""")
+        self.page.reload()
+        expect(self.page.locator('#performance')).to_be_visible()
+        self.page.wait_for_function("document.getElementById('score').textContent!=='0000000'")
+        self.assertEqual(self.page.locator('#stage .listSong').count(),0)
+        expect(self.page.locator('#score')).to_have_text('0985000',timeout=3500)
+        self.page.wait_for_function('songsJson?.children.length && chart_level!==null')
+        self.assertGreater(self.page.locator('#stage .listSong').count(),0)
+        self.page.evaluate('receiveOfflineResult({...createSingleConfig().record,config:createSingleConfig(),previousBest:null,score:970000,performance:{p:10,gr:0,go:0,b:0,m:0,maxCombo:10}})')
+        self.page.locator('#resultNext').click()
+        expect(self.page.locator('#score')).to_have_text('0970000')
+        self.page.wait_for_function("!document.body.classList.contains('results-active')")
+        self.assertFalse(self.errors)
+
     def test_result_awards_cannot_wait_forever_for_image_decoding(self):
         self.load()
         self.page.evaluate("""()=>{
