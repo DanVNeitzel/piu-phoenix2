@@ -1,7 +1,13 @@
 {
-  "version": "0.8.109",
+  "version": "0.8.110",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Checkbox dos perfis locais",
+      "items": [
+        "Corrigido o símbolo de marcação dos checkboxes e preservado o tamanho da caixa na opção de copiar dados do jogador original."
+      ]
+    },
     {
       "category": "Perfis locais, títulos e Pumbility",
       "items": [
