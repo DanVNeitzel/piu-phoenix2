@@ -13,7 +13,7 @@
     const type=String(raw.step_type || raw.type || '');
     return{raw,index,points,broken,passed,type,style:type.includes('half')?'half':type.includes('double')?'double':type.includes('single')?'single':'unknown',level:count(raw.song_level ?? raw.level),title:String(raw.title || 'Música sem título'),artist:String(raw.artist || ''),date:date(raw.played_at || raw.date)};
   }
-  function readHistory(){const rows=JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_history')) || '[]');if(!Array.isArray(rows))throw new Error('Histórico inválido');return rows.filter(r=>r&&typeof r==='object').map(normalize);}
+  function readHistory(){return PiuProfiles.readHistory().map(normalize);}
   const styleName=r=>({single:'Single',double:'Double',half:'Half Double',unknown:'Estilo não informado'})[r.style];
   const outcome=r=>r.broken?'STAGE BREAK OFF':r.passed?'STAGE PASS':'SEM RESULTADO';
   const dateText=r=>r.date?r.date.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Data não informada';
@@ -54,6 +54,7 @@
     details.append(values,make('p','ph-commands',styleName(r)+' · Velocidade '+speed+' · Rush '+(Number.isFinite(playback)&&playback>0?Math.round(playback*100)+'%':r.raw.songRush || '—')));article.append(details);return article;
   }
   function renderHistory(){
+    byId('history-panel-title').textContent='Histórico de partidas · '+PiuProfiles.current().name;
     const holder=byId('historyContentHolder');holder.replaceChildren();let rows;
     try{rows=readHistory();}catch(_){empty(holder,'Histórico indisponível','Não foi possível ler os dados locais. Nenhum dado foi alterado.');byId('ph-summary').textContent='Erro ao ler histórico';byId('ph-page').textContent='0 / 0';byId('ph-prev').disabled=byId('ph-next').disabled=true;return;}
     const q=byId('ph-search').value.trim().toLocaleLowerCase('pt-BR'),style=byId('filterStepType').value,range=byId('filterLevel').value,result=byId('ph-outcome').value;
@@ -174,5 +175,11 @@
     if(!rows.length&&!records.length)empty(body,'Nenhum resultado salvo','Conclua uma música para preencher seu perfil.');
   }
   profile.addEventListener('show.bs.modal',renderProfile);historyPanel.addEventListener('show.bs.modal',renderHistory);
+  root.addEventListener('piu-profile-changed',()=>{
+    page=1;byId('ph-search').value='';historyBody.querySelectorAll('select').forEach(e=>e.selectedIndex=0);
+    byId('historyContentHolder').replaceChildren();
+    if(historyPanel.classList.contains('show'))renderHistory();
+    if(profile.classList.contains('show'))renderProfile();
+  });
   root.PiuPlayerPanels={profile:renderProfile,history:renderHistory};
 })(globalThis);

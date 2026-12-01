@@ -29,7 +29,7 @@
       const image=make('img');image.src=player.avatar;image.alt='';button.append(image,make('span',player.name));
       button.onclick=()=>{try{PiuProfiles.select(player.id);dialog.close();}catch(error){errorText(error);}};holder.append(button);
     }
-    dialog.querySelector('#local-profile-copy').checked=PiuProfiles.list().length===0;
+    dialog.querySelector('#local-profile-copy').checked=false;
   }
   function errorText(error){dialog.querySelector('#local-profile-error').textContent=error.message;}
   function open(){try{render();dialog.querySelector('#local-profile-error').textContent='';dialog.showModal();}catch(error){root.showNotification?.(error.message,'error');}}

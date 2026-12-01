@@ -1032,9 +1032,7 @@ function isHistoryChallenge(songTitle, score) {
 // Histórico local das partidas (guardado em localStorage)
 function getHistory() {
   try {
-    var raw = localStorage.getItem(PiuProfiles.storageKey('piu_history'));
-    var entries = raw ? JSON.parse(raw) : [];
-    return Array.isArray(entries) ? entries : [];
+    return PiuProfiles.readHistory();
   } catch (e) {
     console.error('Erro ao ler histórico local:', e);
     return [];
@@ -1043,11 +1041,7 @@ function getHistory() {
 
 function saveHistoryEntry(entry) {
   try {
-    var hist = getHistory();
-    hist.unshift(entry);
-    // limita a 200 entradas
-    if (hist.length > 200) hist = hist.slice(0, 200);
-    localStorage.setItem(PiuProfiles.storageKey('piu_history'), JSON.stringify(hist));
+    PiuProfiles.appendHistory(entry);
   } catch (e) {
     console.warn('Erro ao gravar histórico', e);
   }

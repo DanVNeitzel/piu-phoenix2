@@ -25,6 +25,26 @@
   function activeId(){return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}
   function current(){return get(activeId())||guest;}
   function storageKey(key,id=current().id){return id==='guest'?key:key+':player:'+id;}
+  function historyRows(id){
+    const rows=JSON.parse(localStorage.getItem(storageKey('piu_history',id))||'[]');
+    if(!Array.isArray(rows))throw new Error('Histórico local inválido.');
+    return rows;
+  }
+  function readHistory(id=current().id){
+    return historyRows(id).filter(row=>{
+      if(!row||typeof row!=='object')return false;
+      const owner=row.profileId??row.config?.profileId;
+      // Untagged records from earlier builds belong only to their existing namespace.
+      return owner===undefined||owner===id;
+    });
+  }
+  function appendHistory(entry,id=entry.profileId??entry.config?.profileId??current().id){
+    if(!get(id))throw new Error('Perfil da partida não encontrado.');
+    if(entry.profileId!==undefined&&entry.profileId!==id)throw new Error('Perfil da partida divergente.');
+    const rows=historyRows(id);
+    rows.unshift({...entry,profileId:id});
+    localStorage.setItem(storageKey('piu_history',id),JSON.stringify(rows.slice(0,200)));
+  }
   function select(id){
     if(!get(id))throw new Error('Perfil local não encontrado.');
     sessionStorage.setItem(selected,id);localStorage.setItem(selected,id);
@@ -42,10 +62,12 @@
     if(copyGuest){
       for(const key of ['piu_single_records_v1','piu_history','last_playCount']){
         const raw=localStorage.getItem(key);
-        if(raw!==null)localStorage.setItem(storageKey(key,profile.id),raw);
+        if(raw!==null)localStorage.setItem(storageKey(key,profile.id),key==='piu_history'
+          ?JSON.stringify(readHistory('guest').map(row=>({...row,profileId:profile.id,importedFromProfileId:'guest'})))
+          :raw);
       }
     }
     localStorage.setItem(prefix+profile.id,JSON.stringify(profile));select(profile.id);return profile;
   }
-  root.PiuProfiles={list,get,current,storageKey,select,create,avatars};
+  root.PiuProfiles={list,get,current,storageKey,select,create,avatars,readHistory,appendHistory};
 })(globalThis);

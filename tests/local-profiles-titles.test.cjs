@@ -28,6 +28,29 @@ test('profile creation works on local HTTP without the secure-context randomUUID
   const profile=ctx.PiuProfiles.create('LAN player',ctx.PiuProfiles.avatars[0]);
   assert.ok(profile.id.startsWith('local-'));assert.equal(ctx.PiuProfiles.current().name,'LAN player');
 });
+test('history is scoped to the selected player and filters explicitly foreign rows without deleting them',()=>{
+  const {PiuProfiles:p,localStorage:s}=app();
+  s.setItem('piu_history',JSON.stringify([{title:'Original'}]));
+  const a=p.create('Ana history',p.avatars[0]),b=p.create('Bia history',p.avatars[1]);
+  p.appendHistory({title:'Ana game',profileId:a.id});
+  p.appendHistory({title:'Bia game',profileId:b.id});
+  assert.equal(p.readHistory()[0].title,'Bia game');
+  const aKey=p.storageKey('piu_history',a.id);
+  const mixed=JSON.stringify([{title:'Ana old'},...p.readHistory(a.id),{title:'Foreign',profileId:b.id},{title:'Foreign config',config:{profileId:b.id}}]);
+  s.setItem(aKey,mixed);p.select(a.id);
+  assert.equal(p.readHistory().length,2);
+  assert.ok(p.readHistory().every(r=>r.title.startsWith('Ana')));
+  assert.equal(s.getItem(aKey),mixed);
+  p.select(b.id);assert.equal(p.readHistory().length,1);
+  // A completed game belongs to its config even if the UI selects another profile.
+  p.appendHistory({title:'Ana pending',config:{profileId:a.id}});
+  assert.equal(p.readHistory().length,1);assert.equal(p.readHistory(a.id)[0].profileId,a.id);
+  const c=p.create('Empty history',p.avatars[2]);assert.equal(p.readHistory().length,0);
+  const copied=p.create('Copied history',p.avatars[3],true);
+  assert.equal(p.readHistory().length,1);assert.equal(p.readHistory()[0].profileId,copied.id);
+  assert.equal(p.readHistory()[0].importedFromProfileId,'guest');
+  p.select('guest');assert.equal(p.readHistory()[0].title,'Original');assert.equal(p.readHistory().length,1);
+});
 test('active profile and title calculation do not scan unrelated local storage keys',()=>{
   const {PiuProfiles:p,PiuTitles:t,localStorage:s}=app();
   const profile=p.create('Direct lookup',p.avatars[0]);

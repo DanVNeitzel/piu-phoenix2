@@ -40,8 +40,7 @@
     const records=LocalRecords.read(),ratings=LocalRecords.ratings(records);
     const plays=Math.max(0,Number(localStorage.getItem(key('last_playCount')))||0);
     // Bests and historical clears both count; a later higher score must not erase a challenge clear.
-    const history=JSON.parse(localStorage.getItem(key('piu_history'))||'[]');
-    if(!Array.isArray(history))throw new Error('Histórico local inválido.');
+    const history=root.PiuProfiles.readHistory();
     return {records:records.concat(history),ratings,plays};
   }
   function progress(title,state){

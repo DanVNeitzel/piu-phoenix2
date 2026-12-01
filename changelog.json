@@ -1,7 +1,15 @@
 {
-  "version": "0.8.112",
+  "version": "0.8.113",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Histórico por perfil",
+      "items": [
+        "O histórico filtra as partidas pelo perfil selecionado e identifica o jogador no cabeçalho.",
+        "Novas partidas guardam o ID do perfil da partida. Trocar de perfil atualiza o histórico aberto e reinicia filtros e paginação.",
+        "Perfis novos começam com histórico próprio; copiar dados do jogador original exige marcar a opção explicitamente."
+      ]
+    },
     {
       "category": "Contagem fluida dos resultados",
       "items": [

@@ -349,6 +349,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.wait_for_function("typeof chart_level!=='undefined' && chart_level!==null")
         self.page.locator('#arcade-insert').click()
         self.page.locator('#ready-local-profile').click()
+        expect(self.page.locator('#local-profile-copy')).not_to_be_checked()
         self.page.locator('#local-profile-name').fill('Ana Local')
         self.page.get_by_role('radio',name='Avatar 3',exact=True).check()
         self.page.get_by_role('button',name='Criar e selecionar perfil').click()
@@ -380,6 +381,7 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#resultPlayerTitle')).to_have_text('BEGINNER')
         self.assertEqual(self.page.evaluate('LocalRecords.read().length'),1)
         self.assertEqual(self.page.evaluate('getHistory().length'),1)
+        self.assertEqual(self.page.evaluate('getHistory()[0].profileId'),profile_id)
         self.assertTrue(self.page.evaluate("PiuTitles.earned('gold-member')"))
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
         expect(self.page.locator('.pp-title-card').filter(has_text='GOLD MEMBER')).to_be_visible()
@@ -424,6 +426,45 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
         self.page.locator('.pp-title-actions select').select_option('locked')
         expect(self.page.locator('.pp-title-card').filter(has_text='DOUBLE MASTER').get_by_role('button')).to_be_disabled()
+        self.assertFalse(self.errors)
+
+    def test_history_panel_only_shows_selected_profile_and_refreshes_after_switching(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          PiuProfiles.select('guest');PiuProfiles.appendHistory({title:'Original game',score:900000});
+          window.historyA=PiuProfiles.create('Ana History',PiuProfiles.avatars[0]).id;
+          for(let i=0;i<25;i++)PiuProfiles.appendHistory({title:'Ana game '+i,score:900000});
+          window.historyB=PiuProfiles.create('Bia History',PiuProfiles.avatars[1]).id;
+          PiuProfiles.appendHistory({title:'Bia only game',score:970000});
+          window.historyEmpty=PiuProfiles.create('Empty History',PiuProfiles.avatars[2]).id;
+          PiuProfiles.select(historyA);
+          const key=PiuProfiles.storageKey('piu_history');
+          const rows=JSON.parse(localStorage.getItem(key));
+          rows.push({title:'Foreign game',score:970000,profileId:historyB});localStorage.setItem(key,JSON.stringify(rows));
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('historyModal')).show();
+        }""")
+        expect(self.page.locator('#history-panel-title')).to_have_text('Histórico de partidas · Ana History')
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(20)
+        expect(self.page.locator('#ph-summary')).to_contain_text('25 no histórico')
+        self.page.locator('#ph-next').click()
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(5)
+        self.page.locator('#ph-search').fill('Ana')
+        self.page.evaluate('PiuProfiles.select(historyB)')
+        expect(self.page.locator('#history-panel-title')).to_have_text('Histórico de partidas · Bia History')
+        expect(self.page.locator('#ph-search')).to_have_value('')
+        expect(self.page.locator('#ph-page')).to_have_text('1 / 1')
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(1)
+        expect(self.page.locator('#historyContentHolder')).to_contain_text('Bia only game')
+        expect(self.page.locator('#historyContentHolder')).not_to_contain_text('Ana game')
+        self.page.evaluate('PiuProfiles.select(historyEmpty)')
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(0)
+        expect(self.page.locator('#historyContentHolder')).to_contain_text('Seu histórico começa aqui')
+        self.page.evaluate("PiuProfiles.select('guest')")
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(1)
+        expect(self.page.locator('#historyContentHolder')).to_contain_text('Original game')
+        self.page.evaluate('PiuProfiles.select(historyA)')
+        expect(self.page.locator('#historyContentHolder .ph-card')).to_have_count(20)
+        expect(self.page.locator('#historyContentHolder')).not_to_contain_text('Foreign game')
         self.assertFalse(self.errors)
 
     def test_player_bar_places_ability_points_above_rank_beside_the_avatar(self):
