@@ -479,11 +479,10 @@ body.results-active .assign_play {
   display: none !important
 }
 
-/* Awards enter only after the final score and their images are ready. */
+/* Grade and plate enter together as soon as the score finishes counting. */
 #performance.phoenix-results{--award-entry-offset:-100vw}
 #performance.phoenix-results.awards-pending :is(.result-rank,.result-plate){visibility:hidden!important;opacity:0!important;animation:none!important}
-#performance.phoenix-results.awards-ready .result-rank{animation:result-award-slide .9s cubic-bezier(.16,1,.3,1) both}
-#performance.phoenix-results.awards-ready .result-plate{animation:result-award-slide .9s .15s cubic-bezier(.16,1,.3,1) both}
+#performance.phoenix-results.awards-ready :is(.result-rank,.result-plate){animation:result-award-slide .45s cubic-bezier(.16,1,.3,1) both}
 @keyframes result-award-slide{
  from{opacity:0;transform:translateX(var(--award-entry-offset)) scale(.94)}
  to{opacity:1;transform:translateX(0) scale(1)}

@@ -9,7 +9,6 @@
   const plates = {UG:'1_ug',PG:'2_pg',EG:'3_eg',SG:'4_sg',MG:'5_mg',TG:'6_tg',FG:'7_fg',RG:'8_rg'};
   const plateNames = {UG:'ULTIMATE GAME',PG:'PERFECT GAME',EG:'EXTREME GAME',SG:'SUPERB GAME',MG:'MARVELOUS GAME',TG:'TALENTED GAME',FG:'FAIR GAME',RG:'ROUGH GAME'};
   let scoreFrame = null,countTimer=null,renderCount = null,resultVersion = 0,awardRevealVersion = -1,leaving=false;
-  let awardImagesReady=Promise.resolve(),cancelAwardImages=()=>{};
   let countFinished=Promise.resolve(),resolveCountFinished=()=>{};
   let retryConfig = null;
   const resultTheme=new Audio('assets/sounds/PHOENIX_2_RESULT_GRADE.mp3');
@@ -139,24 +138,18 @@
     promotion.hidden = true;
   }
   function prepareAwardImages() {
-    cancelAwardImages();
     const images=[...view.querySelectorAll('.result-rank,.result-plate')].filter(image=>!image.hidden);
     if(promotionPending)images.push(byId('resultPromotionRank'));
-    // Decode while the score counts. A stalled resource must never hold the result screen.
-    awardImagesReady=new Promise(resolve=>{
-      const done=()=>{clearTimeout(timer);resolve();};
-      const timer=setTimeout(done,1200);
-      cancelAwardImages=done;
-      Promise.allSettled(images.map(image=>Promise.resolve().then(()=>image.decode?.()))).then(done);
-    });
+    // Warm images in parallel; displaying the final result never waits on decoding.
+    for(const image of images){
+      image.decoding='async';
+      Promise.resolve().then(()=>image.decode?.()).catch(()=>{});
+    }
   }
-  async function revealAwards() {
-    if(renderCount!==null || !view.classList.contains('awards-pending') || awardRevealVersion===resultVersion)return;
-    const version=resultVersion;
-    awardRevealVersion=version;
-    await awardImagesReady;
-    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await new Promise(resolve=>setTimeout(resolve,300));
-    if(version!==resultVersion || !document.body.classList.contains('results-active') || !view.classList.contains('awards-pending'))return;
+  function revealAwards() {
+    if(renderCount!==null || leaving || !document.body.classList.contains('results-active') ||
+       !view.classList.contains('awards-pending') || awardRevealVersion===resultVersion)return;
+    awardRevealVersion=resultVersion;
     view.classList.remove('awards-pending');view.classList.add('awards-ready');
     if(promotionPending && !leaving){
       promotionPending = false;
@@ -210,7 +203,6 @@
     if(leaving || !document.body.classList.contains('results-active') || root.PiuScoreShare?.isBusy())return false;
     leaving=true;
     finishCount();
-    cancelAwardImages();
     clearPromotion();
     stopCountSound();
     const version=resultVersion;
@@ -221,7 +213,6 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
-    cancelAwardImages();
     clearPromotion();
     retryConfig=null;enableActions();
     view.classList.remove('results-revealing','results-leaving','awards-pending','awards-ready');
@@ -229,7 +220,6 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
-    cancelAwardImages();
     clearPromotion();
     const config=incoming.config || {};
     view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';

@@ -1,7 +1,14 @@
 {
-  "version": "0.8.118",
+  "version": "0.8.119",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Entrada imediata do grade e plate",
+      "items": [
+        "Grade e plate entram juntos assim que a contagem termina, sem pausa adicional ou espera pela decodificação das imagens.",
+        "A animação de entrada foi reduzida de 0,9 para 0,45 segundo, mantendo o carregamento antecipado das imagens."
+      ]
+    },
     {
       "category": "Rótulos dos níveis do Basic Mode",
       "items": [

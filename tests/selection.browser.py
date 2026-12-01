@@ -1417,6 +1417,30 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.wait_for_function("!document.body.classList.contains('results-active')")
         self.assertFalse(self.errors)
 
+    def test_grade_and_plate_enter_together_immediately_after_final_score(self):
+        self.load()
+        actual=self.page.evaluate("""()=>{
+          HTMLImageElement.prototype.decode=()=>new Promise(()=>{});
+          const config=createSingleConfig();
+          PiuResults.show({...config.record,config,previousBest:null,score:985000,
+            performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304}});
+          const pending=document.getElementById('performance').classList.contains('awards-pending');
+          PiuResults.finishCount();
+          const ready=document.getElementById('performance').classList.contains('awards-ready');
+          return {pending,ready,score:document.getElementById('score').textContent,
+            awards:['gradeResult','plateResult'].map(id=>{const node=document.getElementById(id),css=getComputedStyle(node);
+              return {hidden:node.hidden,name:css.animationName,duration:css.animationDuration,delay:css.animationDelay};})};
+        }""")
+        self.assertTrue(actual['pending'])
+        self.assertTrue(actual['ready'])
+        self.assertEqual(actual['score'],'0985000')
+        for award in actual['awards']:
+            self.assertFalse(award['hidden'])
+            self.assertEqual(award['name'],'result-award-slide')
+            self.assertEqual(award['duration'],'0.45s')
+            self.assertEqual(award['delay'],'0s')
+        self.assertFalse(self.errors)
+
     def test_result_awards_cannot_wait_forever_for_image_decoding(self):
         self.load()
         self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
