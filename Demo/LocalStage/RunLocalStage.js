@@ -370,7 +370,7 @@ try {
                     const record = {...config.record, score:points, combo:perf.maxCombo,
                         plate:result.plate, grade:result.grade, date:result.date, broken:result.broken, passed:result.passed,
                         performance:{p:perf.p,gr:perf.gr,go:perf.go,b:perf.b,m:perf.m,maxCombo:perf.maxCombo,broken:result.broken}};
-                    const tracksAbility = LocalRecords.abilityPoints(record) > 0;
+                    const tracksAbility = PiuProfiles.hasProgression(config.profileId) && LocalRecords.abilityPoints(record) > 0;
                     const priorAbility = tracksAbility && result.newRecord ? LocalRecords.ability().total : null;
                     const savedRecords = LocalRecords.merge([record]);
                     if (tracksAbility) {

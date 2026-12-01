@@ -37,6 +37,7 @@
       nextAt:index===7?null:level<5?start+level*step:tiers[index+1][1]};
   }
   function snapshot(){
+    if(!root.PiuProfiles.hasProgression())return {records:[],ratings:LocalRecords.ratings([]),plays:0};
     const records=LocalRecords.read(),ratings=LocalRecords.ratings(records);
     const plays=Math.max(0,Number(localStorage.getItem(key('last_playCount')))||0);
     // Bests and historical clears both count; a later higher score must not erase a challenge clear.
@@ -55,8 +56,9 @@
       (!title.minimumScore||r.score>=title.minimumScore) && (!title.minimumPlate||plates.indexOf(r.plate)>=0 && plates.indexOf(r.plate)<=plates.indexOf(title.minimumPlate)));
     return {value:complete?1:0,target:1,complete};
   }
-  function earned(id,profileId){return id==='beginner'||localStorage.getItem(key('piu_title_grant:'+id,profileId))!==null;}
+  function earned(id,profileId){return root.PiuProfiles.hasProgression(profileId)&&(id==='beginner'||localStorage.getItem(key('piu_title_grant:'+id,profileId))!==null);}
   function recalculate(){
+    if(!root.PiuProfiles.hasProgression())return [];
     const state=snapshot(),unlocked=[];
     for(const title of catalog){
       if(!earned(title.id)&&progress(title,state).complete){
@@ -67,9 +69,10 @@
     }
     return unlocked;
   }
-  function equipped(profileId){const id=localStorage.getItem(key('piu_title_equipped',profileId))||'beginner';return catalog.find(t=>t.id===id&&earned(id,profileId))||catalog[0];}
+  function equipped(profileId){if(!root.PiuProfiles.hasProgression(profileId))return null;const id=localStorage.getItem(key('piu_title_equipped',profileId))||'beginner';return catalog.find(t=>t.id===id&&earned(id,profileId))||catalog[0];}
   function equip(id){if(!catalog.some(t=>t.id===id)||!earned(id))throw new Error('Este título ainda está bloqueado.');localStorage.setItem(key('piu_title_equipped'),id);return equipped();}
   function notify(ids){
+    if(!root.PiuProfiles.hasProgression())return;
     const names=[...new Set(ids||[])].map(id=>catalog.find(t=>t.id===id)?.name).filter(Boolean);
     if(names.length && typeof root.showNotification==='function')root.showNotification('Títulos conquistados: '+names.join(' · '),'success');
   }

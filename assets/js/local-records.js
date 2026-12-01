@@ -79,7 +79,8 @@
     if (!Number.isSafeInteger(level) || level <= 0 || !Number.isInteger(record.score) || record.score <= 0 || record.score > 1000000) return 0;
     return Math.round(level * 10 * (record.score / 1000000) ** 2);
   }
-  function ability(records = read(), mode = 'total') {
+  function ability(records, mode = 'total') {
+    if(records===undefined)records=root.PiuProfiles&&!root.PiuProfiles.hasProgression()?[]:read();
     const charts = new Map();
     for (const record of records) {
       if (mode !== 'total' && record.type !== 'pump-'+mode) continue;
@@ -96,6 +97,6 @@
   function abilityRank(total) {
     return root.PiuTitles?.badge(total) || null;
   }
-  function ratings(records=read()){return Object.fromEntries(['single','double','total'].map(mode=>[mode,ability(records,mode)]));}
+  function ratings(records){return Object.fromEntries(['single','double','total'].map(mode=>[mode,ability(records,mode)]));}
   root.LocalRecords = { read, merge, score, grade, key, isBroken, judgments, plate, evaluate, best, ability, abilityPoints, abilityRank, ratings };
 })(globalThis);

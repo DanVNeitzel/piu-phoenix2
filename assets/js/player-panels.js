@@ -138,7 +138,7 @@
   function localRanking(){
     const section=make('section','pp-section'),table=make('table','pp-local-ranking');section.append(make('h3','','Ranking local de Pumbility'),make('p','pp-muted','Top 50 geral de cada perfil neste navegador. O título equipado é escolhido pelo jogador.'));
     const head=make('thead'),row=make('tr');for(const label of ['Jogador / título','Pontos','Emblema']){const cell=make('th','',label);cell.scope='col';row.append(cell);}head.append(row);table.append(head);
-    const players=[{id:'guest',name:'PIUWeb'},...PiuProfiles.list()].map(player=>{
+    const players=PiuProfiles.list().map(player=>{
       const records=JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_single_records_v1',player.id))||'[]');
       return {...player,total:LocalRecords.ability(records).total};
     }).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
@@ -157,10 +157,10 @@
     const body=byId('profile-panel-body');body.replaceChildren();let rows=[],records=null,error=false;
     try{rows=readHistory();}catch(_){error=true;}
     try{records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
-    const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · PERFIL LOCAL'),make('p','pp-equipped-title',PiuTitles.equipped().name));identity.append(avatar,name);body.append(identity);
+    const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · '+(PiuProfiles.hasProgression()?'PERFIL LOCAL':'JOGADOR ORIGINAL')));const equipped=PiuTitles.equipped();if(equipped)name.append(make('p','pp-equipped-title',equipped.name));identity.append(avatar,name);body.append(identity);
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
-    if(records)body.append(abilityCard(records));
-    try{body.append(titlesCard(),localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler as conquistas: '+error.message));}
+    if(records&&PiuProfiles.hasProgression())body.append(abilityCard(records));
+    try{if(PiuProfiles.hasProgression())body.append(titlesCard(),localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler as conquistas: '+error.message));}
     records ??= [];
     const passes=rows.filter(r=>r.passed),metrics=make('section','pp-metrics');metrics.setAttribute('aria-label','Resumo do jogador');
     let plays=rows.length;try{plays=Math.max(rows.length,count(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))));}catch(_){}

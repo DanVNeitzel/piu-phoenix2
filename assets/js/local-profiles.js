@@ -24,6 +24,7 @@
   }
   function activeId(){return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}
   function current(){return get(activeId())||guest;}
+  function hasProgression(id=current().id){return id!=='guest'&&!!get(id);}
   function storageKey(key,id=current().id){return id==='guest'?key:key+':player:'+id;}
   function historyRows(id){
     const rows=JSON.parse(localStorage.getItem(storageKey('piu_history',id))||'[]');
@@ -69,5 +70,5 @@
     }
     localStorage.setItem(prefix+profile.id,JSON.stringify(profile));select(profile.id);return profile;
   }
-  root.PiuProfiles={list,get,current,storageKey,select,create,avatars,readHistory,appendHistory};
+  root.PiuProfiles={list,get,current,hasProgression,storageKey,select,create,avatars,readHistory,appendHistory};
 })(globalThis);

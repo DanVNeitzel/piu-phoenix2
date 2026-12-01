@@ -248,7 +248,7 @@
     const autoplay = incoming.autoplay === true || config.autoplay === true;
     const ability = incoming.ability;
     const abilitySummary = byId('resultAbility');
-    abilitySummary.hidden = autoplay || !passed || !Number.isSafeInteger(ability?.total);
+    abilitySummary.hidden = !root.PiuProfiles.hasProgression(config.profileId) || autoplay || !passed || !Number.isSafeInteger(ability?.total);
     if (!abilitySummary.hidden) {
       const rank = LocalRecords.abilityRank(ability.total);
       const badge = byId('resultAbilityRank');
@@ -313,7 +313,9 @@
     byId('resultLevelBadge').classList.toggle('coop',!!coop);
     PiuCoop.applyBadge(byId('resultLevelBadge'),coop);
     byId('resultLevelBadge').setAttribute('aria-label',coop?'CO-OP · '+coop.count+' jogadores · pontuação da equipe':byId('stepType').textContent+' '+result.level);
-    byId('resultPlayerTitle').textContent=coop?coop.count+' JOGADORES · EQUIPE':root.PiuTitles?.equipped().name || 'BEGINNER';
+    const equippedTitle=root.PiuTitles.equipped();
+    byId('resultPlayerTitle').hidden=!coop&&!equippedTitle;
+    byId('resultPlayerTitle').textContent=coop?coop.count+' JOGADORES · EQUIPE':equippedTitle?.name||'';
     document.querySelector('.result-actions>span').textContent=coop?'CO-OP · PONTUAÇÃO DA EQUIPE':'SINGLE PLAYER · RECORDES LOCAIS';
     if(coop){byId('stepType').textContent='CO-OP';byId('songLevel').textContent='×'+coop.count;}
     byId('resultScoreLabel').textContent=coop?'PONTUAÇÃO DA EQUIPE':'SCORE';

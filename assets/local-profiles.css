@@ -1,3 +1,4 @@
+#playerAbilityBadge[hidden]{display:none!important}
 #local-profile-copy{flex:0 0 24px;margin:0}
 #ready-local-profile{position:absolute;right:24px;top:24px;z-index:4;display:flex;align-items:center;gap:12px;max-width:300px;min-height:64px;padding:8px 16px;border:1px solid #d6ee83;border-radius:6px;background:#081b17ed;color:#eeffbe;text-align:left;cursor:pointer;font:16px/1.4 system-ui}
 #ready-local-profile img{width:52px;height:52px;object-fit:contain}#ready-local-profile span{display:grid;min-width:0}#ready-local-profile strong{overflow:hidden;text-overflow:ellipsis}#ready-local-profile small{font-size:13px;color:#c3d8c4}

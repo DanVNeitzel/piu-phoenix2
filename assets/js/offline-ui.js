@@ -1,6 +1,9 @@
 /* Adapt the original Phoenix interface to local play without account requests. */
 'use strict';
 function renderPlayerAbility(records) {
+  const playerBadge=document.getElementById('playerAbilityBadge');
+  playerBadge.hidden=!PiuProfiles.hasProgression();
+  if(playerBadge.hidden)return;
   const {total} = LocalRecords.ability(records);
   const rank = LocalRecords.abilityRank(total);
   const points = total.toLocaleString('pt-BR');
@@ -20,7 +23,7 @@ function getInfoPlayer() {
   const player=PiuProfiles.current();
   ['nameUserGame','nameUserLogin','nameUser'].forEach(id => text(id, player.name));
   const avatar=document.getElementById('profileUserGame');if(avatar)avatar.src=player.avatar;
-  ['levelUserGame','levelUserLogin','levelUser'].forEach(id => text(id, PiuTitles.equipped().name));
+  ['levelUserGame','levelUserLogin','levelUser'].forEach(id => text(id, PiuTitles.equipped()?.name||'SINGLE PLAYER'));
   const history = getHistory();
   text('expText', formatMilhar(history.length) + ' PLAYS');
   text('songsCount', formatMilhar(localStorage.getItem(PiuProfiles.storageKey('last_playCount')) || history.length));

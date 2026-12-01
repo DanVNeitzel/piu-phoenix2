@@ -560,6 +560,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_player_bar_places_ability_points_above_rank_beside_the_avatar(self):
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         badge=self.page.locator('#playerAbilityBadge')
         expect(badge).to_have_attribute('aria-label','Habilidade local, 0 pontos, sem faixa')
         self.page.evaluate("""() => {
@@ -805,6 +806,7 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_note_timing_command_updates_the_gameplay_and_result(self):
         self.page.set_viewport_size({'width': 568, 'height': 320})
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         self.assertEqual(self.page.evaluate('createSingleConfig().noteTiming'), 'off')
         self.page.evaluate("PiuCommand.open('noteTiming')")
         choices = self.page.locator('#cw-choices')
@@ -1317,6 +1319,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_result_awards_cannot_wait_forever_for_image_decoding(self):
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         self.page.evaluate("""()=>{
           const decode=HTMLImageElement.prototype.decode;
           HTMLImageElement.prototype.decode=function(){
@@ -1334,6 +1337,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_result_finishes_when_animation_frames_stop_and_discards_previous_reveal(self):
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         self.page.evaluate("""()=>{
           const decode=HTMLImageElement.prototype.decode;
           window.releaseOldImages=null;
@@ -1362,6 +1366,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_pumbility_promotion_waits_for_score_and_only_plays_on_full_mode_rank_up(self):
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         self.page.evaluate("""() => {
           window.promotionPlays=0;
           const originalPlay=HTMLMediaElement.prototype.play;
@@ -1408,6 +1413,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_landscape_results_fit_viewport_without_footer_overlap(self):
         self.load()
+        self.page.evaluate("PiuProfiles.create('Progression player',PiuProfiles.avatars[0])")
         self.page.emulate_media(reduced_motion='reduce')
         self.page.add_style_tag(content='#performance *{animation:none!important;transition:none!important}')
         for width,height in [(568,320),(667,375),(844,390),(915,412),(1280,800),(1600,720)]:

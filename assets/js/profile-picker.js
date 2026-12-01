@@ -31,15 +31,18 @@
       const button=make('button');button.type='button';button.dataset.profileId=player.id;button.setAttribute('aria-pressed',String(player.id===selected));
       const image=make('img',undefined,'profile-choice-avatar');image.src=player.avatar;image.alt='';
       const info=make('span',undefined,'profile-choice-identity');
-      info.append(make('strong',player.name),make('small',PiuTitles.equipped(player.id).name,'profile-choice-title'));
+      info.append(make('strong',player.name));
+      const title=PiuTitles.equipped(player.id);
+      if(title)info.append(make('small',title.name,'profile-choice-title'));
       if(player.id==='guest')info.append(make('small','Jogador original','profile-choice-origin'));
       const rating=make('span',undefined,'profile-choice-rating');
-      try{
+      if(PiuProfiles.hasProgression(player.id))try{
         const {total}=LocalRecords.ability(LocalRecords.read(player.id)),badge=LocalRecords.abilityRank(total);
         if(badge){const icon=make('img',undefined,'profile-choice-badge');icon.src=badge.icon;icon.alt=badge.label;rating.append(icon);}
         const points=make('span');points.append(make('small','PUMBILITY'),make('b',total.toLocaleString('pt-BR')+' pts'),make('small',badge?.label||'Sem faixa'));rating.append(points);
       }catch(_){rating.append(make('small','Pumbility indisponível'));}
-      button.append(image,info,rating);
+      button.append(image,info);
+      if(PiuProfiles.hasProgression(player.id))button.append(rating);
       button.onclick=()=>{try{PiuProfiles.select(player.id);if(player.id==='guest')root.PiuModes.startBasic();dialog.close();}catch(error){dialog.querySelector('#profile-selection-error').textContent=error.message;}};
       holder.append(button);
     }
