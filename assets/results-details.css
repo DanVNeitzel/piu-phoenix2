@@ -260,3 +260,74 @@
   #performance.phoenix-results .result-ability img {width:24px;height:24px}
   #performance.phoenix-results :is(.result-ability,.result-note-timing) {margin-top:2px}
 }
+#resultAbilityPromotion {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #da981a4a, #090703c9 73%);
+  animation: promotion-visibility 2.4s ease both;
+}
+#resultAbilityPromotion[hidden] {display:none}
+#resultAbilityPromotion::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  background: repeating-conic-gradient(from 4deg,transparent 0deg 12deg,#ffcf604d 14deg,transparent 18deg 26deg);
+  mask-image: radial-gradient(ellipse, transparent 5%, #000 32%, transparent 66%);
+  animation: promotion-rays 2.4s ease-out both;
+}
+#resultAbilityPromotion .result-promotion-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(6px,1.5dvh,14px);
+  padding: 10px;
+  text-align: center;
+  animation: promotion-arrive .52s cubic-bezier(.2,.75,.35,1) both;
+}
+#resultAbilityPromotion .result-promotion-title {
+  display: grid;
+  color: #fff3a9;
+  font: clamp(21px, min(7vw,8dvh), 62px)/1.12 numberLevelV2,system-ui;
+  text-shadow: 0 3px #503000, 0 0 16px #ffac38;
+}
+#resultAbilityPromotion .result-promotion-title small {
+  color: #ffcf6d;
+  font-size: .53em;
+  letter-spacing: .16em;
+}
+#resultPromotionRank {
+  width: clamp(110px,36vmin,280px);
+  height: clamp(110px,36vmin,280px);
+  object-fit: contain;
+  background: radial-gradient(circle,#ffdd72ae 0%,#f9ab4330 52%,transparent 72%);
+  filter: drop-shadow(0 0 16px #ffbb47bb);
+}
+#resultAbilityPromotion .result-promotion-total {
+  display: flex;
+  align-items: baseline;
+  gap: .65em;
+  border-block: 1px solid #d4a551;
+  padding: .35em 1em;
+  background: #1e130beb;
+  color: #fff2ba;
+  font: clamp(14px,3.6vmin,29px)/1.2 numberLevel,system-ui;
+}
+#resultPromotionGain {color:#a8f9ae}
+@keyframes promotion-visibility {
+  0%,100% {opacity:0}
+  12%,83% {opacity:1}
+}
+@keyframes promotion-rays {from{transform:scale(.8) rotate(-8deg)}to{transform:scale(1.12) rotate(9deg)}}
+@keyframes promotion-arrive {from{transform:translateY(8px) scale(.85)}to{transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce) {
+  #resultAbilityPromotion,
+  #resultAbilityPromotion::before,
+  #resultAbilityPromotion .result-promotion-content {animation:none}
+  #resultAbilityPromotion::before {display:none}
+}

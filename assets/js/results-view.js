@@ -3,6 +3,8 @@
   'use strict';
   const view = document.getElementById('performance');
   const byId = id => document.getElementById(id);
+  const promotion = byId('resultAbilityPromotion');
+  let promotionPending = false, promotionTimer;
   const ranks = ['SSS+','SSS','SS+','SS','S+','S','AAA+','AAA','AA+','AA','A+','A','B','C','D','F'];
   const plates = {UG:'1_ug',PG:'2_pg',EG:'3_eg',SG:'4_sg',MG:'5_mg',TG:'6_tg',FG:'7_fg',RG:'8_rg'};
   const plateNames = {UG:'ULTIMATE GAME',PG:'PERFECT GAME',EG:'EXTREME GAME',SG:'SUPERB GAME',MG:'MARVELOUS GAME',TG:'TALENTED GAME',FG:'FAIR GAME',RG:'ROUGH GAME'};
@@ -125,15 +127,26 @@
       byId('resultSaveError').textContent='Não foi possível iniciar novamente. Tente outra vez.';
     }
   }
+  function clearPromotion() {
+    clearTimeout(promotionTimer);
+    promotionPending = false;
+    promotion.hidden = true;
+  }
   async function revealAwards() {
     if(renderCount!==null || !view.classList.contains('awards-pending') || awardRevealVersion===resultVersion)return;
     const version=resultVersion;
     awardRevealVersion=version;
     const images=[...view.querySelectorAll('.result-rank,.result-plate')].filter(image=>!image.hidden);
+    if(promotionPending)images.push(byId('resultPromotionRank'));
     await Promise.allSettled(images.map(image=>image.decode?image.decode():Promise.resolve()));
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await new Promise(resolve=>setTimeout(resolve,300));
     if(version!==resultVersion || !document.body.classList.contains('results-active') || !view.classList.contains('awards-pending'))return;
     view.classList.remove('awards-pending');view.classList.add('awards-ready');
+    if(promotionPending && !leaving){
+      promotionPending = false;
+      promotion.hidden = false;
+      promotionTimer = setTimeout(clearPromotion,2400);
+    }
   }
   function finishCount() {
     stopCountSound();
@@ -163,6 +176,7 @@
   async function fadeOut(){
     if(leaving || !document.body.classList.contains('results-active') || root.PiuScoreShare?.isBusy())return false;
     leaving=true;
+    clearPromotion();
     stopCountSound();
     const version=resultVersion;
     byId('resultNext').disabled=true;byId('resultExport').disabled=true;
@@ -172,12 +186,14 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    clearPromotion();
     retryConfig=null;enableActions();
     view.classList.remove('results-revealing','results-leaving','awards-pending','awards-ready');
     finishCount();stopTheme();document.body.classList.remove('results-active');
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    clearPromotion();
     const config=incoming.config || {};
     view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';
     retryConfig=config.record && config.sscpath && config.mp3path ? JSON.parse(JSON.stringify(config)) : null;
@@ -203,6 +219,16 @@
       if (rank) {
         badge.src = rank.icon;
         badge.alt = rank.label;
+      }
+      const gain = ability.gain;
+      if (view.dataset.playMode === 'full' && rank && Number.isSafeInteger(gain) && gain > 0 && gain <= ability.total &&
+          LocalRecords.abilityRank(ability.total - gain)?.icon !== rank.icon) {
+        const promotionRank = byId('resultPromotionRank');
+        promotionRank.src = rank.icon;
+        promotionRank.alt = rank.label;
+        byId('resultPromotionPoints').textContent = ability.total.toLocaleString('pt-BR') + ' pts';
+        byId('resultPromotionGain').textContent = '+' + gain.toLocaleString('pt-BR');
+        promotionPending = true;
       }
       byId('resultAbilityTotal').textContent = ability.total.toLocaleString('pt-BR') + ' pts';
       byId('resultAbilityGain').textContent = ability.gain > 0 ? '+' + ability.gain.toLocaleString('pt-BR') : '';

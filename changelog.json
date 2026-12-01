@@ -1,7 +1,19 @@
 {
-  "version": "0.8.105",
-  "date": "2026-11-30",
+  "version": "0.8.107",
+  "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Texto de promoção",
+      "items": [
+        "Corrigida a mensagem de promoção de Pumbility para SUBIU DE NÍVEL!."
+      ]
+    },
+    {
+      "category": "Animação de promoção no Full Mode",
+      "items": [
+        "Ao conquistar uma faixa de Pumbility, o resultado exibe o novo emblema e o ganho de pontos depois da contagem da pontuação."
+      ]
+    },
     {
       "category": "Habilidade na barra do jogador",
       "items": [

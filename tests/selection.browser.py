@@ -1048,6 +1048,32 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertAlmostEqual(actual['plateHeight'],expected,delta=.1)
         self.assertFalse(self.errors)
 
+    def test_pumbility_promotion_waits_for_score_and_only_plays_on_full_mode_rank_up(self):
+        self.load()
+        self.page.evaluate("""() => {
+          window.showPromotionSample=(playMode,total,gain,autoplay=false)=>{
+            const config={...createSingleConfig(),playMode,autoplay};
+            PiuResults.show({...config.record,config,previousBest:null,score:985000,
+              performance:{p:300,gr:4,go:0,b:0,m:0,maxCombo:304},ability:{total,gain}});
+          };
+          showPromotionSample('full',1376,31);
+        }""")
+        overlay=self.page.locator('#resultAbilityPromotion')
+        expect(overlay).to_be_hidden()
+        expect(overlay).to_be_visible()
+        expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
+        expect(self.page.locator('#score')).to_have_text('0985000')
+        expect(self.page.locator('#resultPromotionRank')).to_have_attribute('alt','Faixa local 12')
+        expect(self.page.locator('#resultPromotionGain')).to_have_text('+31')
+        expect(overlay).to_be_hidden()
+        self.page.evaluate('PiuResults.finishCount()')
+        expect(overlay).to_be_hidden()
+        for mode,total,gain,autoplay in [('full',1380,2,False),('basic',1376,31,False),('full',1376,31,True)]:
+            self.page.evaluate("params=>{showPromotionSample(...params);PiuResults.finishCount()}",[mode,total,gain,autoplay])
+            expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
+            expect(overlay).to_be_hidden()
+        self.assertFalse(self.errors)
+
     def test_landscape_results_fit_viewport_without_footer_overlap(self):
         self.load()
         self.page.emulate_media(reduced_motion='reduce')
