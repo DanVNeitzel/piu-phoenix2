@@ -779,6 +779,55 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
 
+    def test_command_icons_are_consistent_in_selection_window_results_and_fallbacks(self):
+        self.load()
+        self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX',mode:'multiplier',speed:3,bga:'dark',vanish:true,fd:true,hj:true,autoplay:false})")
+        speed='assets/img/phx2/cmd_window/SPEED/Speed_3x.png'
+        expect(self.page.locator('#desktop-speed').locator('..')).to_have_attribute('data-command-icon',speed)
+        expect(self.page.locator('#desktop-options [data-active-modifier="hj"] img')).to_have_attribute('src','assets/img/phx2/cmd_window/JUDGE/Judge_HJ.png')
+        self.page.evaluate('PiuCommand.open("speed")')
+        self.page.locator('#cw-choices .is-current').click()
+        expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon',speed)
+        # Step through 3.5X to 4X and apply using the actual controls.
+        self.page.locator('#cw-choices .cw-item').last.click()
+        expect(self.page.locator('#cw-choices .is-current')).not_to_have_class(re.compile('has-command-icon'))
+        self.page.locator('#cw-choices .cw-item').last.click()
+        self.page.locator('#cw-choices .is-current').click()
+        self.assertEqual(self.page.evaluate('PiuScroll.state().multiplier'),4)
+        self.page.evaluate('PiuCommand.close()')
+        self.page.evaluate("""()=>{
+          const config=createSingleConfig();window.iconConfig=config;
+          PiuResults.show({...config.record,config,previousBest:null,performance:{p:100,gr:1,go:0,b:0,m:0,maxCombo:101}});PiuResults.finishCount();
+        }""")
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
+        expect(self.page.locator('#resultNoteskin').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/NOTE%20SKIN/NoteSkin_Phoenix.png')
+        for key in ['vanish','fd','hj']:
+            expect(self.page.locator('#performance [data-active-modifier="'+key+'"]').locator('.command-icon-art')).to_have_count(1)
+        for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            actual=self.page.evaluate("""()=>{
+              const rail=document.querySelector('#performance .result-modifiers').getBoundingClientRect(),actions=document.querySelector('#performance .result-actions').getBoundingClientRect();
+              const blocks=[...document.querySelectorAll('#performance .result-modifier:not([hidden])')].map(e=>e.getBoundingClientRect());
+              return blocks.every(r=>r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=actions.top+1);
+            }""")
+            self.assertTrue(actual,(width,height))
+        self.page.evaluate("""()=>{
+          PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX2',speed:7,bga:'on'});
+        }""")
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
+        self.page.evaluate("document.querySelector('#songSpeed').parentElement.querySelector('.command-icon-art').dispatchEvent(new Event('error'))")
+        expect(self.page.locator('#songSpeed').locator('..')).not_to_have_class(re.compile('has-command-icon'))
+        expect(self.page.locator('#songSpeed')).to_be_visible()
+        expect(self.page.locator('#songSpeed')).to_have_text('X4')
+        self.page.evaluate("""()=>{
+          const config={...iconConfig,speed:7,noteskin:'PHOENIX2',bga:'on',vanish:false,fd:false,hj:false};
+          PiuResults.show({...config.record,config,previousBest:null,performance:{p:10,gr:0,go:0,b:0,m:0,maxCombo:10}});PiuResults.finishCount();
+        }""")
+        expect(self.page.locator('#songSpeed')).to_have_text('X7')
+        expect(self.page.locator('#resultNoteskin')).to_be_visible()
+        for key in ['vanish','fd','hj']:expect(self.page.locator('#performance [data-active-modifier="'+key+'"]').first).to_be_hidden()
+        self.assertFalse(self.errors)
+
     def test_command_blocks_are_shared_across_selection_screens(self):
         self.load()
         page = self.page
@@ -1391,6 +1440,9 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#resultBestScore')).to_be_hidden()
             expect(self.page.locator('#resultBestPerfect')).to_be_hidden()
             expect(self.page.locator('#resultProgress')).to_be_hidden()
+            # Portrait awards enter from outside the viewport; measure the final layout.
+            self.page.wait_for_function("""()=>[...document.querySelectorAll('#performance .result-rank,#performance .result-plate')]
+              .every(node=>node.getAnimations().every(animation=>animation.playState!=='running'))""")
             self.assertLessEqual(self.page.locator('#performance').evaluate('node=>node.scrollWidth'),width)
         self.page.evaluate("""()=>{const config=createSingleConfig();
           PiuResults.show({...config.record,config,score:0,

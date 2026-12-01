@@ -170,7 +170,9 @@
   <link href="assets/touch-editor.css" rel="stylesheet">
   <script src="Demo/LocalStage/GameplayLayout.js"></script>
   <script src="assets/js/control-mode.js"></script>
-  <script src="assets/js/active-modifiers.js?v=0.8.54"></script>
+  <script src="assets/js/command-icons.js?v=0.8.126"></script>
+  <link rel="stylesheet" href="assets/command-icons.css?v=0.8.126">
+  <script src="assets/js/active-modifiers.js?v=0.8.126"></script>
   <script src="assets/js/gameplay-fps.js"></script>
 
 
@@ -321,6 +323,9 @@
           playDisplay.innerHTML = '---';
           break;
       }
+      PiuCommandIcons.apply(playSpeed,'speed',config?.scrollMode==='auto'?null:speed);
+      PiuCommandIcons.apply(playNoteSkin.parentElement,'noteskin',noteskin);
+      PiuCommandIcons.apply(playDisplay,'display',bga);
     }
 
     function verifyFullscreen() {

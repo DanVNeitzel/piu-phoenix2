@@ -8,14 +8,15 @@
     {key:'hj',label:'HJ',category:'judge'},
     {key:'randomNote',label:'RANDOM NOTE',category:'display'}
   ];
-  function render(container, state, {tag = 'button'} = {}) {
+  function render(container, state, {tag = 'button',exclude=[],className='active-command'} = {}) {
     if (!container) return;
     for (const command of commands) {
+      if(exclude.includes(command.key))continue;
       let block = container.querySelector('[data-active-modifier="' + command.key + '"]');
       if (!block) {
         block = document.createElement(tag);
         block.dataset.activeModifier = command.key;
-        block.className = 'active-command';
+        block.className = className;
         const label = document.createElement('small'); label.textContent = command.label;
         const value = document.createElement('strong'); value.textContent = 'ON';
         block.append(label, value);
@@ -29,6 +30,7 @@
       }
       const hidden = state?.[command.key] !== true;
       if (block.hidden !== hidden) block.hidden = hidden;
+      root.PiuCommandIcons?.apply(block,'modifier',command.key);
     }
   }
   root.PiuActiveModifiers = {render};

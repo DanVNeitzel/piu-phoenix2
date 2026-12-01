@@ -1,7 +1,15 @@
 {
-  "version": "0.8.125",
+  "version": "0.8.126",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Ícones do Command Window",
+      "items": [
+        "Aplicado o visual aprovado dos ícones Phoenix na seleção de músicas, confirmação, Command Window, configurações da partida e pontuação.",
+        "Velocidades, noteskins e modificadores com arte correspondente usam os mesmos ícones em todas as telas. Opções sem correspondência preservam sua identificação atual.",
+        "O resultado também mostra os modificadores VANISH, FD, HJ e RANDOM NOTE usados na partida."
+      ]
+    },
     {
       "category": "Emblemas no resultado e histórico",
       "items": [

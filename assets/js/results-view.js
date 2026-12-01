@@ -369,6 +369,10 @@
     byId('songRush').parentElement.hidden = Number(config.playback || 1) === 1;
     byId('resultNoteskin').src = PiuGameSettings.skinImage(config.noteskin || PiuGameSettings.defaults().skin);
     byId('resultNoteskin').alt = 'Noteskin usada: ' + (config.noteskin || PiuGameSettings.defaults().skin);
+    PiuCommandIcons.apply(byId('songSpeed').parentElement,'speed',autoSpeed?null:config.speed||1);
+    PiuCommandIcons.apply(byId('resultNoteskin').parentElement,'noteskin',config.noteskin||PiuGameSettings.defaults().skin);
+    PiuCommandIcons.apply(byId('bgaStatus').parentElement,'display',config.bga||'on');
+    PiuActiveModifiers.render(view.querySelector('.result-modifiers'),config,{tag:'div',exclude:['autoplay'],className:'active-command result-modifier'});
     byId('resultSaveError').hidden = !result.error; byId('resultSaveError').textContent = result.error || '';
     view.dataset.broken = String(broken);
     view.setAttribute('aria-label','Resultado de ' + result.title + ': ' + result.grade + ', ' + score + ' pontos, ' + byId('resultOutcome').textContent);

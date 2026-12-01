@@ -188,6 +188,7 @@
       button.setAttribute('aria-label', item.help || item.label);
       if (item.image) { const img = document.createElement('img'); img.src = item.image; img.alt = ''; button.append(img); }
       const text = document.createElement('strong'); text.textContent = item.label; button.append(text);
+      if(!categories)PiuCommandIcons.apply(button,group().id,item.value??item.label);
       button.addEventListener('click', () => action(delta)); holder.append(button);
     });
     if (restoreFocus) holder.querySelector('.is-current')?.focus({preventScroll:true});

@@ -171,6 +171,9 @@
     const skin=PiuGameSettings.skinImage(commands.skin);
     if(byId('desktop-noteskin').getAttribute('src')!==skin) byId('desktop-noteskin').src=skin;
     byId('desktop-noteskin').title=commands.randomNote?'RANDOM NOTE: tema sorteado ao iniciar a partida':commands.skin;
+    PiuCommandIcons.apply(byId('desktop-speed').parentElement,'speed',scroll.mode==='auto'?null:scroll.multiplier);
+    PiuCommandIcons.apply(byId('desktop-noteskin').parentElement,'noteskin',commands.skin);
+    PiuCommandIcons.apply(byId('desktop-bga').parentElement,'display',commands.bga);
     const channelName = currentChannel === 'favorites' ? 'FAVORITES' : songsJson?.children[stageIndex]?.name || 'CARREGANDO BIBLIOTECA';
     byId('desktop-channel').textContent = window.PiuModes?.isBasic() ? 'BASIC MODE' :
       channelName.replace(/^\d+\s*-\s*/, '') + (channelChartFilter?.level ? ' · LV. ' + channelChartFilter.level : '');
