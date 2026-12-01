@@ -1,7 +1,14 @@
 {
-  "version": "0.8.120",
+  "version": "0.8.121",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Arte dos níveis de música",
+      "items": [
+        "Os números de nível usam as imagens dedicadas da pasta levels_numbers na seleção de músicas, confirmação e resultado.",
+        "As inscrições SINGLE e DOUBLE dos emblemas também usam suas artes próprias. Basic Mode mantém EASY, NORMAL e HARD; CO-OP mantém a identificação da equipe."
+      ]
+    },
     {
       "category": "Documentação e capturas",
       "items": [

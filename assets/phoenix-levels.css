@@ -1,4 +1,11 @@
 /* Keep the raster rim inside the button and smooth only the artwork, not text. */
+.level-art-fallback{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
+.level-number-art,.level-mode-art{display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;line-height:1!important;font-size:inherit!important;pointer-events:none}
+.level-number-art{height:1em;gap:0;white-space:nowrap}
+.level-number-art img{display:block;width:.80645em;height:1em;max-width:none;object-fit:contain;flex:none}
+.has-level-mode{max-width:85%}
+.level-mode-art{width:8.207em;height:1.4em;max-width:100%}
+.level-mode-art img{display:block;width:100%;height:100%;object-fit:contain}
 .circle-single:not(.circle-coop),
 #confirmPlayModal .ps-orb:not(.ps-coop),
 .player-panel .ph-orb,

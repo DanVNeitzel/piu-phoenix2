@@ -1,0 +1,29 @@
+/* Dedicated Phoenix digits and mode labels, retaining readable text and a load-error fallback. */
+(function(root){
+  'use strict';
+  const base='assets/img/phx2/levels_numbers/';
+  function render(target,value,files,kind){
+    target.classList.remove('has-level-number','has-level-mode');
+    if(!files){target.textContent=value;return;}
+    const text=document.createElement('span');text.className='level-art-fallback';text.textContent=value;
+    const art=document.createElement('span');art.className='level-'+kind+'-art';art.setAttribute('aria-hidden','true');
+    target.classList.add('has-level-'+kind);
+    for(const file of files){
+      const image=document.createElement('img');image.alt='';image.decoding='async';image.draggable=false;
+      image.onerror=()=>{
+        if(!target.contains(art))return;
+        target.classList.remove('has-level-'+kind);target.textContent=value;
+      };
+      image.src=base+file;art.append(image);
+    }
+    target.replaceChildren(text,art);
+  }
+  function number(target,value){
+    const text=String(value);
+    render(target,text,/^\d{1,3}$/.test(text)?[...text].map(digit=>'s_num_'+digit+'.png'):null,'number');
+  }
+  function mode(target,label){
+    render(target,label,label==='SINGLE'?['s_text.png']:label==='DOUBLE'?['d_text.png']:null,'mode');
+  }
+  root.PiuLevelArt={number,mode};
+})(globalThis);

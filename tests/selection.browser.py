@@ -372,6 +372,41 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.assertEqual(page.evaluate('PiuScroll.state().mode'),'auto')
                 self.assertEqual(page.evaluate('PiuScroll.state().multiplier'),4)
 
+    def test_dedicated_level_digits_and_single_double_labels_render_with_text_fallback(self):
+        self.server.mode_charts=True
+        self.server.meter=12
+        self.load()
+        orb=self.page.locator('#level .listStep').first
+        expect(orb.locator('.level-number-art img')).to_have_count(2)
+        self.assertEqual(orb.locator('.level-number-art img').evaluate_all('nodes=>nodes.map(e=>e.getAttribute("src").split("/").pop())'),['s_num_1.png','s_num_2.png'])
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
+        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/s_text.png')
+        expect(self.page.locator('#ps-level')).to_have_text('12')
+        expect(self.page.locator('#ps-level .level-number-art img')).to_have_count(2)
+        self.page.locator('#ps-levels .ps-double').click()
+        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.png')
+        self.page.wait_for_function("Array.from(document.querySelectorAll('#ps-type img,#ps-level img')).every(e=>e.complete&&e.naturalWidth>0)")
+        for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.assertTrue(self.page.evaluate("""()=>{
+              const orb=document.getElementById('ps-large-level').getBoundingClientRect();
+              return [...document.querySelectorAll('#ps-large-level .level-number-art img,#ps-large-level .level-mode-art img')].every(image=>{
+                const r=image.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=orb.left-1&&r.right<=orb.right+1&&r.top>=orb.top-1&&r.bottom<=orb.bottom+1;
+              });
+            }"""))
+        self.page.evaluate("""()=>{
+          const config=createSingleConfig();PiuResults.show({...config.record,config,score:970000,
+            performance:{p:10,gr:0,go:0,b:0,m:0,maxCombo:10},previousBest:null});PiuResults.finishCount();
+        }""")
+        expect(self.page.locator('#stepType .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.png')
+        expect(self.page.locator('#songLevel .level-number-art img')).to_have_count(2)
+        self.page.evaluate("document.querySelector('#songLevel .level-number-art img').dispatchEvent(new Event('error'))")
+        expect(self.page.locator('#songLevel')).to_have_text('12')
+        expect(self.page.locator('#songLevel img')).to_have_count(0)
+        self.page.evaluate("document.querySelector('#stepType .level-mode-art img').dispatchEvent(new Event('error'))")
+        expect(self.page.locator('#stepType')).to_have_text('DOUBLE')
+        self.assertFalse(self.errors)
+
     def test_basic_level_selection_keeps_large_choices_and_controls_inside_the_viewport(self):
         self.server.mode_charts = True
         with self.browser.new_context(reduced_motion='reduce') as context:

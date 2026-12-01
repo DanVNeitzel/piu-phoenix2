@@ -844,7 +844,7 @@ function createListGroupLinkSubtitle(idx, title, aside, subtitle, onclick) {
   }
 
   title = title.replace(/[^0-9]/g, '');
-  divName.innerHTML = title;
+  PiuLevelArt.number(divName,title);
 
   let small = document.createElement('small');
   aside = stepType(aside);

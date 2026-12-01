@@ -72,6 +72,10 @@
     const difficulty=window.PiuModes?.difficulty(chart_level);
     const label=difficulty || (level.COOP?'CO-OP':typeName(level.STEPSTYPE));
     byId('ps-type').textContent=label;byId('ps-level').textContent=level.COOP?'×'+level.COOP.count:String(level.METER).padStart(2,'0');
+    if(!level.COOP){
+      PiuLevelArt.mode(byId('ps-type'),label);
+      PiuLevelArt.number(byId('ps-level'),String(level.METER).padStart(2,'0'));
+    }
     byId('ps-large-level').classList.toggle('ps-coop',!!level.COOP);
     PiuCoop.applyBadge(byId('ps-large-level'),level.COOP);
     if(playerBar.parentElement===playerSlot)
@@ -113,8 +117,9 @@
         const value=document.createElement('strong');
         value.className='basic-orb-value';
         value.textContent=meter;
+        PiuLevelArt.number(value,meter);
         button.append(label,value);
-      }else button.textContent=meter;
+      }else PiuLevelArt.number(button,meter);
       if(chart.COOP){button.classList.add('ps-coop');button.textContent='×'+chart.COOP.count;PiuCoop.applyBadge(button,chart.COOP);}
       button.setAttribute('aria-label',(difficulty || typeName(chart.STEPSTYPE))+' '+chart.METER+(chart.DESCRIPTION?', '+chart.DESCRIPTION:''));
       button.title=[typeName(chart.STEPSTYPE),chart.METER,chart.DESCRIPTION,chart.CREDIT].filter(Boolean).join(' · ');
