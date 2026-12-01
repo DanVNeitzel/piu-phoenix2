@@ -1,7 +1,14 @@
 {
-  "version": "0.8.124",
+  "version": "0.8.125",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Emblemas no resultado e histórico",
+      "items": [
+        "A tela de pontuação e o histórico usam as mesmas artes, proporções e alinhamento de SINGLE/DOUBLE e números do emblema selecionado.",
+        "Os emblemas do histórico usam as molduras completas de Single e Double, mantendo a identificação de Half Double e CO-OP."
+      ]
+    },
     {
       "category": "Proporções do emblema de nível",
       "items": [

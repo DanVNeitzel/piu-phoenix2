@@ -71,12 +71,8 @@
     const level=selsong?.levels[chart_level];if(!level) return;
     const difficulty=window.PiuModes?.difficulty(chart_level);
     const label=difficulty || (level.COOP?'CO-OP':typeName(level.STEPSTYPE));
-    byId('ps-large-level').classList.toggle('has-level-art-badge',!difficulty&&!level.COOP&&['pump-single','pump-double'].includes(level.STEPSTYPE));
-    byId('ps-type').textContent=label;byId('ps-level').textContent=level.COOP?'×'+level.COOP.count:String(level.METER).padStart(2,'0');
-    if(!level.COOP){
-      PiuLevelArt.mode(byId('ps-type'),label);
-      PiuLevelArt.number(byId('ps-level'),String(level.METER).padStart(2,'0'));
-    }
+    PiuLevelArt.badge(byId('ps-large-level'),byId('ps-type'),byId('ps-level'),label,
+      level.COOP?'×'+level.COOP.count:String(level.METER).padStart(2,'0'));
     byId('ps-large-level').classList.toggle('ps-coop',!!level.COOP);
     PiuCoop.applyBadge(byId('ps-large-level'),level.COOP);
     if(playerBar.parentElement===playerSlot)

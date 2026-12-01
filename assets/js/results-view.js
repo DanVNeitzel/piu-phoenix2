@@ -307,11 +307,8 @@
     byId('resultPlayerTitle').hidden=!coop&&!equippedTitle;
     byId('resultPlayerTitle').textContent=coop?coop.count+' JOGADORES · EQUIPE':equippedTitle?.name||'';
     document.querySelector('.result-actions>span').textContent=coop?'CO-OP · PONTUAÇÃO DA EQUIPE':'SINGLE PLAYER · RECORDES LOCAIS';
-    if(coop){byId('stepType').textContent='CO-OP';byId('songLevel').textContent='×'+coop.count;}
-    else{
-      PiuLevelArt.mode(byId('stepType'),byId('stepType').textContent);
-      PiuLevelArt.number(byId('songLevel'),String(result.level).padStart(2,'0'));
-    }
+    PiuLevelArt.badge(byId('resultLevelBadge'),byId('stepType'),byId('songLevel'),
+      coop?'CO-OP':byId('stepType').textContent,coop?'×'+coop.count:String(result.level).padStart(2,'0'));
     byId('resultScoreLabel').textContent=coop?'PONTUAÇÃO DA EQUIPE':'SCORE';
     byId('resultAccuracy').textContent=accuracy(perf);
     byId('score').textContent = scoreText(score); byId('score').setAttribute('aria-live','off');

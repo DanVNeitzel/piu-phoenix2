@@ -407,6 +407,38 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#stepType')).to_have_text('DOUBLE')
         self.assertFalse(self.errors)
 
+    def test_result_and_history_badges_share_selected_level_proportions(self):
+        self.load()
+        self.page.evaluate("""()=>{
+          const config=createSingleConfig();
+          for(const type of ['pump-single','pump-double'])PiuProfiles.appendHistory({...config.record,type,
+            title:type==='pump-single'?'Single demo':'Double demo',level:'08',score:970000,date:new Date().toISOString()});
+          PiuResults.show({...config.record,config,level:'08',score:970000,previousBest:null,
+            performance:{p:10,gr:0,go:0,b:0,m:0,maxCombo:10}});PiuResults.finishCount();
+        }""")
+        def proportions(selector):
+            return self.page.locator(selector).evaluate("""badge=>{
+              const b=badge.getBoundingClientRect(),value=badge.querySelector('.level-badge-value').getBoundingClientRect();
+              const mode=badge.querySelector('.level-badge-mode').getBoundingClientRect();
+              return {x:(value.left+value.width/2-b.left)/b.width,y:(value.top-b.top)/b.height,
+                height:value.height/b.height,modeY:(mode.top-b.top)/b.height,modeHeight:mode.height/b.height};
+            }""")
+        for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            actual=proportions('#resultLevelBadge')
+            for key,expected in [('x',.535),('y',.33),('height',.37),('modeY',.20),('modeHeight',.12)]:
+                self.assertAlmostEqual(actual[key],expected,delta=.015)
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('historyModal')).show()")
+        for width,height in [(1280,800),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for selector,label in [('.ph-card:nth-child(1) .ph-orb','DOUBLE'),('.ph-card:nth-child(2) .ph-orb','SINGLE')]:
+                actual=proportions(selector)
+                for key,expected in [('x',.535),('y',.33),('height',.37),('modeY',.20),('modeHeight',.12)]:
+                    self.assertAlmostEqual(actual[key],expected,delta=.015)
+                expect(self.page.locator(selector)).to_have_attribute('aria-label',label+' 8')
+                self.assertIn('bg_'+label.lower()+'.png',self.page.locator(selector).evaluate('e=>getComputedStyle(e).backgroundImage'))
+        self.assertFalse(self.errors)
+
     def test_basic_level_selection_keeps_large_choices_and_controls_inside_the_viewport(self):
         self.server.mode_charts = True
         with self.browser.new_context(reduced_motion='reduce') as context:

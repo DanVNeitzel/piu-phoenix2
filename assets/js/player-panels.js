@@ -40,7 +40,11 @@
   function empty(holder,title,description){const box=make('div','pp-empty');box.append(make('h3','',title),make('p','',description));holder.append(box);}
   function card(r){
     const article=make('article','ph-card'),head=make('div','ph-card-head'),orb=make('div','ph-orb '+(r.style==='single'?'':'ph-double'));
-    orb.append(make('span','',r.style==='single'?'SINGLE':r.style==='half'?'HALF':r.style==='double'?'DOUBLE':'—'),make('strong','',r.level?String(r.level).padStart(2,'0'):'—'));
+    const mode=make('span'),level=make('strong'),coop=r.raw.coop||r.raw.config?.coop;
+    orb.append(mode,level);
+    const label=coop?'CO-OP':r.style==='single'?'SINGLE':r.style==='half'?'HALF':r.style==='double'?'DOUBLE':'—';
+    PiuLevelArt.badge(orb,mode,level,label,coop?'×'+coop.count:r.level?String(r.level).padStart(2,'0'):'—');
+    orb.setAttribute('role','img');orb.setAttribute('aria-label',label+' '+(coop?'×'+coop.count:r.level||'—'));
     const identity=make('div','ph-identity');identity.append(make('h3','',r.title),make('p','',r.artist || styleName(r)),make('time','',dateText(r)),make('span','ph-outcome '+(r.broken?'is-broken':r.passed?'is-pass':''),outcome(r)));
     const result=make('div','ph-card-result');result.append(make('strong','ph-score',r.points===null?'—':String(r.points).padStart(7,'0')));
     if(r.points!==null){const grade=make('img','ph-grade');PiuResults.rank(grade,LocalRecords.grade(r.points),r.broken);if(!r.passed&&!r.broken)grade.alt=LocalRecords.grade(r.points)+' — Sem resultado';grade.loading='lazy';result.append(grade);}

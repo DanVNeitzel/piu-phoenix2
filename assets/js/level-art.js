@@ -27,5 +27,10 @@
     if(label==='SINGLE'||label==='DOUBLE')target.dataset.levelMode=label;
     else delete target.dataset.levelMode;
   }
-  root.PiuLevelArt={number,mode};
+  function badge(container,modeNode,valueNode,label,value){
+    mode(modeNode,label);number(valueNode,value);
+    modeNode.classList.add('level-badge-mode');valueNode.classList.add('level-badge-value');
+    container.classList.toggle('has-level-art-badge',['SINGLE','DOUBLE'].includes(label)&&/^\d{1,3}$/.test(String(value)));
+  }
+  root.PiuLevelArt={number,mode,badge};
 })(globalThis);

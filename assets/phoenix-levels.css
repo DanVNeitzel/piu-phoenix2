@@ -6,17 +6,22 @@
 .has-level-mode{max-width:85%}
 .level-mode-art{width:8.207em;height:1.4em;max-width:100%}
 .level-mode-art img{display:block;width:100%;height:100%;object-fit:contain}
-/* Fill the selected badge with its own artwork instead of sizing it as ordinary text. */
+/* Shared badge proportions for confirmation, results and history. */
+.has-level-art-badge{contain:layout}
 #confirmPlayModal .ps-large-level.has-level-art-badge{position:relative}
-#confirmPlayModal .has-level-art-badge>#ps-type{position:absolute;left:24%;top:20%;width:52%;height:12%;max-width:none;margin:0;line-height:1}
-#confirmPlayModal .has-level-art-badge>#ps-type[data-level-mode="DOUBLE"]{left:17%;top:20%;width:66%;height:12%}
-#confirmPlayModal .has-level-art-badge #ps-type .level-mode-art{position:relative;display:block!important;width:100%;height:100%;overflow:hidden}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge>.level-badge-mode{position:absolute;left:24%;top:20%;width:52%;height:12%;max-width:none;margin:0;line-height:1}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge>.level-badge-mode[data-level-mode="DOUBLE"]{left:17%;top:20%;width:66%;height:12%}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-mode .level-mode-art{position:relative;display:block!important;width:100%;height:100%;overflow:hidden}
 /* The supplied SINGLE and DOUBLE files include transparent margins; crop only those margins. */
-#confirmPlayModal .has-level-art-badge #ps-type .level-mode-art img{position:absolute;left:50%;top:50%;width:202.381%;height:111.538%;max-width:none;object-fit:fill;transform:translate(-50%,-50%)}
-#confirmPlayModal .has-level-art-badge #ps-type[data-level-mode="DOUBLE"] .level-mode-art img{width:173.469%;height:152.632%}
-#confirmPlayModal .has-level-art-badge>#ps-level{position:absolute;left:15.5%;top:33%;width:76%;height:37%;margin:0;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center}
-#confirmPlayModal .has-level-art-badge #ps-level .level-number-art{height:100%;max-width:100%}
-#confirmPlayModal .has-level-art-badge #ps-level .level-number-art img{width:auto;height:100%;max-width:50%;min-width:0;flex-shrink:1}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-mode .level-mode-art img{position:absolute;left:50%;top:50%;width:202.381%;height:111.538%;max-width:none;object-fit:fill;transform:translate(-50%,-50%)}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-mode[data-level-mode="DOUBLE"] .level-mode-art img{width:173.469%;height:152.632%}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge>.level-badge-value{position:absolute;left:15.5%;top:33%;width:76%;height:37%;margin:0;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-value .level-number-art{height:100%;max-width:100%}
+:is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-value .level-number-art img{width:auto;height:100%;max-width:50%;min-width:0;flex-shrink:1}
+/* Use the same complete frames as the selected badge, without the flat orb underneath. */
+.player-panel .ph-orb.has-level-art-badge{background:url('img/phx2/bg_single.png') center/100% 100% no-repeat!important}
+.player-panel .ph-orb.ph-double.has-level-art-badge{background-image:url('img/phx2/bg_double.png')!important}
+.player-panel .ph-orb.has-level-art-badge::after{display:none}
 .circle-single:not(.circle-coop),
 #confirmPlayModal .ps-orb:not(.ps-coop),
 .player-panel .ph-orb,
