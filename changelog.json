@@ -1,7 +1,13 @@
 {
-  "version": "0.8.107",
+  "version": "0.8.108",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Som da promoção de Pumbility",
+      "items": [
+        "Adicionado o efeito sonoro de subida de nível ao início da animação de promoção de Pumbility."
+      ]
+    },
     {
       "category": "Texto de promoção",
       "items": [

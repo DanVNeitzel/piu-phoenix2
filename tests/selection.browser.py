@@ -1051,6 +1051,15 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_pumbility_promotion_waits_for_score_and_only_plays_on_full_mode_rank_up(self):
         self.load()
         self.page.evaluate("""() => {
+          window.promotionPlays=0;
+          const originalPlay=HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play=function(){
+            if(this.src.endsWith('/PHOENIX_USBRESULT_LEVELUP.wav')){
+              window.promotionPlays++;
+              window.promotionAudio=this;
+            }
+            return originalPlay.call(this);
+          };
           window.showPromotionSample=(playMode,total,gain,autoplay=false)=>{
             const config={...createSingleConfig(),playMode,autoplay};
             PiuResults.show({...config.record,config,previousBest:null,score:985000,
@@ -1060,18 +1069,29 @@ class SelectionBrowserTests(unittest.TestCase):
         }""")
         overlay=self.page.locator('#resultAbilityPromotion')
         expect(overlay).to_be_hidden()
+        self.assertEqual(self.page.evaluate('promotionPlays'),0)
         expect(overlay).to_be_visible()
+        self.assertEqual(self.page.evaluate('promotionPlays'),1)
+        self.page.wait_for_function('promotionAudio.currentTime>0 && !promotionAudio.paused')
         expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
         expect(self.page.locator('#score')).to_have_text('0985000')
         expect(self.page.locator('#resultPromotionRank')).to_have_attribute('alt','Faixa local 12')
         expect(self.page.locator('#resultPromotionGain')).to_have_text('+31')
         expect(overlay).to_be_hidden()
+        self.assertFalse(self.page.evaluate('promotionAudio.paused'))
         self.page.evaluate('PiuResults.finishCount()')
         expect(overlay).to_be_hidden()
+        self.assertEqual(self.page.evaluate('promotionPlays'),1)
         for mode,total,gain,autoplay in [('full',1380,2,False),('basic',1376,31,False),('full',1376,31,True)]:
             self.page.evaluate("params=>{showPromotionSample(...params);PiuResults.finishCount()}",[mode,total,gain,autoplay])
             expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
             expect(overlay).to_be_hidden()
+        self.assertEqual(self.page.evaluate('promotionPlays'),1)
+        self.page.evaluate("showPromotionSample('full',1376,31);PiuResults.finishCount()")
+        expect(overlay).to_be_visible()
+        self.assertEqual(self.page.evaluate('promotionPlays'),2)
+        self.page.evaluate('PiuResults.close()')
+        self.assertTrue(self.page.evaluate('promotionAudio.paused && promotionAudio.currentTime===0'))
         self.assertFalse(self.errors)
 
     def test_landscape_results_fit_viewport_without_footer_overlap(self):

@@ -15,6 +15,9 @@
   const countSound=new Audio('assets/sounds/_RESULT_GRADE.mp3');
   countSound.loop=false;countSound.preload='auto';countSound.volume=.9;
   function stopCountSound(){countSound.pause();countSound.currentTime=0;}
+  const promotionSound=new Audio('assets/sounds/PHOENIX_USBRESULT_LEVELUP.wav');
+  promotionSound.loop=false;promotionSound.preload='auto';promotionSound.volume=.9;
+  function stopPromotionSound(){promotionSound.pause();promotionSound.currentTime=0;}
   const grayExports = new Map();
   const portrait = matchMedia('(orientation:portrait)');
   const mobileLandscape = matchMedia('(max-width:1023px) and (orientation:landscape)');
@@ -129,6 +132,7 @@
   }
   function clearPromotion() {
     clearTimeout(promotionTimer);
+    stopPromotionSound();
     promotionPending = false;
     promotion.hidden = true;
   }
@@ -145,7 +149,8 @@
     if(promotionPending && !leaving){
       promotionPending = false;
       promotion.hidden = false;
-      promotionTimer = setTimeout(clearPromotion,2400);
+      promotionSound.play().catch(()=>{});
+      promotionTimer = setTimeout(()=>{promotion.hidden=true;},2400);
     }
   }
   function finishCount() {
@@ -364,7 +369,8 @@
   },true);
   root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,gradeImage,gradeClass,exportGrade,finishCount,playTheme,stopTheme};
   root.addEventListener('pagehide',stopCountSound);
+  root.addEventListener('pagehide',stopPromotionSound);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)stopCountSound();
+    if(document.hidden){stopCountSound();stopPromotionSound();}
   });
 })(globalThis);
