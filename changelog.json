@@ -1,7 +1,14 @@
 {
-  "version": "0.8.142",
+  "version": "0.8.143",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Perfil obrigatório no Online Matching",
+      "items": [
+        "Canal Online Matching permanece bloqueado para o perfil padrão PIUWeb, com cadeado e orientação para criar ou selecionar um perfil local.",
+        "Proteção aplicada à seleção de faixas, busca automática, convites e confirmação; trocar para PIUWeb fecha a seleção e cancela a fila."
+      ]
+    },
     {
       "category": "Animações do resultado online",
       "items": [

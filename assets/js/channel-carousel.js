@@ -33,10 +33,12 @@
     }
     if(image)image.alt=title(card);
   }
+  function profileLocked(card){return !!(card.dataset.matchingBand||songsJson?.children[Number(card.dataset.idx)]?.channelId==='online-matching')&&!root.PiuProfiles.hasProgression();}
   function updateLock(card) {
     const status=card.dataset.availability;
-    const locked=card.dataset.level ? status!=='ready' : channelSongCount(card.dataset.idx)===0;
-    const reason=card.dataset.level && status==='loading'?'Verificando músicas':card.dataset.level && status==='error'?'Falha ao verificar músicas':'Bloqueado: sem músicas';
+    const needsProfile=profileLocked(card);
+    const locked=needsProfile||(card.dataset.level ? status!=='ready' : channelSongCount(card.dataset.idx)===0);
+    const reason=needsProfile?'Bloqueado: crie ou selecione um perfil':card.dataset.level && status==='loading'?'Verificando músicas':card.dataset.level && status==='error'?'Falha ao verificar músicas':'Bloqueado: sem músicas';
     card.classList.toggle('channel-locked',locked);
     card.setAttribute('aria-disabled',String(locked));
     card.setAttribute('aria-busy',String(status==='loading'));
@@ -116,7 +118,7 @@
       wheel.scrollLeft=0;return;
     }
     const count=channelSongCount(selected.dataset.idx);
-    description.textContent=count===0?'CANAL BLOQUEADO · SEM MÚSICAS NESTA BIBLIOTECA':
+    description.textContent=profileLocked(selected)?'ONLINE MATCHING BLOQUEADO · CRIE OU SELECIONE UM PERFIL':count===0?'CANAL BLOQUEADO · SEM MÚSICAS NESTA BIBLIOTECA':
       (count===undefined?'':count+' músicas · ')+ 'S / ENTER PARA CONFIRMAR';
     wheel.scrollLeft=0;
   }
@@ -216,6 +218,7 @@
     ignoreClickUntil=0;pointer=null;open();
   }
   function openMatching(index,selectedBand=null){
+    if(!root.PiuProfiles.hasProgression()||root.PiuModes?.isBasic())return;
     if(levelMode || seriesMode)restoreChannels();
     if(!matchingMode){
       channelNodes=[...wheel.children];matchingMode=true;matchingStage=index;
@@ -261,6 +264,7 @@
   });
   wheel.addEventListener('click',event=>{
     const card=event.target.closest('.listSong');if(!card || !visible())return;
+    if(profileLocked(card)){event.preventDefault();event.stopImmediatePropagation();choose(card);return;}
     if(card.dataset.level && card.dataset.availability!=='ready'){
       event.preventDefault();event.stopImmediatePropagation();
       if(performance.now()>=ignoreClickUntil){
@@ -312,6 +316,10 @@
   new MutationObserver(()=>{if(visible())render();}).observe(wheel,{childList:true});
   document.addEventListener('piu:favoritechange',()=>{if(visible())render();});
   document.addEventListener('piu:coopchange',()=>{if(visible())render();});
+  root.addEventListener('piu-profile-changed',()=>{
+    if(matchingMode&&!root.PiuProfiles.hasProgression())restoreChannels();
+    if(visible())render();
+  });
   new MutationObserver(()=>{
     if(visible() && !opened)open();
     if(!visible()){opened=false;wheel.classList.remove('channel-wheel-opening');}

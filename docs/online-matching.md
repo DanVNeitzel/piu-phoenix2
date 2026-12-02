@@ -6,6 +6,8 @@ A alternativa **JOGAR POR CONVITE** permanece disponível e funciona sem o servi
 
 ## Como jogar com busca automática
 
+O modo exige um perfil local criado e selecionado. O perfil padrão **PIUWeb** (visitante) mantém o canal bloqueado, tanto para busca automática quanto para convites.
+
 1. Abra o Full Mode e escolha o canal **ONLINE MATCHING**.
 2. Ajuste os comandos antes de escolher a faixa, pela lateral ou pela sequência **Z C Z C Z C**.
 3. Escolha a faixa de Single ou Double no carrossel e confirme em **?? / READY**. A tela mostra **SEARCHING**; não é necessário copiar códigos.

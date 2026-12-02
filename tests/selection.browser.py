@@ -787,6 +787,7 @@ class SelectionBrowserTests(unittest.TestCase):
         for width,height in [(1280,800),(390,844),(844,390)]:
             self.page.set_viewport_size({'width':width,'height':height})
             self.load()
+            self.page.evaluate("PiuProfiles.select((PiuProfiles.list()[0]||PiuProfiles.create('Jogador online',PiuProfiles.avatars[0])).id)")
             self.page.evaluate('selectChannel(true)')
             for _ in range(20):
                 if self.page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
@@ -823,6 +824,37 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.evaluate('selectionBack()')
             self.assertTrue(self.page.evaluate('PiuChannels.isRootPicker()'))
             expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-channel-id','online-matching')
+        self.assertFalse(self.errors)
+
+    def test_online_matching_stays_locked_for_piuweb_and_unlocks_for_a_profile(self):
+        self.load();requests=[]
+        self.page.on('request',lambda request:requests.append(request.url) if '/api/signaling/' in request.url or '/api/online/' in request.url else None)
+        self.assertEqual(self.page.evaluate('PiuProfiles.current().id'),'guest')
+        self.page.evaluate('selectChannel(true)')
+        for _ in range(20):
+            if self.page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
+            self.page.locator('#arrowChannelRight').click()
+        card=self.page.locator('#stage [data-channel-id="online-matching"]')
+        expect(card).to_have_attribute('aria-disabled','true')
+        expect(card.locator('.channel-lock')).to_be_visible()
+        expect(self.page.locator('.channel-wheel-description')).to_contain_text('CRIE OU SELECIONE UM PERFIL')
+        self.page.keyboard.press('Enter');card.click(force=True)
+        self.page.evaluate("()=>{const i=songsJson.children.findIndex(s=>s.channelId==='online-matching');change_stage(i);PiuChannels.openMatching(i);PiuOnline.open('single:10');}")
+        self.assertTrue(self.page.evaluate('PiuChannels.isRootPicker()'))
+        expect(self.page.locator('#stage [data-matching-band]')).to_have_count(0)
+        self.assertFalse(self.page.evaluate("!!document.querySelector('#online-matching[open]')"))
+        self.page.evaluate("window.allowedProfile=PiuProfiles.create('Jogador habilitado',PiuProfiles.avatars[0]).id")
+        expect(card).to_have_attribute('aria-disabled','false')
+        card.click();expect(self.page.locator('#stage [data-matching-band]')).to_have_count(16)
+        self.page.evaluate("PiuProfiles.select('guest')")
+        expect(self.page.locator('#stage [data-matching-band]')).to_have_count(0)
+        expect(card).to_have_attribute('aria-disabled','true')
+        self.page.evaluate("PiuProfiles.select(allowedProfile);PiuChannels.openMatching(songsJson.children.findIndex(s=>s.channelId==='online-matching'));PiuOnline.open('single:10')")
+        expect(self.page.locator('#online-matching')).to_be_visible()
+        self.page.evaluate("PiuProfiles.select('guest');document.getElementById('matching-search').click();document.getElementById('matching-invitation').click();document.getElementById('invite-create').click()")
+        expect(self.page.locator('#online-matching')).to_be_hidden()
+        self.assertTrue(self.page.evaluate('PiuChannels.isRootPicker()'))
+        self.assertEqual(requests,[])
         self.assertFalse(self.errors)
 
     def test_online_results_keep_normal_modifiers_and_restore_the_normal_result(self):
@@ -913,6 +945,7 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_manual_invitation_invalid_codes_and_cancel_close_the_peer(self):
         self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
         self.server.meter=10;self.load()
+        self.page.evaluate("PiuProfiles.create('Jogador convite',PiuProfiles.avatars[0])")
         self.page.evaluate("PiuChannels.openMatching(songsJson.children.findIndex(s=>s.channelId==='online-matching'));PiuOnline.open('single:10')")
         self.page.locator('#matching-invitation').click();self.page.locator('#invite-join').click()
         expect(self.page.locator('#invite-apply')).to_be_visible()
@@ -966,7 +999,7 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_automatic_matching_errors_cancel_and_retry(self):
         with self._signaling_service() as signaling_url:
             self.server.difficulty_style='pump-single';self.server.meter=10
-            self.load();self.page.evaluate("PiuOnline.open('single:10')")
+            self.load();self.page.evaluate("PiuProfiles.create('Jogador fila',PiuProfiles.avatars[0]);PiuOnline.open('single:10')")
             self.page.evaluate("window.PIU_ONLINE_SIGNALING_URL=''")
             self.page.locator('#matching-search').click()
             expect(self.page.locator('#matching-status')).to_have_attribute('data-error','true')
@@ -979,10 +1012,11 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
             expect(self.page.locator('#matching-phase-label')).to_have_text('SEARCHING')
             with self.page.expect_response(lambda response:response.url.endswith('/api/signaling/leave')):
-                self.page.locator('#matching-close').click()
+                self.page.evaluate("PiuProfiles.select('guest')")
+            expect(self.page.locator('#online-matching')).to_be_hidden()
             expired=self.context.request.get(signaling_url+'/api/signaling/state',headers={'Authorization':'Bearer '+token})
             self.assertEqual(expired.status,401)
-            self.page.evaluate("PiuOnline.open('single:10');window.PIU_ONLINE_SIGNALING_URL='http://127.0.0.1:1'")
+            self.page.evaluate("PiuProfiles.select(PiuProfiles.list()[0].id);PiuOnline.open('single:10');window.PIU_ONLINE_SIGNALING_URL='http://127.0.0.1:1'")
             self.page.locator('#matching-search').click()
             expect(self.page.locator('#matching-status')).to_have_attribute('data-error','true',timeout=15000)
             expect(self.page.locator('#matching-status')).to_contain_text('Não foi possível acessar')

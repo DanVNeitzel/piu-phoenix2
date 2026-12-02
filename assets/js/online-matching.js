@@ -4,6 +4,7 @@
   const {bands,delay}=PiuOnlineTransport;
   let dialog,connection=null,queue=null,generation=0,band=bands[0],searching=false,navigating=false,concealing=false,matchState=null,inviteRole=null,offers=null,gameFrame=null;
   const byId=id=>document.getElementById(id);
+  const canAccess=()=>root.PiuProfiles.hasProgression()&&!root.PiuModes?.isBasic();
   function status(message,error=false){byId('matching-status').textContent=message;byId('matching-status').dataset.error=String(error);if(dialog?.dataset.phase==='invite')inviteStatus(message,error);}
   function renderBand(){
     byId('matching-banner').src=band.image;byId('matching-banner').alt=band.label;
@@ -47,7 +48,7 @@
   async function cancel(){++generation;const previous=connection,previousQueue=queue;connection=null;queue=null;concealing=false;document.body.classList.remove('matching-concealing');if(!dialog.open){document.body.classList.remove('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='EVENT';}matchState=null;busy(false);await previousQueue?.cancel();if(previous){try{await previous.request('leave',{});}catch{}previous.disconnect('Partida cancelada.');} }
   function close(){document.body.classList.remove('matching-level-screen');dialog.close();}
   function open(bandId){
-    if(root.PiuModes?.isBasic())return;
+    if(!canAccess())return;
     root.PiuCommand?.close();build();band=bands.find(item=>item.id===bandId)||band;renderBand();
     document.body.classList.add('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='FREE PLAY';
     dialog.dataset.phase='select';matchState=null;byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;
@@ -65,7 +66,7 @@
     }
   }
   async function confirmMatch(){
-    if(!connection||matchState?.status!=='matched'||byId('matching-confirm').disabled)return;
+    if(!canAccess()||!connection||matchState?.status!=='matched'||byId('matching-confirm').disabled)return;
     byId('matching-confirm').disabled=true;
     try{showMatch(await connection.request('confirm',{}));status('Aguardando os dois jogadores confirmarem…');}
     catch(error){status(error.message,true);byId('matching-confirm').disabled=false;}
@@ -97,6 +98,7 @@
     return offers;
   }
   async function prepare(state,version){
+    if(!canAccess())return;
     concealing=true;document.body.classList.add('matching-concealing');dialog.dataset.phase='preparing';
     byId('matching-confirm').disabled=true;byId('matching-phase-label').textContent='READY';
     status('Preparando a partida surpresa…');
@@ -117,7 +119,7 @@
   }
   function inviteStatus(message,error=false){byId('invite-status').textContent=message;byId('invite-status').dataset.error=String(error);}
   async function search(){
-    if(searching)return;
+    if(!canAccess()||searching)return;
     const version=++generation;busy(true);matchState=null;
     dialog.dataset.phase='searching';byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
     byId('matching-phase-label').textContent='SEARCHING';
@@ -136,7 +138,7 @@
     }
   }
   function manualSearch(){
-    if(searching)return;
+    if(!canAccess()||searching)return;
     dialog.dataset.phase='invite';inviteRole=null;offers=null;connection=null;
     byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
     for(const id of ['invite-in-label','invite-out-label','invite-apply','invite-copy'])byId(id).hidden=true;
@@ -146,7 +148,7 @@
     inviteStatus('Escolham a mesma faixa nos dois navegadores.');byId('invite-create').focus();
   }
   async function startInvite(role){
-    if(searching)return;
+    if(!canAccess()||searching)return;
     const version=++generation;busy(true);inviteRole=role;
     byId('invite-create').disabled=true;byId('invite-join').disabled=true;
     try{
@@ -171,7 +173,7 @@
     }catch(error){if(version===generation){inviteStatus(error.message,true);busy(false);byId('invite-create').disabled=false;byId('invite-join').disabled=false;}}
   }
   async function applyCode(){
-    if(!connection||byId('invite-apply').disabled)return;
+    if(!canAccess()||!connection||byId('invite-apply').disabled)return;
     const version=generation;byId('invite-apply').disabled=true;
     try{
       const input=byId('invite-input').value;
@@ -219,5 +221,10 @@
     else{resetSongSelection();PiuChannels.restoreChannels();const index=songsJson.children.findIndex(stage=>stage.channelId==='online-matching');PiuChannels.openMatching(index,band.id);}
   });
   root.PiuOnline={open,showResult,isConcealing:()=>concealing};
+  root.addEventListener('piu-profile-changed',()=>{
+    if(canAccess())return;
+    if(dialog?.open)close();
+    if(gameFrame)gameFrame.contentWindow.leaveGame();
+  });
   root.addEventListener('pagehide',()=>queue?.cancel());
 })(globalThis);
