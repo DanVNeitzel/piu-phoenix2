@@ -10,7 +10,7 @@ Sair do resultado recusa a revanche, mas permite ao rival terminar uma partida a
 
 ## Metas de Pumbility
 
-Abra **Perfil → Metas de Pumbility**. As sugestões utilizam os recordes do perfil e a mesma fórmula local de Pumbility: `round(nível × 10 × (score / 1.000.000)²)`, somando os 50 melhores charts Single/Double elegíveis. AUTOPLAY, CO-OP, Stage Break e velocidade de reprodução diferente de 100% seguem as exclusões existentes.
+No painel do jogador, abra a aba **Metas**. As sugestões utilizam os recordes do perfil e a mesma fórmula local de Pumbility: `round(nível × 10 × (score / 1.000.000)²)`, somando os 50 melhores charts Single/Double elegíveis. AUTOPLAY, CO-OP, Stage Break e velocidade de reprodução diferente de 100% seguem as exclusões existentes.
 
 Cada sugestão informa o score atual, o score-alvo, o grade e o ganho estimado. O cálculo considera a substituição do menor chart do Top 50, incluindo recordes fora dele. Charts sem ganho possível ou com score máximo não geram metas. São mostradas até seis sugestões; a escolha prioriza o menor aumento de score necessário.
 
@@ -18,7 +18,7 @@ Use **Definir meta** para salvar um objetivo. O progresso considera novos record
 
 ## Game Shop
 
-Abra **Perfil → Abrir Game Shop**. O saldo começa em zero e não é calculado retroativamente a partir do histórico.
+No painel do jogador, abra a aba **Game Shop**. O catálogo e o saldo aparecem diretamente na aba, sem janela adicional. O saldo começa em zero e não é calculado retroativamente a partir do histórico.
 
 - Cada novo Stage Pass em velocidade normal rende **20 moedas**.
 - Score a partir de **950.000** rende mais **5 moedas**.
