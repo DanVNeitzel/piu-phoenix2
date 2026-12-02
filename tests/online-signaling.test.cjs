@@ -80,7 +80,7 @@ test('configuration enables the local launcher and preserves configured public e
   const script=fs.readFileSync(require.resolve('../assets/js/online-config.js'),'utf8');
   for(const [location,configured,wanted]of [
     [{hostname:'127.0.0.1',port:'8766',origin:'http://127.0.0.1:8766'},undefined,'http://127.0.0.1:8766'],
-    [{hostname:'player.github.io',port:'',origin:'https://player.github.io'},undefined,''],
+    [{hostname:'player.github.io',port:'',origin:'https://player.github.io'},undefined,'https://piu-phoenix2.onrender.com'],
     [{hostname:'player.github.io',port:'',origin:'https://player.github.io'},'https://matching.example','https://matching.example']
   ]){
     const context={location,PIU_ONLINE_SIGNALING_URL:configured};vm.runInNewContext(script,context);assert.equal(context.PIU_ONLINE_SIGNALING_URL,wanted);

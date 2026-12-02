@@ -1,7 +1,14 @@
 {
-  "version": "0.8.140",
+  "version": "0.8.141",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Ativação da busca pública",
+      "items": [
+        "Serviço de sinalização configurado em https://piu-phoenix2.onrender.com para conectar o GitHub Pages à busca automática.",
+        "Teste local na porta 8766 continua usando a fila local, com configuração explícita preservada por instalação."
+      ]
+    },
     {
       "category": "Busca automática com WebRTC",
       "items": [
