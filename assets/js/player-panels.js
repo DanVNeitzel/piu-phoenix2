@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const byId=id=>document.getElementById(id), profile=byId('playerDetailsWindow'), historyPanel=byId('historyModal');
-  const pageSize=20;let page=1;
+  const pageSize=20;let page=1,profileView='profile';
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const number=value=>{if(value==null||String(value).trim()==='')return null;const s=typeof value==='number'?value:Number(String(value).replace(/[.,\s]/g,''));return Number.isFinite(s)&&s>=0?s:null;};
   const count=value=>Math.floor(number(value) || 0),fmt=value=>Number(value || 0).toLocaleString('pt-BR');
@@ -18,10 +18,23 @@
   const outcome=r=>r.broken?'STAGE BREAK OFF':r.passed?'STAGE PASS':'SEM RESULTADO';
   const dateText=r=>r.date?r.date.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Data não informada';
   function switchPanel(from,to){from.addEventListener('hidden.bs.modal',()=>bootstrap.Modal.getOrCreateInstance(to).show(),{once:true});bootstrap.Modal.getInstance(from)?.hide();}
+  function syncTabs(panel){
+    if(!PiuProfiles.hasProgression())profileView='profile';
+    const current=panel===historyPanel?'history':profileView;
+    panel.querySelectorAll('[data-view]').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.view===current));
+      button.disabled=['titles','ranking'].includes(button.dataset.view)&&!PiuProfiles.hasProgression();
+    });
+  }
   for(const [panel,title,kind]of[[profile,'Perfil do jogador','profile'],[historyPanel,'Histórico de partidas','history']]){
     panel.classList.remove('fade','text-center');panel.classList.add('player-panel');panel.tabIndex=-1;panel.setAttribute('aria-labelledby',kind+'-panel-title');
     panel.querySelector('.modal-content').innerHTML='<header class="pp-header"><div><span>PIUWEB · SINGLE PLAYER</span><h2 id="'+kind+'-panel-title">'+title+'</h2></div><button type="button" class="pp-close" data-bs-dismiss="modal" aria-label="Fechar '+title.toLowerCase()+'">×</button></header><nav class="pp-tabs" aria-label="Dados do jogador"><button type="button" data-view="profile" aria-pressed="'+(kind==='profile')+'">Perfil</button><button type="button" data-view="history" aria-pressed="'+(kind==='history')+'">Histórico</button></nav><div class="pp-body" id="'+kind+'-panel-body"></div><footer class="pp-footer"><div id="'+kind+'-panel-footer"></div><button type="button" class="pp-done" data-bs-dismiss="modal">Fechar</button></footer>';
-    panel.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{const target=button.dataset.view==='profile'?profile:historyPanel;if(target!==panel)switchPanel(panel,target);});
+    for(const [value,label]of [['titles','Títulos'],['ranking','Ranking local']]){const button=make('button','',label);button.type='button';button.dataset.view=value;button.setAttribute('aria-pressed','false');panel.querySelector('.pp-tabs').append(button);}
+    panel.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{
+      const view=button.dataset.view;if(['titles','ranking'].includes(view)&&!PiuProfiles.hasProgression())return;
+      const target=view==='history'?historyPanel:profile;if(target===profile)profileView=view;
+      if(target!==panel)switchPanel(panel,target);else if(target===profile){renderProfile();panel.querySelector('.pp-body').scrollTop=0;}
+    });
     panel.addEventListener('shown.bs.modal',()=>{panel.querySelector('.pp-body').scrollTop=0;panel.querySelector('.pp-close').focus();});
   }
   byId('profile-panel-footer').textContent='Dados salvos neste navegador.';
@@ -58,6 +71,7 @@
     details.append(values,make('p','ph-commands',styleName(r)+' · Velocidade '+speed+' · Rush '+(Number.isFinite(playback)&&playback>0?Math.round(playback*100)+'%':r.raw.songRush || '—')));article.append(details);return article;
   }
   function renderHistory(){
+    syncTabs(historyPanel);
     byId('history-panel-title').textContent='Histórico de partidas · '+PiuProfiles.current().name;
     const holder=byId('historyContentHolder');holder.replaceChildren();let rows;
     try{rows=readHistory();}catch(_){empty(holder,'Histórico indisponível','Não foi possível ler os dados locais. Nenhum dado foi alterado.');byId('ph-summary').textContent='Erro ao ler histórico';byId('ph-page').textContent='0 / 0';byId('ph-prev').disabled=byId('ph-next').disabled=true;return;}
@@ -158,14 +172,19 @@
     });table.append(rows);section.append(table);return section;
   }
   function renderProfile(){
+    syncTabs(profile);
     const body=byId('profile-panel-body');body.replaceChildren();let rows=[],records=null,error=false;
+    byId('profile-panel-title').textContent=profileView==='titles'?'Títulos · '+PiuProfiles.current().name:profileView==='ranking'?'Ranking local de Pumbility':'Perfil do jogador';
+    if(profileView!=='profile'){
+      try{body.append(profileView==='titles'?titlesCard():localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler os dados: '+error.message));}
+      return;
+    }
     try{rows=readHistory();}catch(_){error=true;}
     try{records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
     const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · '+(PiuProfiles.hasProgression()?'PERFIL LOCAL':'JOGADOR ORIGINAL')));const equipped=PiuTitles.equipped();if(equipped)name.append(make('p','pp-equipped-title',equipped.name));identity.append(avatar,name);body.append(identity);
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
     if(records&&PiuProfiles.hasProgression())body.append(abilityCard(records));
     if(PiuProfiles.hasProgression())body.append(PiuFeaturePanels.goalsCard(records||[]),PiuFeaturePanels.shopCard());
-    try{if(PiuProfiles.hasProgression())body.append(titlesCard(),localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler as conquistas: '+error.message));}
     records ??= [];
     const passes=rows.filter(r=>r.passed),metrics=make('section','pp-metrics');metrics.setAttribute('aria-label','Resumo do jogador');
     let plays=rows.length;try{plays=Math.max(rows.length,count(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))));}catch(_){}

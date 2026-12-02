@@ -1,7 +1,14 @@
 {
-  "version": "0.8.144",
+  "version": "0.8.145",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Abas do perfil",
+      "items": [
+        "Títulos e Ranking local agora possuem abas próprias, separadas do Perfil e acessíveis também pelo Histórico.",
+        "Navegação responsiva, aba ativa destacada e atualização dos dados ao trocar de perfil; abas de progressão permanecem bloqueadas para PIUWeb."
+      ]
+    },
     {
       "category": "Revanche online, metas e Game Shop",
       "items": [
