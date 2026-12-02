@@ -1,7 +1,15 @@
 {
-  "version": "0.8.136",
+  "version": "0.8.137",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Ajustes da batalha por convite",
+      "items": [
+        "Setas duplicadas e contorno amarelo do orb removidos; avatares redimensionados para evitar sobreposição com Single/Double ??.",
+        "Desistência encerra a gameplay do rival, interrompe o áudio e informa o jogador que saiu, com retorno à faixa selecionada.",
+        "Botões de saída online usam ícone com identificação acessível."
+      ]
+    },
     {
       "category": "Partidas por convite no GitHub Pages",
       "items": [

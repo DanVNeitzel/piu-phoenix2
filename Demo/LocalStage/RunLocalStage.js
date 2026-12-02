@@ -45,6 +45,7 @@ function revealGameScreen(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('stage-loading')));
 }
 function showStageLoadError(message){
+    if (finished && config?.online) return;
     onlineGame?.cancel();
     fpsCounter?.stop();
     gameplayProtected = false;
@@ -174,6 +175,21 @@ async function resumeGame() {
         message.textContent = 'Não foi possível continuar: ' + error.message; message.hidden = false;
     } finally {resuming = false; resumeButton.disabled = false;}
 }
+function returnFromOnlineBattle() {
+    try {sessionStorage.removeItem('piu_single_config');sessionStorage.removeItem('piu_single_result');} catch(_) {}
+    if(config?.online?.transport==='webrtc'&&parent!==window){parent.postMessage({type:'piu-invite-leave',band:config.online.band},location.origin);return;}
+    location.replace('index.html#selection');
+}
+function endOnlineBattle() {
+    finished=true;gameplayProtected=false;pendingClear=null;startWhenReady=null;
+    clearGameInput();fpsCounter?.stop();hideNoteTiming();
+    if(engine)engine.paused=true;
+    const context=engine?.song?.context;
+    if(context&&context.state!=='closed')context.close().catch(()=>{});
+    if(abandonDialog.open)abandonDialog.close();
+    if(pauseDialog.open)pauseDialog.close();
+    document.getElementById('game-pause-button').hidden=true;
+}
 function leaveGame() {
     if (finished) return;
     finished = true; onlineGame?.leave(); clearGameInput();
@@ -182,9 +198,7 @@ function leaveGame() {
     if (engine) engine.paused = true;
     const context = engine?.song?.context;
     if (context && context.state !== 'closed') context.close().catch(()=>{});
-    try {sessionStorage.removeItem('piu_single_config'); sessionStorage.removeItem('piu_single_result');} catch(_) {}
-    if(config?.online?.transport==='webrtc'&&parent!==window){parent.postMessage({type:'piu-invite-leave',band:config.online.band},location.origin);return;}
-    location.replace('index.html#selection');
+    returnFromOnlineBattle();
 }
 document.getElementById('exit')?.addEventListener('click', pauseGame);
 document.getElementById('game-pause-button').addEventListener('click', pauseGame);
@@ -229,9 +243,10 @@ try {
             if(!judgment)return null;
             const point=judgment.localToWorld(new THREE.Vector3(0,-1.65,0)).project(engine.camera);
             return {x:(point.x+1)*innerWidth/2,y:(1-point.y)*innerHeight/2};
-        });
+        },endOnlineBattle);
         document.getElementById('game-pause-button').setAttribute('aria-label','Sair da partida online');
-        document.getElementById('game-pause-button').textContent='SAIR';
+        document.getElementById('game-pause-button').title='Sair da partida online';
+        document.getElementById('game-pause-button').innerHTML=PiuOnlineGame.exitIcon;
     }
     if (touchPreview) {
         document.body.classList.add('touch-preview');

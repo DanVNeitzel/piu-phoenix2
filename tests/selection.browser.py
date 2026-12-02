@@ -916,7 +916,7 @@ class SelectionBrowserTests(unittest.TestCase):
             other=other_context.new_page();other.set_default_timeout(15000)
             other.on('pageerror',lambda error:self.errors.append(str(error)))
             other.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
-            for style,meter,mode in [('pump-single',10,'single'),('pump-double',13,'double')]:
+            for style,meter,mode,quitter in [('pump-single',10,'single',None),('pump-double',13,'double',None),('pump-single',10,'single',0),('pump-double',13,'double',1)]:
                 self.server.difficulty_style=style;self.server.meter=meter
                 for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
                     page.goto(self.origin+'/index.html?library=local');page.wait_for_function('chart_level!==null')
@@ -933,6 +933,9 @@ class SelectionBrowserTests(unittest.TestCase):
                         page.locator('#arrowChannelRight').click()
                     page.locator('#stage .channel-highlight').click()
                     expect(page.locator('#matching-level')).to_have_text('??')
+                    expect(page.locator('#desktop-return')).to_be_hidden()
+                    expect(page.locator('#arrowChannelRight')).to_be_hidden()
+                    self.assertEqual(page.locator('#matching-search').evaluate("e=>getComputedStyle(e).outlineStyle"),'none')
                     page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true})")
                     page.locator('#matching-search').click()
                 self.page.locator('#invite-create').click()
@@ -946,6 +949,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 for page in [self.page,other]:
                     expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=30000)
                     expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
+                    self.assertTrue(page.evaluate("document.querySelector('.matching-player').getBoundingClientRect().bottom < document.querySelector('#matching-random').getBoundingClientRect().top"))
                     self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
                     self.assertTrue(page.evaluate('actualMusic.paused'))
                 self.page.locator('#matching-confirm').click();expect(self.page.locator('#matching-confirm')).to_be_disabled()
@@ -970,6 +974,22 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.assertLess(abs(starts[0]-starts[1]),350)
                 self.page.wait_for_timeout(8500)
                 for game in games:expect(game.locator('#online-game-curtain')).to_have_count(0)
+                if quitter is not None:
+                    game=games[quitter];rival=games[1-quitter]
+                    expect(game.locator('#game-pause-button svg')).to_be_visible()
+                    expect(game.locator('#game-pause-button')).to_have_text('')
+                    game.locator('#game-pause-button').click()
+                    game.locator('#game-abandon-confirm-button').click()
+                    expect(rival.locator('#online-loading-status')).to_have_text(('Online Ana' if quitter==0 else 'Online Beto')+' desistiu da partida.',timeout=8000)
+                    self.assertTrue(rival.evaluate('finished && engine.paused'))
+                    rival.wait_for_function("engine.song.context.state==='closed'")
+                    rival.locator('#online-match-return').click()
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-game-frame')).to_have_count(0)
+                        page.wait_for_function('PiuChannels.isMatchingPicker()')
+                        expect(page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band',mode+':'+str(meter))
+                    self.assertFalse(self.errors)
+                    continue
                 games[0].evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=12;j.updateCombo(12);}")
                 expect(games[1].locator('#online-game-status')).to_have_text('012',timeout=6000)
                 games[0].evaluate('engine.stage._playerStages[0].judgment.updateCombo(0)')

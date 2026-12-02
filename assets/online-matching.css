@@ -11,7 +11,7 @@
 #matching-close{left:1vw;top:1svh;background-image:url('img/phx2/arrow_red_shift_l.png')}
 #matching-cancel{right:1vw;bottom:1svh;background-image:url('img/phx2/arrow_blue_shift_r.png')}
 #matching-banner,#matching-band,.matching-explanation{display:none}
-#matching-random{position:fixed;left:20vw;bottom:9svh;width:22svh;height:22svh;background:url('img/phx2/bg_single.png') center/contain no-repeat;text-align:center;text-shadow:0 2px #000;filter:drop-shadow(0 0 10px #edff51);pointer-events:none}
+#matching-random{position:fixed;left:20vw;bottom:9svh;width:22svh;height:22svh;background:url('img/phx2/bg_single.png') center/contain no-repeat;text-align:center;text-shadow:0 2px #000;pointer-events:none}
 #matching-random[data-mode=double]{background-image:url('img/phx2/bg_double.png')}
 #matching-mode{position:absolute;left:10%;top:17%;width:80%;font:italic 900 clamp(12px,3svh,26px)/1 PhoenixCommandLabel,system-ui}
 #matching-level{position:absolute;left:10%;top:35%;width:80%;font:900 clamp(26px,7svh,70px)/1 numberLevelV2,system-ui}
@@ -22,7 +22,7 @@
 .matching-versus{display:none;position:absolute;left:7vw;top:26svh;width:86vw;grid-template-columns:1fr 1.5fr 1fr;align-items:start;gap:0;pointer-events:none}
 #online-matching:not([data-phase=select]) .matching-versus{display:grid}
 .matching-player{min-width:0;border:2px solid #ff974c;background:#090504;box-shadow:0 0 8px #f77b32,inset 0 0 5px #b04b17;text-align:center}
-.matching-player img{display:block;width:100%;height:43svh;object-fit:cover}
+.matching-player img{display:block;width:100%;height:32svh;object-fit:cover}
 .matching-player strong{display:block;padding:2svh 6px;overflow-wrap:anywhere;font:700 clamp(10px,2.3svh,24px)/1.2 system-ui;border-top:2px solid #b45524}
 .matching-rival{visibility:hidden}
 #online-matching:is([data-phase=matched],[data-phase=preparing]) .matching-rival{visibility:visible}
@@ -34,6 +34,11 @@
 @keyframes matching-search-pulse{to{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.matching-dots{animation:none}}
 body.matching-level-screen #selector #stage{visibility:hidden!important}
+body.matching-level-screen :is(#desktop-return,#btnAllChannels,#arrowChannelRight){visibility:hidden!important}
+#online-matching :is(#matching-search,#matching-confirm):focus-visible{outline:none}
+#online-matching:has(:is(#matching-search,#matching-confirm):focus-visible) #matching-random::after{text-decoration:underline;text-underline-offset:5px}
+#online-game-curtain .online-exit-icon,#game-pause-button .online-exit-icon{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+#online-game-curtain #online-loading-exit{min-width:48px;min-height:48px}
 body.matching-level-screen #matching-scene::before{display:none}
 body.matching-level-screen #matching-orbs{top:59svh;left:9vw;width:84vw}
 body.matching-level-screen .matching-current-orb{position:relative}
