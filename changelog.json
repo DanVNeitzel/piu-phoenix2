@@ -1,7 +1,15 @@
 {
-  "version": "0.8.143",
+  "version": "0.8.144",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Revanche online, metas e Game Shop",
+      "items": [
+        "Revanche com confirmação dos dois jogadores, novo sorteio na mesma faixa e reutilização da conexão WebRTC, com isolamento das mensagens de cada rodada.",
+        "Metas de Pumbility por perfil, com score-alvo, grade, ganho estimado no Top 50 e acompanhamento da conclusão.",
+        "Game Shop com moedas por Stage Pass, compras de molduras e temas, equipamento persistido por perfil e proteção contra recompensa duplicada. Avatares e noteskins já disponíveis permanecem livres."
+      ]
+    },
     {
       "category": "Perfil obrigatório no Online Matching",
       "items": [

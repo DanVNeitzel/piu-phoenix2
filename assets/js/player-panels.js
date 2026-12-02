@@ -164,6 +164,7 @@
     const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · '+(PiuProfiles.hasProgression()?'PERFIL LOCAL':'JOGADOR ORIGINAL')));const equipped=PiuTitles.equipped();if(equipped)name.append(make('p','pp-equipped-title',equipped.name));identity.append(avatar,name);body.append(identity);
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
     if(records&&PiuProfiles.hasProgression())body.append(abilityCard(records));
+    if(PiuProfiles.hasProgression())body.append(PiuFeaturePanels.goalsCard(records||[]),PiuFeaturePanels.shopCard());
     try{if(PiuProfiles.hasProgression())body.append(titlesCard(),localRanking());}catch(error){body.append(make('p','pp-error','Não foi possível ler as conquistas: '+error.message));}
     records ??= [];
     const passes=rows.filter(r=>r.passed),metrics=make('section','pp-metrics');metrics.setAttribute('aria-label','Resumo do jogador');

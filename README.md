@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.120 · Atualizado em 01/12/2026**
+**Versão 0.8.144 · Atualizado em 02/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -86,6 +86,14 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Histórico com filtros e paginação, limitado ao perfil selecionado, e opção de compartilhar a pontuação como imagem.
 - Manifest e ícones para adicionar o aplicativo à tela inicial.
 - Aviso de nova versão nos menus de canais, músicas e níveis, com atualização que preserva os dados locais.
+
+## Revanche, metas e Game Shop
+
+- **Revanche online:** os dois jogadores confirmam no resultado para uma nova rodada na mesma faixa, usando a mesma conexão WebRTC.
+- **Metas de Pumbility:** no perfil, escolha um objetivo sugerido a partir dos seus recordes e acompanhe o score-alvo e o ganho estimado no Top 50.
+- **Game Shop:** no perfil, use moedas ganhas em novos Stage Pass para comprar e equipar molduras e temas. Saldo e itens são locais e individuais; não há pagamento em dinheiro real.
+
+Veja [as regras, os limites e os testes das melhorias](docs/progression-features.md).
 
 ## Online Matching
 
