@@ -949,10 +949,13 @@ class SelectionBrowserTests(unittest.TestCase):
                 for page in [self.page,other]:
                     expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=30000)
                     expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
+                    expect(page.locator('#matching-confirm-hint')).to_be_visible()
+                    expect(page.locator('#matching-confirm-hint')).to_contain_text('TOQUE EM READY PARA INICIAR')
                     self.assertTrue(page.evaluate("document.querySelector('.matching-player').getBoundingClientRect().bottom < document.querySelector('#matching-random').getBoundingClientRect().top"))
                     self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
                     self.assertTrue(page.evaluate('actualMusic.paused'))
                 self.page.locator('#matching-confirm').click();expect(self.page.locator('#matching-confirm')).to_be_disabled()
+                expect(self.page.locator('#matching-confirm-hint')).to_contain_text('AGUARDANDO O OUTRO JOGADOR')
                 other.locator('#matching-confirm').click()
                 games=[]
                 for page in [self.page,other]:
@@ -972,6 +975,9 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.assertEqual(configs[0],configs[1])
                 starts=[game.evaluate('Date.now()+(engine.song.startTime+engine.song.delay-engine.song.context.currentTime)*1000') for game in games]
                 self.assertLess(abs(starts[0]-starts[1]),350)
+                for game in games:
+                    expect(game.locator('#online-game-curtain')).to_have_attribute('data-phase','countdown')
+                    self.assertTrue(game.evaluate("getComputedStyle(document.getElementById('online-game-curtain')).backgroundImage.includes(config.record.banner_path)"))
                 self.page.wait_for_timeout(8500)
                 for game in games:expect(game.locator('#online-game-curtain')).to_have_count(0)
                 if quitter is not None:
@@ -992,6 +998,11 @@ class SelectionBrowserTests(unittest.TestCase):
                     continue
                 games[0].evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=12;j.updateCombo(12);}")
                 expect(games[1].locator('#online-game-status')).to_have_text('012',timeout=6000)
+                games[1].evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=24;j.updateCombo(24);}")
+                expect(games[0].locator('#online-game-status')).to_have_text('024',timeout=6000)
+                for game in games:
+                    expect(game.locator('#online-game-status')).to_be_in_viewport()
+                    self.assertEqual(game.locator('#online-game-status').evaluate("e=>getComputedStyle(e).position"),'fixed')
                 games[0].evaluate('engine.stage._playerStages[0].judgment.updateCombo(0)')
                 expect(games[1].locator('#online-game-status')).to_have_text('000',timeout=6000)
                 games[0].evaluate("void completeStage([{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}])")

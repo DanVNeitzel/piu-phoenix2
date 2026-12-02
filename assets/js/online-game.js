@@ -64,6 +64,10 @@
     return {
       showStart(button){button.style.cssText='position:static;transform:none';curtain.append(button);},
       scheduleReveal(date){
+        curtain.dataset.phase='countdown';
+        const banner=config.record.banner_path||config.record.background_path;
+        if(banner)curtain.style.backgroundImage='linear-gradient(#0009,#000b),url('+JSON.stringify(banner)+')';
+        curtain.querySelector('p').textContent='Prepare-se para a partida!';
         revealTimer=setTimeout(()=>{if(closed)return;revealed=true;curtain.remove();document.body.classList.remove('online-awaiting-start');},Math.max(0,date-Date.now()));
       },
       async waitReady(){

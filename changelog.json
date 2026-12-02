@@ -1,7 +1,21 @@
 {
-  "version": "0.8.137",
+  "version": "0.8.139",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Confirmação e gameplay online",
+      "items": [
+        "COMPLETE exibe instrução para confirmar em READY e aviso enquanto aguarda o outro jogador.",
+        "Contagem de início usa o banner da música escolhida como plano de fundo.",
+        "Combo rival corrigido para permanecer visível sobre a gameplay nos dois jogadores."
+      ]
+    },
+    {
+      "category": "Setas da seleção READY",
+      "items": [
+        "Setas vermelha esquerda e azul direita do Online Matching com o mesmo tamanho e posicionamento das setas originais, no desktop e no celular."
+      ]
+    },
     {
       "category": "Ajustes da batalha por convite",
       "items": [

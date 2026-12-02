@@ -18,7 +18,7 @@
     dialog=document.createElement('dialog');dialog.id='online-matching';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','matching-title');
     dialog.innerHTML='<header><h2 id="matching-title">ONLINE MATCHING</h2><button type="button" id="matching-close" aria-label="Fechar Online Matching">×</button></header>'+
       '<div id="matching-invite"><h3>PARTIDA POR CONVITE</h3><p id="invite-help">Crie um convite ou cole o convite recebido do seu amigo.</p><div class="invite-actions"><button type="button" id="invite-create">CRIAR CONVITE</button><button type="button" id="invite-join">ENTRAR COM CONVITE</button></div><label id="invite-in-label" hidden><span id="invite-in-title">Código recebido</span><textarea id="invite-input" spellcheck="false" autocomplete="off"></textarea></label><button type="button" id="invite-apply" hidden>APLICAR CÓDIGO</button><label id="invite-out-label" hidden>Seu código para enviar<textarea id="invite-output" readonly spellcheck="false"></textarea></label><button type="button" id="invite-copy" hidden>COPIAR CÓDIGO</button><p id="invite-status" role="status" aria-live="polite"></p></div>'+
-      '<div class="matching-versus"><article class="matching-player"><img id="matching-self-avatar" alt="Seu avatar"><strong id="matching-self-name"></strong></article><div class="matching-phase"><strong id="matching-phase-label">SEARCHING</strong><span class="matching-dots" aria-hidden="true">● ● ●</span></div><article class="matching-player matching-rival"><img id="matching-rival-avatar" alt="Avatar do oponente"><strong id="matching-rival-name">???</strong></article></div>'+
+      '<div class="matching-versus"><article class="matching-player"><img id="matching-self-avatar" alt="Seu avatar"><strong id="matching-self-name"></strong></article><div class="matching-phase"><strong id="matching-phase-label">SEARCHING</strong><span class="matching-dots" aria-hidden="true">● ● ●</span><span id="matching-confirm-hint"></span></div><article class="matching-player matching-rival"><img id="matching-rival-avatar" alt="Avatar do oponente"><strong id="matching-rival-name">???</strong></article></div>'+
       '<div class="matching-preview"><img id="matching-banner" alt=""><div id="matching-random"><span id="matching-mode"></span><strong id="matching-level">??</strong></div></div><h3 id="matching-band"></h3>'+
       '<p class="matching-explanation">A música será sorteada nesta faixa quando o convite conectar os dois jogadores.</p>'+
       '<p id="matching-status" role="status" aria-live="polite">Confirme para criar ou receber um convite nesta faixa.</p>'+
@@ -58,6 +58,7 @@
       dialog.dataset.phase='matched';byId('matching-phase-label').textContent='COMPLETE!';
       byId('matching-rival-name').textContent=state.opponent.name;byId('matching-rival-avatar').src=state.opponent.avatar;
       byId('matching-confirm').hidden=false;byId('matching-confirm').disabled=state.confirmed;
+      byId('matching-confirm-hint').textContent=state.confirmed?'PRONTO! AGUARDANDO O OUTRO JOGADOR…':'PRESSIONE S / ENTER OU TOQUE EM READY PARA INICIAR';
       if(first&&!state.confirmed)byId('matching-confirm').focus();
       status(state.confirmed?'Pronto! Aguardando a confirmação do outro jogador…':'Oponente encontrado. Confirme para iniciar a partida. A música permanece surpresa.');
     }

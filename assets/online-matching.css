@@ -7,9 +7,13 @@
 #online-matching[data-phase=select] header h2{visibility:hidden}
 #online-matching button{cursor:pointer;min-width:44px;min-height:44px}
 #online-matching button:focus-visible{outline:2px solid #f1ff94;outline-offset:3px}
-#matching-close,#matching-cancel{position:fixed;width:clamp(50px,9svh,105px);height:clamp(50px,9svh,105px);padding:0;border:0;background:transparent center/contain no-repeat;color:transparent;font-size:0;pointer-events:auto}
-#matching-close{left:1vw;top:1svh;background-image:url('img/phx2/arrow_red_shift_l.png')}
-#matching-cancel{right:1vw;bottom:1svh;background-image:url('img/phx2/arrow_blue_shift_r.png')}
+#matching-close,#matching-cancel{position:fixed;scale:1.35;transform-origin:center;padding:0;border:0;background:transparent center/contain no-repeat;color:transparent;font-size:0;pointer-events:auto}
+#matching-close{left:.3vw;top:.7vh;width:min(7.8vw,12vh);height:min(7.8vw,12vh);background-image:url('img/phx2/arrow_red_shift_l.png');filter:drop-shadow(0 0 8px #ee381d)}
+#matching-cancel{right:var(--safe-r,8px);bottom:var(--safe-b,8px);width:min(8vw,12svh);height:min(8vw,12svh);background-image:url('img/phx2/arrow_blue_shift_r.png')}
+@media(max-width:1023px),(orientation:portrait){
+  #matching-close,#matching-cancel{width:var(--arrow);height:var(--arrow);filter:none}
+  #matching-close{left:var(--safe-l);top:max(0px,env(safe-area-inset-top))}
+}
 #matching-banner,#matching-band,.matching-explanation{display:none}
 #matching-random{position:fixed;left:20vw;bottom:9svh;width:22svh;height:22svh;background:url('img/phx2/bg_single.png') center/contain no-repeat;text-align:center;text-shadow:0 2px #000;pointer-events:none}
 #matching-random[data-mode=double]{background-image:url('img/phx2/bg_double.png')}
@@ -29,6 +33,9 @@
 .matching-phase{align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:18svh;padding:2svh 1vw;border:1px solid #795027;background:#030304;box-sizing:border-box;text-align:center;color:#dfc8ff;font:italic 900 clamp(17px,4svh,46px)/1.2 PhoenixCommandLabel,system-ui;text-shadow:0 0 5px #7a2386}
 #online-matching:is([data-phase=matched],[data-phase=preparing]) .matching-phase{color:#eaff58;text-shadow:0 0 8px #c5ef00}
 .matching-dots{display:block;margin-top:1svh;font-size:2.5svh;letter-spacing:.6svh;color:#f1ff52;animation:matching-search-pulse .8s ease-in-out infinite alternate}
+#matching-confirm-hint{display:none;color:#fff;font:700 clamp(10px,1.8svh,18px)/1.4 system-ui;text-shadow:0 2px 3px #000;max-width:100%;margin-top:1svh}
+#online-matching[data-phase=matched] #matching-confirm-hint{display:block}
+#online-matching[data-phase=matched] .matching-dots{display:none}
 #online-matching:is([data-phase=matched],[data-phase=preparing]) .matching-dots{visibility:hidden}
 #online-matching:not([data-phase=select]) #matching-cancel,#online-matching:is([data-phase=matched],[data-phase=preparing]) #matching-close{filter:grayscale(1)}
 @keyframes matching-search-pulse{to{opacity:.2}}
@@ -95,7 +102,8 @@ body.matching-channel-select #desktop-footer{color:white;font:italic 900 clamp(1
 #online-game-curtain h1{font:italic 900 clamp(22px,5vw,44px)/1.3 system-ui}
 #online-game-curtain button{min-height:44px;padding:12px 24px;border:1px solid #d4ff70;background:#23401e;color:#fff;border-radius:4px;font:700 17px system-ui}
 body.online-awaiting-start #online-game-status{display:none}
-body:not(.online-awaiting-start) #online-game-status{border:0;background:none;padding:0;top:60%;left:50%;max-width:none;transform:translateX(-50%);color:#ffe74d;font:900 clamp(16px,3.3vh,32px)/1 numberLevelV2,system-ui;text-shadow:0 2px 3px #000;white-space:nowrap}
+body:not(.online-awaiting-start) #online-game-status{position:fixed;z-index:210;pointer-events:none;border:0;background:none;padding:0;top:60%;left:50%;max-width:none;transform:translateX(-50%);color:#ffe74d;font:900 clamp(16px,3.3vh,32px)/1 numberLevelV2,system-ui;text-shadow:0 2px 3px #000;white-space:nowrap}
+#online-game-curtain[data-phase=countdown]{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#030706}
 
 /* Online reuses the normal result stage, including all configuration badges. */
 #performance.online-match-results .result-best-heading{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
