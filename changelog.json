@@ -1,7 +1,15 @@
 {
-  "version": "0.8.141",
+  "version": "0.8.142",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Animações do resultado online",
+      "items": [
+        "Online Matching preserva a contagem animada e os efeitos sonoros da tela de pontuação padrão, sem antecipar a exibição de grade e plate.",
+        "Score, julgamentos, max combo e kcal do rival usam a mesma animação; resultados recebidos depois animam sem reiniciar sua pontuação nem a música de fundo.",
+        "Comparação online deixa de usar os contadores do recorde pessoal, preservando o comportamento normal fora das partidas online."
+      ]
+    },
     {
       "category": "Ativação da busca pública",
       "items": [

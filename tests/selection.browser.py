@@ -862,6 +862,54 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#resultRetry')).to_be_visible()
         self.assertFalse(self.errors)
 
+    def test_online_result_counters_and_sounds_match_standard_including_late_rival(self):
+        self.load()
+        rival_perf={'p':4500,'gr':500,'go':200,'b':100,'m':200,'maxCombo':3500,'kcal':11.234}
+        state={'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.png'}}
+        self.context.route('**/api/online/state',lambda route:route.fulfill(status=200,body=json.dumps(state),content_type='application/json'))
+        self.page.evaluate("""()=>{
+          window.resultSoundEvents=[];
+          const play=HTMLMediaElement.prototype.play,pause=HTMLMediaElement.prototype.pause;
+          HTMLMediaElement.prototype.play=function(){resultSoundEvents.push({type:'play',src:this.src});if(this.src.endsWith('/_RESULT_GRADE.mp3'))window.countingAudio=this;return play.call(this);};
+          HTMLMediaElement.prototype.pause=function(){resultSoundEvents.push({type:'pause',src:this.src});return pause.call(this);};
+          window.onlineAnimatedSample=other=>{
+            resultSoundEvents.length=0;
+            const config={...createSingleConfig(),online:{server:location.origin,token:'animation-fixture',band:'single:10',opponentProfile:{name:'Rival animado'}}};
+            const result={...config.record,config,previousBest:null,score:985000,performance:{p:5000,gr:400,go:300,b:100,m:50,maxCombo:4000,kcal:12.345},onlineResult:other?{opponent:{result:other}}:undefined};
+            PiuResults.show(result);
+            window.ownScoreNode=document.getElementById('score').firstChild;
+            PiuOnline.showResult(result);
+          };
+        }""")
+        for availability in ['initial','during-count','late']:
+            state.clear();state.update({'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.png'}})
+            if availability!='late':state.update({'status':'finished','outcome':'win','opponent':{**state['opponent'],'result':rival_perf}})
+            self.page.evaluate('other=>onlineAnimatedSample(other)',rival_perf if availability=='initial' else None)
+            expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-pending\b'))
+            self.assertLess(int(self.page.locator('#score').inner_text()),985000)
+            self.assertTrue(self.page.evaluate("ownScoreNode===document.getElementById('score').firstChild"))
+            self.assertFalse(self.page.evaluate("()=>{const index=resultSoundEvents.findIndex(e=>e.type==='play'&&e.src.endsWith('/_RESULT_GRADE.mp3'));return resultSoundEvents.slice(index+1).some(e=>e.type==='pause'&&e.src.endsWith('/_RESULT_GRADE.mp3'));}"))
+            if availability=='late':
+                self.page.evaluate('PiuResults.finishCount()')
+                expect(self.page.locator('#resultBestScore')).to_have_text('—')
+                state.update({'status':'finished','outcome':'win','opponent':{**state['opponent'],'result':rival_perf}})
+                expect(self.page.locator('#performance')).to_have_class(re.compile(r'\brival-awards-pending\b'),timeout=4000)
+                expect(self.page.locator('#score')).to_have_text('0985000')
+            self.page.wait_for_function("(()=>{const n=Number(document.getElementById('resultBestPerfect').textContent);return n>0&&n<4500})()")
+            self.page.wait_for_function('window.countingAudio && !countingAudio.paused && countingAudio.currentTime>0',timeout=1500)
+            self.assertTrue(self.page.evaluate("ownScoreNode===document.getElementById('score').firstChild"))
+            expect(self.page.locator('#resultBestGrade')).to_be_hidden()
+            expect(self.page.locator('#score')).to_have_text('0985000',timeout=3500)
+            expect(self.page.locator('#resultBestPerfect')).to_have_text('4500',timeout=3500)
+            for id,value in [('perfect','5000'),('great','400'),('good','300'),('bad','100'),('miss','050'),('maxCombo','4000'),('resultKcal','12.345'),('resultBestGreat','500'),('resultBestGood','200'),('resultBestBad','100'),('resultBestMiss','200'),('resultBestCombo','3500'),('resultBestKcal','11.234')]:
+                expect(self.page.locator('#'+id)).to_have_text(value)
+            expect(self.page.locator('#resultBestGrade')).to_be_visible()
+            expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
+            counts=self.page.evaluate("({count:resultSoundEvents.filter(e=>e.type==='play'&&e.src.endsWith('/_RESULT_GRADE.mp3')).length,theme:resultSoundEvents.filter(e=>e.type==='play'&&e.src.endsWith('/PHOENIX_2_RESULT_GRADE.mp3')).length})")
+            self.assertEqual(counts,{'count':2 if availability=='late' else 1,'theme':1})
+            self.page.evaluate('PiuResults.close()')
+        self.assertFalse(self.errors)
+
     def test_manual_invitation_invalid_codes_and_cancel_close_the_peer(self):
         self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
         self.server.meter=10;self.load()

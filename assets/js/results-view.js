@@ -1,4 +1,4 @@
-/* Phoenix-style results. The second column is the player's previous local best. */
+/* Phoenix-style results, comparing a local best or an online opponent. */
 (function (root) {
   'use strict';
   const view = document.getElementById('performance');
@@ -10,6 +10,7 @@
   const plateNames = {UG:'ULTIMATE GAME',PG:'PERFECT GAME',EG:'EXTREME GAME',SG:'SUPERB GAME',MG:'MARVELOUS GAME',TG:'TALENTED GAME',FG:'FAIR GAME',RG:'ROUGH GAME'};
   let scoreFrame = null,countTimer=null,renderCount = null,resultVersion = 0,awardRevealVersion = -1,leaving=false;
   let countFinished=Promise.resolve(),resolveCountFinished=()=>{};
+  let countEntries=[],comparisonSignature=null;
   let retryConfig = null;
   const resultTheme=new Audio('assets/sounds/PHOENIX_2_RESULT_GRADE.mp3');
   resultTheme.loop=true;resultTheme.preload='none';resultTheme.volume=.9;
@@ -163,22 +164,26 @@
     clearTimeout(countTimer);countTimer=null;
     stopCountSound();
     if(scoreFrame!==null)cancelAnimationFrame(scoreFrame);
-    scoreFrame=null;renderCount?.(1);renderCount=null;
+    scoreFrame=null;renderCount?.(1);renderCount=null;countEntries=[];
+    view.classList.remove('rival-awards-pending');
     resolveCountFinished();
     revealAwards();
   }
   async function whenCountFinished() {
     while(renderCount!==null)await countFinished;
   }
-  function animateNumbers(entries) {
-    countFinished=new Promise(resolve=>{resolveCountFinished=resolve;});
-    const counters=entries.map(({node,value,format})=>{
+  function makeCounters(entries) {
+    return entries.map(({node,value,format})=>{
       const textNode=document.createTextNode('');
       node.replaceChildren(textNode);
       return {textNode,value,format,lastText:'',finalText:format(value)};
     });
+  }
+  function animateNumbers(entries) {
+    countFinished=new Promise(resolve=>{resolveCountFinished=resolve;});
+    countEntries=makeCounters(entries);
     renderCount=progress=>{
-      for(const counter of counters){
+      for(const counter of countEntries){
         const text=progress===1?counter.finalText:counter.format(counter.value*progress);
         if(text!==counter.lastText){counter.textNode.data=text;counter.lastText=text;}
       }
@@ -197,6 +202,26 @@
     scoreFrame=requestAnimationFrame(animate);
     // Finalize even if animation frames are throttled or interrupted by the browser.
     countTimer=setTimeout(()=>{if(version===resultVersion)finishCount();},2600);
+  }
+  const comparisonKey=perf=>perf?JSON.stringify(['p','gr','go','b','m','maxCombo','kcal'].map(key=>perf[key]??null)):null;
+  function animateRival(perf) {
+    if(!perf||leaving||!view.classList.contains('online-match-results'))return;
+    const signature=comparisonKey(perf);if(signature===comparisonSignature)return;
+    comparisonSignature=signature;
+    const entries=[{node:byId('resultBestScore'),value:LocalRecords.score(perf),format:scoreText}];
+    for(const [key,id]of [['p','resultBestPerfect'],['gr','resultBestGreat'],['go','resultBestGood'],['b','resultBestBad'],['m','resultBestMiss'],['maxCombo','resultBestCombo']]){
+      entries.push({node:byId(id),value:number(perf[key]),format:countText});
+    }
+    if(Number.isFinite(perf.kcal)&&perf.kcal>=0)entries.push({node:byId('resultBestKcal'),value:perf.kcal,format:kcalText});
+    else byId('resultBestKcal').textContent='—';
+    view.classList.add('rival-awards-pending');
+    prepareAwardImages();
+    if(renderCount!==null){
+      const nodes=new Set(entries.map(entry=>entry.node));
+      countEntries=countEntries.filter(counter=>!nodes.has(counter.textNode.parentNode)).concat(makeCounters(entries));
+      // Join the current count; do not restart the player's score or its sound.
+      // New entries are advanced by the next shared frame.
+    }else animateNumbers(entries);
   }
   function stopTheme(){resultTheme.pause();resultTheme.currentTime=0;}
   function playTheme(){stopMusicPreview();resetAudio();resultTheme.play().catch(()=>{});}
@@ -236,8 +261,11 @@
     const broken = LocalRecords.isBroken(incoming);
     const passed = !broken && LocalRecords.judgments(perf) > 0 && incoming.passed !== false;
     const result = {...incoming,score,broken,passed,grade:LocalRecords.grade(score),plate:passed ? LocalRecords.plate({...perf,broken}) : ''};
-    let best = incoming.previousBest;
-    if (!Object.hasOwn(incoming,'previousBest')) { try { best = LocalRecords.best(incoming); } catch (_) { best = null; } }
+    const rivalPerformance=config.online?incoming.onlineResult?.opponent?.result:null;
+    comparisonSignature=comparisonKey(rivalPerformance);
+    let personalBest=incoming.previousBest;
+    if (!Object.hasOwn(incoming,'previousBest')) { try { personalBest = LocalRecords.best(incoming); } catch (_) { personalBest = null; } }
+    const best = config.online?(rivalPerformance?{...LocalRecords.evaluate(rivalPerformance),performance:rivalPerformance}:null):personalBest;
     const autoplay = incoming.autoplay === true || config.autoplay === true;
     const ability = incoming.ability;
     const abilitySummary = byId('resultAbility');
@@ -274,7 +302,7 @@
     }
     view.dataset.autoplay=String(autoplay);
     placeResultDetails();
-    const newRecord = !autoplay && passed && (incoming.newRecord ?? (!best || score > best.score));
+    const newRecord = !autoplay && passed && (incoming.newRecord ?? (!personalBest || score > personalBest.score));
     view.classList.toggle('has-no-best',!best);
     root.PiuCommand?.close();
     root.PiuMobileCommand?.close();
@@ -403,7 +431,7 @@
       event.preventDefault(); event.stopImmediatePropagation(); if (!event.repeat) byId('resultNext').click();
     }
   },true);
-  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,playTheme,stopTheme};
+  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,animateRival,playTheme,stopTheme};
   root.addEventListener('pagehide',stopCountSound);
   root.addEventListener('pagehide',stopPromotionSound);
   document.addEventListener('visibilitychange',()=>{
