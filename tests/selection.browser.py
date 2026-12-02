@@ -779,6 +779,37 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
 
+    def test_generic_command_labels_update_and_recover_from_missing_images(self):
+        self.load()
+        generic='assets/img/phx2/cmd_window/Generic.png'
+        for width,height in [(1280,800),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX2',speed:3.5,mode:'multiplier',autoplay:true})")
+            speed=self.page.locator('#desktop-speed').locator('..')
+            expect(speed).to_have_attribute('data-command-icon',generic)
+            expect(speed.locator('.command-icon-label')).to_have_text('SPEED X3.5')
+            expect(self.page.locator('#desktop-noteskin').locator('..').locator('.command-icon-label')).to_have_text('PHOENIX2')
+            self.page.evaluate('PiuScroll.setMultiplier(4.5)')
+            expect(speed.locator('.command-icon-label')).to_have_text('SPEED X4.5')
+            expect(speed.locator('.command-icon-label')).to_have_count(1)
+            self.page.evaluate('PiuScroll.setMultiplier(4)')
+            expect(speed.locator('.command-icon-label')).to_have_count(0)
+            self.page.evaluate('PiuCommand.open("noteTiming")')
+            self.page.locator('#cw-choices .is-current').click()
+            current=self.page.locator('#cw-choices .is-current')
+            expect(current).to_have_attribute('data-command-icon',generic)
+            expect(current.locator('.command-icon-label')).to_be_visible()
+            self.page.evaluate('PiuCommand.close()')
+        self.page.evaluate("""()=>{
+          const button=document.querySelector('#desktop-speed').parentElement;
+          PiuCommandIcons.apply(button,'speed',4.5);
+          button.querySelector('.command-icon-art').dispatchEvent(new Event('error'));
+        }""")
+        expect(speed).not_to_have_class(re.compile('has-command-icon'))
+        expect(speed.locator('.command-icon-label')).to_have_count(0)
+        expect(self.page.locator('#desktop-speed')).to_be_visible()
+        self.assertFalse(self.errors)
+
     def test_command_icons_are_consistent_in_selection_window_results_and_fallbacks(self):
         self.load()
         self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX',mode:'multiplier',speed:3,bga:'dark',vanish:true,fd:true,hj:true,autoplay:false})")
@@ -790,7 +821,8 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon',speed)
         # Step through 3.5X to 4X and apply using the actual controls.
         self.page.locator('#cw-choices .cw-item').last.click()
-        expect(self.page.locator('#cw-choices .is-current')).not_to_have_class(re.compile('has-command-icon'))
+        expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+        expect(self.page.locator('#cw-choices .is-current .command-icon-label')).to_have_text('3.5X')
         self.page.locator('#cw-choices .cw-item').last.click()
         self.page.locator('#cw-choices .is-current').click()
         self.assertEqual(self.page.evaluate('PiuScroll.state().multiplier'),4)
@@ -816,7 +848,8 @@ class SelectionBrowserTests(unittest.TestCase):
         }""")
         expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
         self.page.evaluate("document.querySelector('#songSpeed').parentElement.querySelector('.command-icon-art').dispatchEvent(new Event('error'))")
-        expect(self.page.locator('#songSpeed').locator('..')).not_to_have_class(re.compile('has-command-icon'))
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+        expect(self.page.locator('#songSpeed').locator('..').locator('.command-icon-label')).to_have_text('SPEED X4')
         expect(self.page.locator('#songSpeed')).to_be_visible()
         expect(self.page.locator('#songSpeed')).to_have_text('X4')
         self.page.evaluate("""()=>{
@@ -2124,6 +2157,26 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.wait_for_function('songIndex===7 && selsong?.meta.TITLE==="Test 7"')
         self.aligned()
         self.page.wait_for_function("actualMusic.src.endsWith('Test7.wav')")
+        self.assertFalse(self.errors)
+
+    def test_full_mode_channel_list_excludes_basic_mode(self):
+        data=catalog()
+        data['children'][0]['children'].extend([
+            {'name':'BASIC MODE','children':[]},
+            {'name':' Basic Mode ','children':[track(0)]},
+            {'name':'Basic','channelId':'basic-mode','children':[track(1)]}
+        ])
+        self.context.route('**/piu-songs/songs.json',lambda route:route.fulfill(
+            status=200,body=json.dumps(data),content_type='application/json'))
+        for width,height in [(1280,800),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.load()
+            expect(self.page.locator('body')).to_have_attribute('data-play-mode','full')
+            self.page.evaluate('selectChannel(true)')
+            titles=self.page.locator('#stage .listSong').evaluate_all('nodes=>nodes.map(node=>node.title)')
+            self.assertIn('Arcade Mix',titles)
+            self.assertFalse(any(title.strip().lower() in ('basic mode','basic') for title in titles))
+            expect(self.page.locator('#stage [data-channel-id="basic-mode"]')).to_have_count(0)
         self.assertFalse(self.errors)
 
     def test_series_zone_groups_channels_and_preserves_result_navigation(self):

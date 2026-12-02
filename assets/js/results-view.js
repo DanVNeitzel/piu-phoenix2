@@ -372,6 +372,8 @@
     PiuCommandIcons.apply(byId('songSpeed').parentElement,'speed',autoSpeed?null:config.speed||1);
     PiuCommandIcons.apply(byId('resultNoteskin').parentElement,'noteskin',config.noteskin||PiuGameSettings.defaults().skin);
     PiuCommandIcons.apply(byId('bgaStatus').parentElement,'display',config.bga||'on');
+    PiuCommandIcons.apply(byId('songRush').parentElement,'rush',config.playback||1);
+    PiuCommandIcons.apply(document.querySelector('#performance .result-stage-break'),'stageBreak','OFF');
     PiuActiveModifiers.render(view.querySelector('.result-modifiers'),config,{tag:'div',exclude:['autoplay'],className:'active-command result-modifier'});
     byId('resultSaveError').hidden = !result.error; byId('resultSaveError').textContent = result.error || '';
     view.dataset.broken = String(broken);

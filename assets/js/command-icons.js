@@ -1,4 +1,4 @@
-/* Only map commands with an exact, implemented counterpart in the Phoenix icon set. */
+/* Prefer Phoenix command art; render missing labels over the supplied generic frame. */
 (function(root){
   'use strict';
   const base='assets/img/phx2/cmd_window/';
@@ -27,11 +27,23 @@
   }
   function apply(element,category,value){
     if(!element)return;
-    const path=source(category,value);
+    const exact=source(category,value);
+    const path=exact&&!failed.has(exact)?exact:base+'Generic.png';
+    const generic=path===base+'Generic.png';
     let image=element.querySelector(':scope>.command-icon-art');
-    if(!path||failed.has(path)){
+    let label=element.querySelector(':scope>.command-icon-label');
+    if(failed.has(path)){
+      label?.remove();element.classList.remove('has-generic-command-icon');
       image?.remove();element.classList.remove('has-command-icon');delete element.dataset.commandIcon;return;
     }
+    element.classList.toggle('has-generic-command-icon',generic);
+    if(generic){
+      if(!label){label=document.createElement('span');label.className='command-icon-label';label.setAttribute('aria-hidden','true');element.append(label);}
+      const parts=[...element.childNodes].filter(node=>node!==label&&node!==image)
+        .map(node=>node.textContent.trim()).filter(Boolean);
+      label.textContent=(parts.join(' ') || String(value ?? category)).replace(/[-_]/g,' ').toUpperCase();
+      label.dataset.length=label.textContent.length>12?'long':label.textContent.length>7?'medium':'short';
+    }else label?.remove();
     if(element.dataset.commandIcon===path&&image)return;
     for(const node of [...element.childNodes]){
       if(node.nodeType===3&&node.textContent.trim()){
@@ -42,7 +54,7 @@
     element.dataset.commandIcon=path;element.classList.add('has-command-icon');
     image.onerror=()=>{
       failed.add(path);
-      if(element.dataset.commandIcon===path){image.remove();element.classList.remove('has-command-icon');delete element.dataset.commandIcon;}
+      if(element.dataset.commandIcon===path){image.remove();delete element.dataset.commandIcon;apply(element,category,value);}
     };
     image.src=path;
   }

@@ -1,7 +1,20 @@
 {
-  "version": "0.8.126",
+  "version": "0.8.128",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Rótulos genéricos dos comandos",
+      "items": [
+        "Comandos sem arte própria usam Generic.png com texto branco em fonte pesada e inclinada, seguindo o visual Phoenix.",
+        "O mesmo acabamento aparece no Command Window, na seleção, na confirmação e nos resultados."
+      ]
+    },
+    {
+      "category": "Canais do Full Mode",
+      "items": [
+        "O canal Basic Mode não aparece mais na lista de canais do Full Mode."
+      ]
+    },
     {
       "category": "Ícones do Command Window",
       "items": [

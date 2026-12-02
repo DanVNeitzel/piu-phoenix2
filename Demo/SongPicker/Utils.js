@@ -959,7 +959,7 @@ async function readSongList() {
     holder.replaceChildren();
     holder.append(createFavoritesChannelLink());
     songsJson.children.forEach(function(stage, index) {
-      if(PiuLibrary.isSeries(stage))return;
+      if(PiuLibrary.isSeries(stage) || stage.channelId==='basic-mode' || stage.name?.trim().toLowerCase()==='basic mode')return;
       imageMusic = ''; imageChannel = stage.banner || '';
       const card = createListGroupLink(index, stage.name, channelSongCount(index), function() { change_stage(index); }, undefined, PiuLibrary.channelArtwork(stage));
       if(stage.channelId==='series-zone')card.dataset.channelGroup='series';
