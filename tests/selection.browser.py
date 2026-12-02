@@ -600,6 +600,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('PiuTitles.recalculate().length'),0)
         self.assertEqual(self.page.evaluate("Object.keys(localStorage).filter(k=>k.includes('piu_title_grant:single-intermediate-1:')).length"),1)
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
+        self.page.locator('#playerDetailsWindow [data-view="titles"]').click()
         self.page.locator('.pp-title-actions select').select_option('locked')
         expect(self.page.locator('.pp-title-card').filter(has_text='DOUBLE MASTER').get_by_role('button')).to_be_disabled()
         self.assertFalse(self.errors)
@@ -780,6 +781,94 @@ class SelectionBrowserTests(unittest.TestCase):
         }""", {'style':style,'touch':touch,'modifiers':modifiers})
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
+
+    def test_profile_titles_and_local_ranking_have_separate_tabs(self):
+        self.server.meter=10;self.load()
+        self.page.evaluate("""()=>{PiuProfiles.create('Jogador das abas',PiuProfiles.avatars[0]);const base=createSingleConfig().record;LocalRecords.merge(Array.from({length:50},(_,i)=>({...base,chart:i,score:1000000,combo:100,grade:'SSS+',date:new Date().toISOString()})));PiuTitles.recalculate();bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show();}""")
+        for width,height in [(1280,800),(390,844),(844,390)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.page.locator('#playerDetailsWindow [data-view="profile"]').click()
+            expect(self.page.locator('#playerDetailsWindow [data-view="profile"]')).to_have_attribute('aria-pressed','true')
+            expect(self.page.locator('#pumbility-goals')).to_be_visible()
+            expect(self.page.locator('.pp-titles,.pp-local-ranking')).to_have_count(0)
+            self.page.locator('#playerDetailsWindow [data-view="titles"]').click()
+            expect(self.page.locator('.pp-titles')).to_be_visible()
+            expect(self.page.locator('#pumbility-goals,.pp-local-ranking')).to_have_count(0)
+            expect(self.page.locator('#playerDetailsWindow [data-view="titles"]')).to_have_attribute('aria-pressed','true')
+            self.page.locator('#playerDetailsWindow [data-view="ranking"]').click()
+            expect(self.page.locator('.pp-local-ranking')).to_be_visible()
+            expect(self.page.locator('.pp-local-ranking')).to_contain_text('Jogador das abas')
+            expect(self.page.locator('.pp-titles,#pumbility-goals')).to_have_count(0)
+            self.page.locator('#playerDetailsWindow [data-view="history"]').click()
+            expect(self.page.locator('#historyModal')).to_be_visible()
+            self.page.locator('#historyModal [data-view="titles"]').click()
+            expect(self.page.locator('#playerDetailsWindow')).to_be_visible()
+            expect(self.page.locator('.pp-titles')).to_be_visible()
+            self.assertTrue(self.page.locator('#playerDetailsWindow .pp-tabs').evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+        self.page.locator('.pp-title-card button:not([disabled])').first.click()
+        self.assertNotEqual(self.page.evaluate('PiuTitles.equipped().id'),'beginner')
+        expect(self.page.locator('#playerDetailsWindow [data-view="titles"]')).to_have_attribute('aria-pressed','true')
+        self.page.evaluate("PiuProfiles.select('guest')")
+        expect(self.page.locator('#playerDetailsWindow [data-view="profile"]')).to_have_attribute('aria-pressed','true')
+        expect(self.page.locator('#playerDetailsWindow [data-view="titles"]')).to_be_disabled()
+        expect(self.page.locator('#playerDetailsWindow [data-view="ranking"]')).to_be_disabled()
+        expect(self.page.locator('.pp-titles,.pp-local-ranking')).to_have_count(0)
+        self.assertFalse(self.errors)
+
+    def test_pumbility_goals_and_game_shop_persist_and_are_isolated_by_profile(self):
+        self.load()
+        self.page.evaluate("""async()=>{
+          const profile=PiuProfiles.create('Loja e metas',PiuProfiles.avatars[0]);window.shopProfile=profile.id;
+          const config=createSingleConfig(),record={...config.record,score:900000,combo:90,grade:'A+',date:new Date().toISOString(),playback:1,passed:true};
+          LocalRecords.merge([record]);
+          const result={config:{profileId:profile.id,playback:1},passed:true,performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}};
+          await PiuShop.award({...result,playId:'ui-1'});await PiuShop.award({...result,playId:'ui-2'});
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show();
+        }""")
+        expect(self.page.locator('#pumbility-goals .goal-row')).not_to_have_count(0)
+        self.page.locator('#pumbility-goals .goal-row button').first.click()
+        expect(self.page.locator('#pumbility-goals .goal-active')).to_contain_text('SUA META')
+        goal=self.page.evaluate('PiuGoals.active()')
+        self.assertGreater(goal['targetScore'],goal['currentScore'])
+        self.page.locator('#open-game-shop').click()
+        expect(self.page.locator('#shop-balance')).to_contain_text('50 MOEDAS')
+        self.page.locator('[data-item="frame-neon"] button').click()
+        expect(self.page.locator('[data-item="frame-neon"] button')).to_have_text('Equipar')
+        expect(self.page.locator('#shop-balance')).to_contain_text('10 MOEDAS')
+        self.page.locator('[data-item="frame-neon"] button').click()
+        expect(self.page.locator('body')).to_have_attribute('data-shop-frame','frame-neon')
+        expect(self.page.locator('[data-item="theme-sunset"] button')).to_be_disabled()
+        self.page.locator('#game-shop [aria-label="Fechar Game Shop"]').click()
+        self.page.evaluate("""async()=>{const r={config:{profileId:PiuProfiles.current().id},passed:true,performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}};await PiuShop.award({...r,playId:'ui-3'});await PiuShop.award({...r,playId:'ui-4'});}""")
+        self.page.locator('#open-game-shop').click()
+        self.page.locator('[data-item="theme-circuit"] button').click()
+        expect(self.page.locator('[data-item="theme-circuit"] button')).to_have_text('Equipar')
+        self.page.locator('[data-item="theme-circuit"] button').click()
+        expect(self.page.locator('body')).to_have_attribute('data-shop-theme','theme-circuit')
+        self.page.locator('#game-shop .shop-reset').click()
+        expect(self.page.locator('body')).to_have_attribute('data-shop-frame','')
+        expect(self.page.locator('body')).to_have_attribute('data-shop-theme','')
+        self.page.locator('[data-item="frame-neon"] button').click()
+        self.page.locator('[data-item="theme-circuit"] button').click()
+        expect(self.page.locator('body')).to_have_attribute('data-shop-theme','theme-circuit')
+        self.page.locator('#game-shop [aria-label="Fechar Game Shop"]').click()
+        self.page.reload();self.page.wait_for_function('chart_level!==null')
+        self.page.locator('#arcade-insert').click();self.page.evaluate('loginContinue(false)')
+        expect(self.page.locator('body')).to_have_attribute('data-shop-frame','frame-neon')
+        self.assertEqual(self.page.evaluate('PiuShop.read().balance'),0)
+        expect(self.page.locator('body')).to_have_attribute('data-shop-theme','theme-circuit')
+        self.assertEqual(self.page.evaluate('PiuGoals.active().targetScore'),goal['targetScore'])
+        self.page.evaluate("""()=>{const active=PiuGoals.active(),records=LocalRecords.read();LocalRecords.merge(records.map(record=>LocalRecords.key(record)===active.key?{...record,score:active.targetScore}:record));bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show();}""")
+        expect(self.page.locator('#pumbility-goals .goal-active')).to_contain_text('META CONCLUÍDA!')
+        self.page.locator('#open-game-shop').click()
+        self.page.evaluate("PiuProfiles.create('Outro jogador',PiuProfiles.avatars[1])")
+        expect(self.page.locator('#game-shop')).to_be_hidden()
+        self.assertEqual(self.page.evaluate('PiuShop.read().balance'),0)
+        self.assertIsNone(self.page.evaluate('PiuGoals.active()'))
+        expect(self.page.locator('body')).to_have_attribute('data-shop-frame','')
+        self.page.evaluate("PiuProfiles.select('guest')")
+        expect(self.page.locator('#open-game-shop,#pumbility-goals')).to_have_count(0)
+        self.assertFalse(self.errors)
 
     def test_online_matching_carousel_confirmation_and_back_navigation(self):
         requests=[]
@@ -992,6 +1081,10 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_online_matching_connects_two_browsers_and_compares_results(self):
         self._exercise_online_match()
 
+    def test_online_rematch_reuses_webrtc_and_both_players_can_leave_after_second_round(self):
+        with self._signaling_service() as signaling_url:
+            self._exercise_online_match(signaling_url,with_rematch=True)
+
     def test_automatic_matching_connects_two_browsers_without_invitation_codes(self):
         with self._signaling_service() as signaling_url:
             self._exercise_online_match(signaling_url)
@@ -1039,7 +1132,7 @@ class SelectionBrowserTests(unittest.TestCase):
             except subprocess.TimeoutExpired:service.kill();service.wait(timeout=10)
             service.stdout.close();service.stderr.close()
 
-    def _exercise_online_match(self,signaling_url=None):
+    def _exercise_online_match(self,signaling_url=None,with_rematch=False):
         self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
         if signaling_url:self.context.add_init_script('window.PIU_ONLINE_SIGNALING_URL='+json.dumps(signaling_url))
         api_requests=[];signaling_requests=[]
@@ -1053,7 +1146,8 @@ class SelectionBrowserTests(unittest.TestCase):
             other.on('pageerror',lambda error:self.errors.append(str(error)))
             other.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
             other.on('request',lambda request:signaling_requests.append(request.url) if '/api/signaling/' in request.url else None)
-            for style,meter,mode,quitter in [('pump-single',10,'single',None),('pump-double',13,'double',None),('pump-single',10,'single',0),('pump-double',13,'double',1)]:
+            rounds=[('pump-single',10,'single',None)] if with_rematch else [('pump-single',10,'single',None),('pump-double',13,'double',None),('pump-single',10,'single',0),('pump-double',13,'double',1)]
+            for style,meter,mode,quitter in rounds:
                 self.server.difficulty_style=style;self.server.meter=meter
                 for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
                     page.goto(self.origin+'/index.html?library=local');page.wait_for_function('chart_level!==null')
@@ -1158,9 +1252,50 @@ class SelectionBrowserTests(unittest.TestCase):
                     expect(page.locator('#songSpeed')).to_have_text('730')
                     expect(page.locator('#resultNoteskin').locator('..')).to_be_visible()
                     expect(page.locator('#performance [data-active-modifier="vanish"]')).to_be_visible()
+                    if with_rematch:continue
                     page.locator('#resultNext').click();page.wait_for_function('!PiuOnlineResults.isActive() && PiuChannels.isMatchingPicker()')
                     expect(page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band',mode+':'+str(meter))
                     self.assertIsNone(page.evaluate('selsong'))
+                if with_rematch:
+                    for page in [self.page,other]:
+                        page.evaluate('window.firstPeer=PiuPeer.current();window.firstPC=firstPeer.pc')
+                        expect(page.locator('#online-rematch')).to_be_enabled()
+                    signal_count=len(signaling_requests)
+                    self.page.locator('#online-rematch').click()
+                    expect(other.locator('#online-rematch-status')).to_contain_text('O rival quer revanche')
+                    expect(self.page.locator('#online-game-frame')).to_have_count(0)
+                    other.locator('#online-rematch').click()
+                    second_games=[]
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-game-frame')).to_be_visible(timeout=20000)
+                        page.wait_for_function("document.querySelector('#online-game-frame')?.contentWindow.location.pathname.endsWith('/localStage.html')")
+                        game=page.frame(url=re.compile(r'localStage\.html'))
+                        game.wait_for_function("typeof engine!=='undefined' && engine?.song?.source",timeout=20000)
+                        game.wait_for_function("engine.song.readyToStart || document.querySelector('#start-game')",timeout=20000)
+                        if game.locator('#start-game').count():game.locator('#start-game').click()
+                        second_games.append(game)
+                        self.assertTrue(page.evaluate('PiuPeer.current()===firstPeer && PiuPeer.current().pc===firstPC'))
+                        self.assertEqual(game.evaluate('config.online.round'),2)
+                        self.assertEqual(game.evaluate('config.autoVelocity'),730)
+                        self.assertEqual(game.evaluate('config.bga'),'dark')
+                        self.assertTrue(game.evaluate('config.vanish && config.fd'))
+                        self.assertEqual(game.evaluate('config.online.matchId'),configs[0]['match'])
+                        self.assertNotEqual(game.evaluate('config.sscpath'),configs[0]['path'])
+                    for game in second_games:game.wait_for_function("!document.body.classList.contains('online-awaiting-start')",timeout=15000)
+                    second_games[0].evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=15;j.updateCombo(15);}")
+                    expect(second_games[1].locator('#online-game-status')).to_have_text('015',timeout=6000)
+                    for game in second_games:game.evaluate("void completeStage([{p:80,gr:20,go:0,b:0,m:0,maxCombo:100}])")
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-game-frame')).to_have_count(0,timeout=12000)
+                        expect(page.locator('#online-match-result')).to_have_text('EMPATE',timeout=12000)
+                        self.assertGreaterEqual(page.evaluate('PiuShop.read().balance'),40)
+                        expect(page.locator('#resultCoins')).to_be_visible()
+                    self.page.locator('#resultNext').click()
+                    expect(other.locator('#online-rematch-status')).to_contain_text('O rival saiu')
+                    expect(other.locator('#online-rematch')).to_be_disabled()
+                    other.locator('#resultNext').click()
+                    for page in [self.page,other]:page.wait_for_function('!PiuOnlineResults.isActive() && PiuChannels.isMatchingPicker()')
+                    self.assertEqual(len(signaling_requests),signal_count,'Rematch must preserve the original peer without a new search or signaling')
                 self.assertFalse(self.errors)
         self.assertEqual(api_requests,[], 'Pages invitation mode must never contact a matchmaking API')
         self.assertTrue(bool(signaling_requests)==bool(signaling_url))

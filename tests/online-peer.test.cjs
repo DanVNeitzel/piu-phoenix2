@@ -1,11 +1,38 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 require('../assets/js/online-connection.js');
-const {Match,encode,decode,performance}=require('../assets/js/online-peer.js');
+const {Match,Peer,encode,decode,performance}=require('../assets/js/online-peer.js');
 const host={name:'Ana',avatar:'assets/img/phx2/avatars/01.png'},guest={name:'Beto',avatar:'assets/img/phx2/avatars/02.png'};
 const chart={key:'library|song|0|pump-single|10',songKey:'song',chart:0,type:'pump-single',meter:10};
 const perfect={p:100,gr:0,go:0,b:0,m:0,maxCombo:100};
 function fixture(){let time=100000;const match=new Match('test','single:10',host,guest,[chart],[chart],()=>time);return {match,advance:ms=>time+=ms};}
+test('older peers can complete the first battle without advertising rematch support',()=>{
+  const peer=Object.assign(Object.create(Peer.prototype),{id:'legacy',band:'single:10',role:'host',player:host,offers:[chart],publish(){}});
+  peer.receive({type:'hello',band:'single:10',player:guest,offers:[chart]});
+  assert.equal(peer.match.snapshot('host').rematch.supported,false);
+  assert.equal(peer.match.status,'matched');assert.throws(()=>peer.match.action('host','rematch'));
+});
+test('rematch needs both players, reuses the connection and rejects messages from the old round',()=>{
+  let time=100000;const extra={...chart,key:'second',songKey:'second'};
+  const match=new Match('same-session','single:10',host,guest,[chart,extra],[chart,extra],()=>time);
+  assert.throws(()=>match.action('host','rematch'));
+  match.action('host','confirm');match.action('guest','confirm');
+  match.action('host','ready',{fingerprint:'a-b-10'});match.action('guest','ready',{fingerprint:'a-b-10'});time+=6001;
+  match.action('host','finish',{performance:perfect});match.action('guest','finish',{performance:perfect});
+  const first=match.choice.key;assert.equal(match.action('host','rematch').round,1);assert.equal(match.snapshot('guest').rematch.opponentRequested,true);
+  const next=match.action('guest','rematch');assert.equal(next.round,2);assert.equal(next.matchId,'same-session');assert.equal(next.status,'preparing');assert.notEqual(next.choice.key,first);
+  assert.equal(next.result,null);assert.equal(next.opponent.progress,null);assert.equal(next.startsAt,null);
+  for(const action of ['finish','progress','ready','leave'])assert.throws(()=>match.action('host',action,{round:1,performance:perfect,fingerprint:'a-b-10'}),/outra rodada/);
+  match.action('host','ready',{round:2,fingerprint:'a-b-10'});match.action('guest','ready',{round:2,fingerprint:'a-b-10'});time+=6001;
+  assert.equal(match.action('host','finish',{round:2,performance:perfect}).status,'playing');
+  assert.equal(match.action('guest','finish',{round:2,performance:perfect}).status,'finished');
+  match.action('host','decline-rematch',{round:2});assert.throws(()=>match.action('guest','rematch',{round:2}));
+});
+test('leaving the result before the rival finishes declines a future rematch without cancelling the battle',()=>{
+  const {match,advance}=fixture();match.action('host','confirm');match.action('guest','confirm');match.action('host','ready',{fingerprint:'a-b-10'});match.action('guest','ready',{fingerprint:'a-b-10'});advance(6001);
+  match.action('host','finish',{performance:perfect});match.action('host','decline-rematch');
+  const state=match.action('guest','finish',{performance:perfect});assert.equal(state.status,'finished');assert.equal(state.rematch.declined,true);assert.throws(()=>match.action('guest','rematch'));
+});
 test('manual codes round-trip safely and reject wrong role, band, identity and incomplete data',()=>{
   const value={v:1,kind:'offer',id:'12345678-1234-1234-1234-123456789abc',band:'single:10',sdp:'v=0\r\na=é\r\n'};
   const code=encode(value);assert.deepEqual(decode(code,'offer','single:10'),value);

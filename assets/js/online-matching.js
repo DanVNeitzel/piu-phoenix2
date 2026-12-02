@@ -111,7 +111,7 @@
     const scroll=PiuScroll.resolve(selsong,chart_level,1);
     Object.assign(config,{autoplay:false,playback:1,hj:false,randomNote:false,speed:scroll.speed,referenceBpm:scroll.referenceBpm});config.record.playback=1;
     const player=PiuProfiles.current();
-    config.online={transport:'webrtc',matchId:state.matchId,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar},player:{name:player.name,avatar:player.avatar},band:band.id};
+    config.online={transport:'webrtc',matchId:state.matchId,round:state.round||1,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar},player:{name:player.name,avatar:player.avatar},band:band.id};
     sessionStorage.setItem('piu_single_config',JSON.stringify(config));
     navigating=true;stopMusicPreview();resetAudio();dialog.close();
     gameFrame=document.createElement('iframe');gameFrame.id='online-game-frame';gameFrame.title='Gameplay da partida por convite';
@@ -220,7 +220,17 @@
     if(event.data.type==='piu-invite-result')receiveOfflineResult(event.data.result);
     else{resetSongSelection();PiuChannels.restoreChannels();const index=songsJson.children.findIndex(stage=>stage.channelId==='online-matching');PiuChannels.openMatching(index,band.id);}
   });
-  root.PiuOnline={open,showResult,isConcealing:()=>concealing};
+  async function startRematch(state){
+    if(!canAccess()||!connection||connection.closed||state.matchId!==connection.id||state.status!=='preparing'){
+      navigating=false;await cancel();
+      if(canAccess()){open(band.id);status('A conexão da revanche foi encerrada. Busque novamente.',true);}else selectChannel(true);
+      return;
+    }
+    const current=++generation;busy(true);navigating=true;matchState=state;
+    document.body.classList.add('matching-level-screen');dialog.dataset.phase='preparing';if(!dialog.open)dialog.showModal();
+    try{await prepare(state,current);}catch(error){navigating=false;await cancel();open(band.id);status(error.message,true);}
+  }
+  root.PiuOnline={open,showResult,startRematch,isConcealing:()=>concealing};
   root.addEventListener('piu-profile-changed',()=>{
     if(canAccess())return;
     if(dialog?.open)close();

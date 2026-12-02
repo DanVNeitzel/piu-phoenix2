@@ -40,14 +40,26 @@
       const a=offersForBand(band,hostOffers),b=new Map(offersForBand(band,guestOffers).map(value=>[value.key,JSON.stringify(value)]));
       const common=a.filter(value=>b.get(value.key)===JSON.stringify(value));
       if(!common.length)throw new Error('Vocês não têm um chart em comum nesta faixa e biblioteca.');
-      const random=new Uint32Array(1);root.crypto.getRandomValues(random);this.choice=common[random[0]%common.length];
+      this.common=common;this.choose();this.round=1;this.rematch=new Set();this.declined=new Set();this.rematchSupported=true;
       this.status='matched';this.accepted=new Set();this.ready=new Map();this.results={};this.progress={};this.startsAt=null;
     }
+    choose(){const choices=this.common.filter(c=>c.key!==this.choice?.key);const pool=choices.length?choices:this.common;const random=new Uint32Array(1);root.crypto.getRandomValues(random);this.choice=pool[random[0]%pool.length];}
     cancel(reason,loser=null){if(this.status==='finished'||this.status==='cancelled')return;this.status='cancelled';this.reason=reason;this.loser=loser;}
     action(role,action,data={}){
       if(!['host','guest'].includes(role))throw new Error('Jogador inválido.');
       if(action==='state')return this.snapshot(role);
-      if(action==='leave'){if(!this.results[role])this.cancel('Jogador saiu da partida.',role);return this.snapshot(role);}
+      if(data.round!==undefined&&data.round!==this.round||this.round>1&&data.round===undefined)throw new Error('Esta mensagem pertence a outra rodada.');
+      if(action==='leave'){if(!this.results[role])this.cancel('Jogador saiu da partida.',role);else this.declined.add(role);return this.snapshot(role);}
+      if(action==='decline-rematch'){
+        if(!this.results[role])throw new Error('Termine a partida primeiro.');
+        this.declined.add(role);return this.snapshot(role);
+      }
+      if(action==='rematch'){
+        if(!this.rematchSupported||this.status!=='finished'||this.declined.size)throw new Error('A revanche não está disponível.');
+        this.rematch.add(role);
+        if(this.rematch.size===2){this.choose();this.round++;this.status='preparing';this.accepted=new Set(['host','guest']);this.ready.clear();this.results={};this.progress={};this.startsAt=null;this.rematch.clear();this.declined.clear();}
+        return this.snapshot(role);
+      }
       if(action==='confirm'){
         if(!['matched','preparing'].includes(this.status))throw new Error('Partida indisponível.');
         this.accepted.add(role);if(this.accepted.size===2)this.status='preparing';
@@ -72,7 +84,7 @@
       const rival=other(role),own=this.results[role],peer=this.results[rival];let outcome=null;
       if(this.status==='finished')outcome=own.score===peer.score?'draw':own.score>peer.score?'win':'loss';
       else if(this.status==='cancelled'&&this.loser)outcome=this.loser===role?'forfeit':'opponent-left';
-      return {status:this.status,matchId:this.id,confirmed:this.accepted.has(role),startsAt:this.startsAt,
+      return {status:this.status,matchId:this.id,round:this.round,rematch:{supported:this.rematchSupported,requested:this.rematch.has(role),opponentRequested:this.rematch.has(rival),declined:this.declined.size>0},confirmed:this.accepted.has(role),startsAt:this.startsAt,
         ...(this.status==='matched'?{}:{choice:this.choice}),opponent:{...this.profiles[rival],confirmed:this.accepted.has(rival),progress:peer||this.progress[rival]||null,result:peer||null},result:own||null,outcome,reason:this.reason||null,serverNow:this.now()};
     }
   }
@@ -129,7 +141,7 @@
     }
     attach(channel){
       if(this.channel){channel.close();return;}this.channel=channel;
-      channel.onopen=()=>{this.lastSeen=Date.now();this.send({type:'hello',band:this.band,player:this.player,offers:this.offers}).catch(error=>this.disconnect(error.message));};
+      channel.onopen=()=>{this.lastSeen=Date.now();this.send({type:'hello',band:this.band,player:this.player,offers:this.offers,features:['rematch-v1']}).catch(error=>this.disconnect(error.message));};
       channel.onmessage=event=>{
         this.lastSeen=Date.now();
         try{
@@ -166,12 +178,13 @@
         this.remote={player:profile(message.player),offers:offersForBand(this.band,message.offers)};
         if(this.role==='host'&&!this.match){
           this.match=new Match(this.id,this.band,this.player,this.remote.player,this.offers,this.remote.offers);
+          this.match.rematchSupported=Array.isArray(message.features)&&message.features.includes('rematch-v1');
           this.publish();
         }
       }else if(message.type==='state'&&this.role==='guest'){
         if(message.value?.matchId!==this.id)throw new Error('Convite incompatível.');this.state=message.value;
       }else if(message.type==='rpc'&&this.role==='host'){
-        if(!Number.isInteger(message.id)||!['state','confirm','ready','progress','finish','leave'].includes(message.action))throw new Error('Comando inválido.');
+        if(!Number.isInteger(message.id)||!['state','confirm','ready','progress','finish','leave','rematch','decline-rematch'].includes(message.action))throw new Error('Comando inválido.');
         try{const value=this.match?this.match.action('guest',message.action,message.data):{status:'connecting',serverNow:Date.now()};this.send({type:'response',id:message.id,value}).catch(()=>{});if(message.action!=='state')this.publish();}
         catch(error){this.send({type:'response',id:message.id,error:error.message}).catch(()=>{});}
       }else if(message.type==='response'&&this.role==='guest'){
@@ -183,6 +196,7 @@
     }
     publish(){if(this.match)this.send({type:'state',value:this.match.snapshot('guest')}).catch(()=>{});}
     async request(action,data={}){
+      data={round:this.match?.round||this.state?.round||1,...data};
       if(this.closed){if(action==='state'&&this.state)return this.state;throw new Error('O convite foi desconectado.');}
       if(this.role==='host'){
         if(!this.match)return {status:'connecting',serverNow:Date.now()};

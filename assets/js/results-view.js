@@ -417,6 +417,7 @@
     animateNumbers(counters);
     view.tabIndex = -1; requestAnimationFrame(() => view.focus({preventScroll:true}));
     playTheme();
+    root.PiuFeaturePanels?.showReward(result);
     return result;
   }
   view.addEventListener('animationend',event=>{

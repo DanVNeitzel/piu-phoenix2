@@ -33,7 +33,7 @@
     try{if(root.frameElement?.id==='online-game-frame')owner=root.parent;}catch(_){}
     const peer=owner.PiuPeer?.current();
     if(!peer||peer.id!==online.matchId)throw new Error('A conexão do convite foi perdida. Volte à seleção e gere um novo convite.');
-    return peer;
+    return {get closed(){return peer.closed;},get clockOffset(){return peer.clockOffset;},now:()=>peer.now(),request:(action,data={})=>peer.request(action,{...data,round:online.round||1})};
   }
   root.PiuOnlineTransport={Connection,connect,bands,delay,endpoint,fingerprint};
 })(globalThis);

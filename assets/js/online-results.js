@@ -47,21 +47,48 @@
     byId('resultRetry').disabled=true;
     const panel=document.createElement('div');panel.id='online-battle-result';
     const verdict=document.createElement('p');verdict.id='online-match-result';verdict.setAttribute('role','status');verdict.setAttribute('aria-live','polite');panel.append(verdict);
+    const rematch=document.createElement('button');rematch.type='button';rematch.id='online-rematch';rematch.textContent='REVANCHE';rematch.hidden=online.transport!=='webrtc';rematch.disabled=true;
+    const rematchStatus=document.createElement('p');rematchStatus.id='online-rematch-status';rematchStatus.setAttribute('role','status');panel.append(rematch,rematchStatus);
     view.querySelector('.result-controls').prepend(panel);
     rival(online.opponentProfile||{name:online.opponent},result.onlineResult?.opponent?.result);
-    const connection=connect(online);
+    const connection=connect(online);let rematchSupported=false;
+    async function resume(state){
+      rematch.disabled=true;
+      if(!await PiuResults.fadeOut()||current!==version)return;
+      PiuResults.close();performanceSong.classList.remove('show');await root.PiuOnline.startRematch(state);
+    }
+    rematch.onclick=async()=>{rematch.disabled=true;try{await connection.request('rematch');rematchStatus.textContent='Revanche solicitada. Aguardando o rival…';}catch(error){rematchStatus.textContent=error.message;}};
     for(let attempts=0;attempts<240&&current===version&&panel.isConnected;attempts++){
       try{
         const state=await connection.request('state');if(current!==version)return;
+        if((state.round||1)>(online.round||1)){
+          await resume(state);return;
+        }
         rival(state.opponent||online.opponentProfile||{name:online.opponent},state.opponent?.result);
         verdict.textContent={win:'VIT\u00d3RIA',loss:'DERROTA',draw:'EMPATE','opponent-left':'OPONENTE DESCONECTADO',forfeit:'ABANDONO'}[state.outcome]||
           (state.status==='cancelled'?state.reason:'Aguardando o outro jogador terminar...');
-        if(['finished','cancelled'].includes(state.status))return;
+        if(online.transport==='webrtc'){
+          rematchSupported=state.rematch?.supported===true;
+          rematch.disabled=!rematchSupported||state.status!=='finished'||connection.closed||state.rematch?.requested||state.rematch?.declined;
+          rematchStatus.textContent=connection.closed?'O rival desconectou.':!rematchSupported?'Atualize o jogo nos dois navegadores para usar a revanche.':state.rematch?.declined?'O rival saiu da revanche.':state.rematch?.requested?'Revanche solicitada. Aguardando o rival…':state.rematch?.opponentRequested?'O rival quer revanche. Confirme para jogar novamente.':state.status==='finished'?'Os dois precisam confirmar a revanche.':'A revanche estará disponível quando os dois terminarem.';
+        }
+        if(state.status==='cancelled'||state.status==='finished'&&online.transport!=='webrtc')return;
       }catch(error){if(current===version)verdict.textContent='Resultado online indispon\u00edvel: '+error.message;return;}
       await delay(750);
     }
+    if(current===version&&panel.isConnected&&online.transport==='webrtc'){
+      rematch.disabled=true;rematchStatus.textContent='Prazo da revanche encerrado. Volte ao Online Matching para buscar novamente.';
+      if(rematchSupported){
+        try{await connection.request('decline-rematch');}
+        catch{const state=await connection.request('state').catch(()=>null);if(current===version&&state&&(state.round||1)>(online.round||1))await resume(state);}
+      }
+    }
   }
   async function returnToSelection(){
+    if(!active)return;
+    if(active.config.online.transport==='webrtc'){
+      try{const peer=root.PiuPeer.current(),state=await peer.request('state');await peer.request((state.round||1)>(active.config.online.round||1)||!state.rematch?.supported?'leave':'decline-rematch',{round:state.round||1});}catch{}
+    }
     if(!active||!await PiuResults.fadeOut())return;
     const band=active.config.online.band;
     await selectionReady;

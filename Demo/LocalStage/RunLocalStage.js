@@ -397,7 +397,7 @@ try {
             fpsCounter?.stop();
             const perf = performances[0], outcome = LocalRecords.evaluate(perf), points = outcome.score;
             const result = {...config.record, ...outcome, autoplay:config.autoplay === true, date:new Date().toISOString(), performance:{...perf}, config,
-                previousBest:null, newRecord:false};
+                previousBest:null, newRecord:false,playId:crypto.randomUUID?.()||'play-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};
             const {fast,onTime,late,totalMs} = noteTiming;
             const hits = fast + onTime + late;
             if (hits) result.noteTiming = {fast,onTime,late,averageMs:Math.round(totalMs/hits)};
@@ -423,6 +423,7 @@ try {
                     result.unlockedTitles=PiuTitles.recalculate();
                 }
             } catch (error) { result.error = 'Não foi possível salvar os dados locais: ' + error.message; }
+            try{if(!touchPreview)result.coins=await PiuShop.award(result);}catch(error){result.error=[result.error,'Não foi possível atualizar as moedas: '+error.message].filter(Boolean).join(' ');}
             if(onlineGame)result.onlineResult=await onlineGame.finish(perf);
             sessionStorage.removeItem('piu_single_config');
             if(config.online?.transport==='webrtc'&&parent!==window){parent.postMessage({type:'piu-invite-result',result},location.origin);return;}
