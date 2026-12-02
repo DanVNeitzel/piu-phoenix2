@@ -119,6 +119,7 @@
     byId('resultRetry').disabled=!retryConfig;
   }
   async function retry() {
+    if(root.PiuOnlineResults?.isActive()){await root.PiuOnlineResults.returnToSelection();return;}
     if(!retryConfig || !await fadeOut())return;
     try {
       sessionStorage.setItem('piu_single_config',JSON.stringify(retryConfig));
@@ -213,6 +214,7 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    root.PiuOnlineResults?.close();
     clearPromotion();
     retryConfig=null;enableActions();
     view.classList.remove('results-revealing','results-leaving','awards-pending','awards-ready');
@@ -220,6 +222,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    root.PiuOnlineResults?.close();
     clearPromotion();
     const config=incoming.config || {};
     view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';

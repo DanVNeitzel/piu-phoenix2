@@ -136,6 +136,7 @@ function receiveOfflineResult(result) {
     if(result.config.profileId)PiuProfiles.select(result.config.profileId);
     loginContinue(false); hideElements();
     infoPlay = PiuResults.show(result);
+    window.PiuOnline?.showResult(result);
     getInfoPlayer();
     PiuTitles.notify(result.unlockedTitles);
 }

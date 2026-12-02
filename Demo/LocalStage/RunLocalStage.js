@@ -22,6 +22,7 @@ let engine = null;
 let fpsCounter = null;
 let config = null;
 let finished = false;
+let onlineGame = null;
 let gameplayProtected = false;
 const touchPreview = new URLSearchParams(location.search).get('preview') === 'touchpad';
 const noteTimingLabel = document.getElementById('game-note-timing');
@@ -44,6 +45,7 @@ function revealGameScreen(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('stage-loading')));
 }
 function showStageLoadError(message){
+    onlineGame?.cancel();
     fpsCounter?.stop();
     gameplayProtected = false;
     document.documentElement.classList.remove('stage-loading');
@@ -139,6 +141,7 @@ function clearGameInput() {
     }
 }
 function pauseGame() {
+    if(config?.online){if(!finished&&!abandonDialog.open)abandonDialog.showModal();return;}
     if (finished || pauseDialog.open) return;
     if (engine) engine.paused = true;
     hideNoteTiming();
@@ -173,7 +176,7 @@ async function resumeGame() {
 }
 function leaveGame() {
     if (finished) return;
-    finished = true; clearGameInput();
+    finished = true; onlineGame?.leave(); clearGameInput();
     fpsCounter?.stop();
     if (touchPreview) {disposePreview();previewMessage({closed:true,saved:false});return;}
     if (engine) engine.paused = true;
@@ -209,11 +212,26 @@ window.addEventListener('keydown', event => {
 window.addEventListener('pagehide', () => {
     fpsCounter?.stop();
     disposePreview();
+    onlineGame?.leave();
     if (engine?.song?.context && engine.song.context.state !== 'closed') engine.song.context.close();
 });
 try {
     config = window.config || JSON.parse(sessionStorage.getItem(touchPreview ? 'piu_touch_preview_config' : 'piu_single_config') || 'null');
     if(config?.profileId)PiuProfiles.select(config.profileId);
+    if(config?.online){
+        config.autoplay=false;config.playback=1;config.hj=false;
+        onlineGame=PiuOnlineGame.mount(config,()=>{
+            const stage=engine?.stage?._playerStages[0];
+            return stage?{...stage.judgment.performance,currentCombo:stage.judgment.comboCount}:null;
+        },()=>{
+            const judgment=engine?.stage?._playerStages[0]?.judgment?.object;
+            if(!judgment)return null;
+            const point=judgment.localToWorld(new THREE.Vector3(0,-1.65,0)).project(engine.camera);
+            return {x:(point.x+1)*innerWidth/2,y:(1-point.y)*innerHeight/2};
+        });
+        document.getElementById('game-pause-button').setAttribute('aria-label','Sair da partida online');
+        document.getElementById('game-pause-button').textContent='SAIR';
+    }
     if (touchPreview) {
         document.body.classList.add('touch-preview');
         THREE.DefaultLoadingManager.onLoad = () => {PiuTouchEditor.refresh();previewMessage({ready:true});};
@@ -236,7 +254,11 @@ try {
                     if (finished) return;
                     if (engine.paused) {startWhenReady = start; await engine.song.context.suspend(); return;}
                     startWhenReady = null;
-                    engine.startPlayBack(new Date(Date.now() + 1500));
+                    if(onlineGame)revealGameScreen();
+                    const startDate=onlineGame?await onlineGame.waitReady():new Date(Date.now()+1500);
+                    if(finished)return;
+                    engine.startPlayBack(startDate);
+                    onlineGame?.scheduleReveal(startDate);
                     revealGameScreen();
                     gameStatus.textContent = '';
                     document.getElementById('start-game')?.remove();
@@ -252,7 +274,7 @@ try {
                     button.disabled = true;
                     start().catch(error => { showStageLoadError(error.message); button.disabled = false; });
                 });
-                document.body.append(button);
+                if(onlineGame)onlineGame.showStart(button);else document.body.append(button);
                 gameStatus.textContent = 'Tudo pronto. Toque em Iniciar partida.';
                 revealGameScreen();
             });
@@ -351,7 +373,7 @@ try {
             updateHudLayout();
             updateTouchLayout();
         });
-        engine.onStageCleared = completeStage = performances => {
+        engine.onStageCleared = completeStage = async performances => {
             if (finished) return;
             if (engine.paused) {pendingClear = performances; return;}
             finished = true;
@@ -385,6 +407,7 @@ try {
                     result.unlockedTitles=PiuTitles.recalculate();
                 }
             } catch (error) { result.error = 'Não foi possível salvar os dados locais: ' + error.message; }
+            if(onlineGame)result.onlineResult=await onlineGame.finish(perf);
             sessionStorage.removeItem('piu_single_config');
             try {
                 sessionStorage.setItem('piu_single_result', JSON.stringify(result));
@@ -397,7 +420,7 @@ try {
         if (touchPreview) {engine.performReady();engine.paused=true;}
         else engine.start();
         updateTouchLayout();
-        if (touchControls) PiuTouchEditor.init({
+        if (touchControls && !config.online) PiuTouchEditor.init({
             engine, input:touchControls, config, layout:updateTouchLayout,preview:touchPreview,
             pause:async()=>{if(!touchPreview){pauseGame();await pausePending;}},
             hidePause:()=>{if(pauseDialog.open)pauseDialog.close();},

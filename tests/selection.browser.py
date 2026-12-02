@@ -2,6 +2,7 @@
 import io
 import json
 import re
+import subprocess
 import time
 import unittest
 import wave
@@ -779,6 +780,199 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
 
+    def test_online_matching_carousel_confirmation_and_back_navigation(self):
+        requests=[]
+        self.page.on('request',lambda request:requests.append(request.url) if '/api/online/' in request.url else None)
+        for width,height in [(1280,800),(390,844),(844,390)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.load()
+            self.page.evaluate('selectChannel(true)')
+            for _ in range(20):
+                if self.page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
+                self.page.locator('#arrowChannelRight').click()
+            self.page.keyboard.press('Enter')
+            expect(self.page.locator('#stage [data-matching-band]')).to_have_count(16)
+            self.assertTrue(self.page.evaluate('PiuChannels.isMatchingPicker()'))
+            self.assertFalse(self.page.evaluate('PiuChannels.isRootPicker()'))
+            expect(self.page.locator('#desktop-channel')).to_have_text('ONLINE MATCHING')
+            expect(self.page.locator('#desktop-footer')).to_have_text('EVENT')
+            expect(self.page.locator('#matching-featured')).to_have_attribute('src','assets/img/phx2/online_matching/single/s_10_11.png')
+            expect(self.page.locator('#stage .channel-highlight .matching-card-caption')).to_have_text('001/016')
+            expect(self.page.locator('#matching-orbs .matching-current-orb')).to_have_text('??')
+            expect(self.page.locator('#desktop-return')).to_be_enabled()
+            expect(self.page.locator('#desktop-options [data-command-category="speed"]')).to_be_visible()
+            for key in 'zczczc':self.page.keyboard.press(key)
+            self.assertTrue(self.page.evaluate('PiuCommand.isOpen()'))
+            self.page.locator('#cw-choices .is-current').click()
+            self.page.keyboard.press('ArrowRight')
+            self.page.keyboard.press('s')
+            self.assertGreater(self.page.evaluate('PiuScroll.state().multiplier'),1)
+            self.page.evaluate('PiuCommand.close()')
+            self.assertTrue(self.page.evaluate('PiuChannels.isMatchingPicker()'))
+            for _ in range(8):self.page.keyboard.press('ArrowRight')
+            expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band','double:13')
+            self.page.keyboard.press('Enter')
+            expect(self.page.locator('#matching-level')).to_have_text('??')
+            expect(self.page.locator('#matching-mode')).to_have_text('DOUBLE')
+            expect(self.page.locator('#matching-banner')).to_have_attribute('src','assets/img/phx2/online_matching/double/d_13_14.png')
+            self.assertEqual(requests,[], 'confirmation must not start matchmaking before the player confirms')
+            self.page.keyboard.press('q')
+            expect(self.page.locator('#online-matching')).to_be_hidden()
+            expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band','double:13')
+            self.page.evaluate('selectionBack()')
+            self.assertTrue(self.page.evaluate('PiuChannels.isRootPicker()'))
+            expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-channel-id','online-matching')
+        self.assertFalse(self.errors)
+
+    def test_online_results_keep_normal_modifiers_and_restore_the_normal_result(self):
+        self.load()
+        state={'status':'finished','outcome':'win','opponent':{'name':'Rival Phoenix','avatar':'assets/img/phx2/avatars/02.png',
+          'result':{'p':90,'gr':0,'go':0,'b':0,'m':10,'maxCombo':90}}}
+        self.context.route('**/api/online/state',lambda route:route.fulfill(status=200,body=json.dumps(state),content_type='application/json'))
+        self.page.evaluate("""()=>{
+          PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true});
+          const config=createSingleConfig();
+          window.normalResultFixture={...config.record,config,performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100},score:1000000};
+          const online={server:location.origin,token:'fixture',band:'single:10',opponentProfile:{name:'Rival Phoenix',avatar:'assets/img/phx2/avatars/02.png'}};
+          const result={...normalResultFixture,config:{...config,online}};
+          PiuResults.show(result);PiuOnline.showResult(result);
+        }""")
+        expect(self.page.locator('#online-match-result')).to_contain_text('VIT\u00d3RIA')
+        for width,height in [(1280,800),(390,844),(844,390)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            expect(self.page.locator('#performance .result-stage')).to_be_visible()
+            expect(self.page.locator('#songSpeed')).to_have_text('730')
+            for selector in ['#songSpeed','#bgaStatus','#resultNoteskin']:
+                expect(self.page.locator(selector).locator('..')).to_be_visible()
+            expect(self.page.locator('#performance [data-active-modifier="vanish"]')).to_be_visible()
+            expect(self.page.locator('#performance [data-active-modifier="fd"]')).to_be_visible()
+            expect(self.page.locator('#resultBestScore')).to_have_text('0900000')
+            expect(self.page.locator('#resultBestPerfect')).to_have_text('090')
+            expect(self.page.locator('#resultBestMiss')).to_have_text('010')
+            if width<height:
+                expect(self.page.locator('#resultRivalSummary')).to_contain_text('Rival Phoenix')
+                expect(self.page.locator('.result-best-heading')).to_be_hidden()
+                self.page.locator('#performance').evaluate('node=>{node.scrollTop=node.scrollHeight}')
+                self.assertTrue(self.page.evaluate("""()=>{const grade=document.querySelector('#resultBestGrade').getBoundingClientRect(),footer=document.querySelector('.result-controls').getBoundingClientRect();return grade.top>=0&&grade.bottom<=footer.top;}"""))
+        self.page.evaluate('PiuResults.show(normalResultFixture);PiuResults.finishCount()')
+        self.assertFalse(self.page.evaluate('PiuOnlineResults.isActive()'))
+        expect(self.page.locator('.result-best-heading>strong')).to_have_text('PERSONAL BEST')
+        expect(self.page.locator('#resultRivalAvatar,#resultRivalSummary,#online-battle-result')).to_have_count(0)
+        expect(self.page.locator('#resultRetry')).to_be_visible()
+        self.assertFalse(self.errors)
+
+    def test_online_matching_connects_two_browsers_and_compares_results(self):
+        script="const s=require('./server/online-matching.cjs').createService({allowedOrigins:[process.argv[1]]});s.listen(0,'127.0.0.1',()=>console.log(s.address().port));"
+        service=subprocess.Popen(['node','-e',script,self.origin],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        try:
+            endpoint='http://127.0.0.1:'+service.stdout.readline().strip()
+            self.context.add_init_script('window.PIU_ONLINE_SERVER='+json.dumps(endpoint))
+            with self.browser.new_context(viewport={'width':390,'height':844}) as other_context:
+                other_context.add_init_script("sessionStorage.setItem('piu_full_mode','true')")
+                other_context.add_init_script('window.PIU_ONLINE_SERVER='+json.dumps(endpoint))
+                other_context.route('https://**/*',lambda route:route.abort())
+                other=other_context.new_page()
+                other.set_default_timeout(12000)
+                other.on('pageerror',lambda error:self.errors.append(str(error)))
+                for style,meter,mode in [('pump-single',10,'single'),('pump-double',13,'double')]:
+                    self.server.difficulty_style=style
+                    self.server.meter=meter
+                    for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
+                        page.goto(self.origin+'/index.html?library=local')
+                        page.wait_for_function('chart_level!==null')
+                        page.locator('#arcade-insert').click()
+                        page.evaluate("name=>{const profile=PiuProfiles.list().find(p=>p.name===name);if(profile)PiuProfiles.select(profile.id);else PiuProfiles.create(name,PiuProfiles.avatars[0]);loginContinue(false);}",name)
+                        page.evaluate('selectChannel(true)')
+                        for _ in range(20):
+                            if page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
+                            page.locator('#arrowChannelRight').click()
+                        page.locator('#stage [data-channel-id="online-matching"]').click()
+                        self.assertTrue(page.evaluate('PiuChannels.isMatchingPicker()'))
+                        expect(page.locator('#stage [data-matching-band]')).to_have_count(16)
+                        expect(page.locator('#online-matching')).to_be_hidden()
+                        for _ in range(20):
+                            if page.locator('#stage .channel-highlight').get_attribute('data-matching-band')==mode+':'+str(meter):break
+                            page.locator('#arrowChannelRight').click()
+                        page.locator('#stage .channel-highlight').click()
+                        expect(page.locator('#online-matching')).to_be_visible()
+                        expect(page.locator('#matching-level')).to_have_text('??')
+                        expect(page.locator('#matching-band')).to_contain_text(mode.upper())
+                        self.assertTrue(page.locator('#matching-banner').evaluate('async img=>{await img.decode();return img.naturalWidth>0}'))
+                        expect(page.locator('#matching-server')).to_have_count(0)
+                        page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true})")
+                        page.locator('#matching-search').click()
+                        if page==self.page:
+                            expect(page.locator('#matching-status')).to_contain_text('Procurando oponente',timeout=15000)
+                            expect(page.locator('#matching-level')).to_have_text('??')
+                            self.assertIn('index.html',page.url)
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=15000)
+                        expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
+                        expect(page.locator('#matching-confirm')).to_be_enabled()
+                        self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
+                        self.assertTrue(page.evaluate('actualMusic.paused'))
+                    self.page.locator('#matching-confirm').click()
+                    expect(self.page.locator('#matching-confirm')).to_be_disabled()
+                    self.assertIn('index.html',self.page.url)
+                    other.locator('#matching-confirm').click()
+                    for page in [self.page,other]:
+                        page.wait_for_url('**/localStage.html',timeout=25000)
+                        page.wait_for_function("typeof engine!=='undefined' && engine?.song?.source",timeout=25000)
+                        page.wait_for_function("engine.song.readyToStart || document.querySelector('#start-game')",timeout=25000)
+                        if page.locator('#start-game').count():page.locator('#start-game').click()
+                    for page in [self.page,other]:
+                        page.wait_for_function('engine.song.readyToStart',timeout=15000)
+                        self.assertFalse(page.evaluate('config.autoplay'))
+                        self.assertEqual(page.evaluate('config.playback'),1)
+                        self.assertEqual(page.evaluate('config.record.type'),style)
+                    configs=[page.evaluate('({chart:config.chartLevel,path:config.sscpath,match:config.online.matchId})') for page in [self.page,other]]
+                    self.assertEqual(configs[0],configs[1])
+                    starts=[page.evaluate('Date.now()+(engine.song.startTime+engine.song.delay-engine.song.context.currentTime)*1000') for page in [self.page,other]]
+                    self.assertLess(abs(starts[0]-starts[1]),300)
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-game-curtain')).to_be_visible()
+                    self.page.wait_for_timeout(7500)
+                    for page in [self.page,other]:
+                        expect(page.locator('#online-game-curtain')).to_have_count(0)
+                        expect(page.locator('#online-game-status')).to_have_text(re.compile(r'^\d{3,}$'))
+                        self.assertNotIn('pontos',page.locator('#online-game-status').inner_text())
+                    self.page.evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=12;j.updateCombo(12);}")
+                    expect(other.locator('#online-game-status')).to_have_text('012',timeout=6000)
+                    self.page.evaluate('engine.stage._playerStages[0].judgment.updateCombo(0)')
+                    expect(other.locator('#online-game-status')).to_have_text('000',timeout=6000)
+                    self.page.evaluate("void completeStage([{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}])")
+                    other.evaluate("void completeStage([{p:90,gr:0,go:0,b:0,m:10,maxCombo:90}])")
+                    for page,verdict in [(self.page,'VIT\u00d3RIA'),(other,'DERROTA')]:
+                        page.wait_for_url('**/index.html',timeout=15000)
+                        expect(page.locator('#online-match-result')).to_contain_text(verdict,timeout=15000)
+                        expect(page.locator('#online-battle-result')).to_be_visible()
+                        expect(page.locator('#performance .result-stage')).to_be_visible()
+                        expect(page.locator('.result-judgments tbody tr')).to_have_count(7)
+                        own=page==self.page
+                        expect(page.locator('#score')).to_have_text('1000000' if own else '0900000')
+                        expect(page.locator('#resultBestScore')).to_have_text('0900000' if own else '1000000')
+                        expect(page.locator('#perfect')).to_have_text('100' if own else '090')
+                        expect(page.locator('#resultBestMiss')).to_have_text('010' if own else '000')
+                        expect(page.locator('#gradeResult')).to_be_visible()
+                        expect(page.locator('#resultBestPlate')).to_be_visible()
+                        expect(page.locator('#songSpeed')).to_have_text('730')
+                        expect(page.locator('#resultSpeedKind')).to_have_text('AV')
+                        expect(page.locator('#songSpeed').locator('..')).to_be_visible()
+                        expect(page.locator('#resultNoteskin').locator('..')).to_be_visible()
+                        expect(page.locator('#bgaStatus').locator('..')).to_be_visible()
+                        expect(page.locator('#performance [data-active-modifier="vanish"]')).to_be_visible()
+                        expect(page.locator('#performance [data-active-modifier="fd"]')).to_be_visible()
+                        page.locator('#resultNext').click()
+                        page.wait_for_function('PiuChannels.isMatchingPicker()',timeout=15000)
+                        expect(page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band',mode+':'+str(meter))
+                        expect(page.locator('.blockSelectSong')).to_be_hidden()
+                        self.assertIsNone(page.evaluate('selsong'))
+                        self.assertTrue(page.evaluate('actualMusic.paused'))
+                    self.assertFalse(self.errors)
+        finally:
+            service.terminate()
+            service.communicate(timeout=10)
+
     def test_all_unmapped_noteskins_keep_their_cover_inside_the_generic_frame(self):
         self.load()
         skins=self.page.evaluate("""()=>[...document.querySelectorAll('.noteskin-option')]
@@ -1135,7 +1329,7 @@ class SelectionBrowserTests(unittest.TestCase):
         choices = self.page.locator('#mobile-command #cw-choices')
         self.assertEqual(choices.locator('button').count(), 3)
         choices.locator('.is-current').click()
-        choices.get_by_text('ON',exact=True).click()
+        choices.locator('[data-value="true"]').click()
         choices.locator('.is-current').click()
         self.assertTrue(self.page.evaluate('createSingleConfig().autoplay'))
         self.page.evaluate('PiuMobileCommand.close()')
@@ -2293,6 +2487,10 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.set_viewport_size({'width': width, 'height': height})
             for index in ['1', '2', '3', 'favorites']:
                 card = self.page.locator(f'#stage [data-idx="{index}"]')
+                # Browse into view before focusing: offscreen wheel cards are hidden.
+                for _ in range(20):
+                    if self.page.locator('#stage .channel-highlight').get_attribute('data-idx')==index:break
+                    self.page.locator('#arrowChannelRight').click()
                 # A disabled channel remains focusable to explain why it cannot open.
                 card.evaluate('element=>element.focus({preventScroll:true})')
                 expect(card).to_have_attribute('aria-disabled', 'true')

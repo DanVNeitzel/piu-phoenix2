@@ -633,6 +633,7 @@ function stopMusicPreview() {
 
 function previewMusic(path) {
   stopMusicPreview();
+  if(window.PiuOnline?.isConcealing())return;
   // Catalog loading alone must not start music on the opening or results screens.
   if (containerMobGame.classList.contains('hide') || blockSelectSong.classList.contains('hide') ||
       document.body.classList.contains('results-active')) return;
@@ -663,6 +664,7 @@ function openCoopSong(entry,chart){
 async function change_stage(i, selectedSong = 0, selection = null) {
   const stage = songsJson?.children[i];
   if (!stage || !channelSongCount(i)) return;
+  if(stage.channelId==='online-matching'){window.PiuChannels.openMatching(i);return;}
   resetSongSelection();
   document.querySelector('.favorite-unavailable')?.remove();
   localStorage.setItem('last_stage', i);
@@ -943,6 +945,9 @@ async function readSongList() {
       json = await response.json();
     }
     songsJson = json.children[0];
+    const matching=songsJson.children.find(stage=>stage.channelId==='online-matching'||stage.name?.trim().toLowerCase()==='online matching');
+    if(matching)matching.channelId='online-matching';
+    else songsJson.children.push({name:'ONLINE MATCHING',channelId:'online-matching',virtual:true,children:[]});
     if(PiuLibrary.seriesChannels(songsJson).length && !songsJson.children.some(stage=>stage.channelId==='series-zone')){
       songsJson.children.push({name:'SERIES ZONE',channelId:'series-zone',virtual:true,children:[]});
     }

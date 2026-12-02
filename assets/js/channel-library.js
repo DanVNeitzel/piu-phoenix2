@@ -128,6 +128,7 @@
     return mode && suffix ? 'difficulty-zone/' + mode + '/img/' + prefix + '_lv_' + suffix + '.' + format : null;
   }
   function songCount(stage,catalog) {
+    if(stage?.channelId==='online-matching' && catalog)return entries(catalog).length;
     if(stage?.channelId==='series-zone' && catalog){
       return new Set(seriesChannels(catalog).flatMap(({stage})=>(stage.children || []).map(songKey)).filter(Boolean)).size;
     }

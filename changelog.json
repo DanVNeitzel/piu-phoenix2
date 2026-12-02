@@ -1,7 +1,38 @@
 {
-  "version": "0.8.131",
-  "date": "2026-12-01",
+  "version": "0.8.135",
+  "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Apresentação do Online Matching",
+      "items": [
+        "A batalha reutiliza a tela de pontuação normal, preservando velocidade, BGA, noteskin, controles e modificadores utilizados, com os dados do rival no painel de comparação.",
+        "Endereço do servidor oculto e resolvido automaticamente, preservando a configuração da instalação.",
+        "Seleção com orb ?? e READY, busca SEARCHING e confirmação COMPLETE em painéis sobre a seleção, seguindo as referências."
+      ]
+    },
+    {
+      "category": "Fluxo e resultados da batalha online",
+      "items": [
+        "Resultado dedicado com seu score, grade e plate à esquerda, rival à direita e comparação de PERFECT, GREAT, GOOD, BAD, MISS e MAX COMBO.",
+        "Confirmar o resultado retorna à mesma faixa do Online Matching, sem selecionar nem reproduzir novamente a música jogada.",
+        "Command Window disponível antes da escolha da faixa, por ícones ou pela sequência Z C Z C Z C.",
+        "Busca com avatares, confirmação dos dois jogadores e música encoberta até o início da gameplay; durante a partida, aparece somente o combo atual do rival."
+      ]
+    },
+    {
+      "category": "Visual do Online Matching",
+      "items": [
+        "Removido o logo Phoenix 2 do canto superior direito da tela de Online Matching."
+      ]
+    },
+    {
+      "category": "Online Matching",
+      "items": [
+        "Seleção de Single e Double com banner ampliado, carrossel inferior, contador 001/016 e orb ?? conforme a referência; a modal confirma a busca por oponente.",
+        "Servidor Node.js local e configurável para partidas reais entre dois jogadores, com fila, chart em comum, início coordenado, pontuação parcial e resultado do confronto.",
+        "Cancelamento, detecção de desconexão e verificação de compatibilidade dos charts, com instruções para testar e configurar a rede."
+      ]
+    },
     {
       "category": "Ícones das noteskins",
       "items": [

@@ -87,9 +87,17 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Manifest e ícones para adicionar o aplicativo à tela inicial.
 - Aviso de nova versão nos menus de canais, músicas e níveis, com atualização que preserva os dados locais.
 
+## Online Matching
+
+O canal **ONLINE MATCHING** conecta dois jogadores reais por modo e faixa de nível, usando os banners de Single e Double. O Command Window permite ajustar os comandos antes da seleção. A busca apresenta os avatares e pede a confirmação dos dois jogadores; a música permanece surpresa até a gameplay, que mostra somente o combo do rival. O resultado usa a tela de pontuação normal com suas configurações e os dados do rival, retornando à faixa selecionada após confirmar. O endereço do servidor é resolvido automaticamente e fica oculto no fluxo do jogador.
+
+Para testar, com Node.js 20 ou superior, execute `iniciar-online.cmd` e abra **http://127.0.0.1:8766/** em duas sessões de navegador. Entre no Full Mode, escolha a mesma faixa no carrossel dos dois jogadores e confirme no orb **?? / READY**. O servidor é local e configurável; ainda não foi publicado na internet.
+
+Consulte [a configuração e os limites do Online Matching](docs/online-matching.md) para usar outros computadores, uma API em domínio separado ou a biblioteca local.
+
 ## Executar localmente
 
-O projeto é estático: não exige instalação de dependências nem compilação. No Windows, com Python 3 instalado, execute `iniciar-local.cmd` e mantenha a janela aberta enquanto joga. Também é possível executar na raiz:
+O jogo individual é estático: não exige instalação de dependências nem compilação. O Online Matching usa o servidor Node.js opcional descrito acima. No Windows, com Python 3 instalado, execute `iniciar-local.cmd` e mantenha a janela aberta enquanto joga. Também é possível executar na raiz:
 
 ```sh
 python -m http.server 8765 --bind 127.0.0.1

@@ -274,6 +274,7 @@ function loginContinue(startPreview = true) {
 }
 
 async function nextStage() {
+  if(window.PiuOnlineResults?.isActive()){await PiuOnlineResults.returnToSelection();return;}
   if(!await PiuResults.fadeOut())return;
   await selectionReady;
   PiuResults.close();
@@ -416,7 +417,7 @@ document.getElementById('stage').addEventListener('click',function(event){
   obj2.src='assets/sounds/PHOENIX_2_PRE_SELECT_MUSIC.mp3';
   obj2.volume=1;
   obj2.play().catch(function(){});
-  if(!window.PiuChannels?.isLevelPicker() && !event.target.closest('[data-level],[data-channel-group]'))choiceChannel();
+  if(!window.PiuChannels?.isLevelPicker() && !window.PiuChannels?.isMatchingPicker() && !event.target.closest('[data-level],[data-channel-group],[data-matching-band]'))choiceChannel();
 });
 
 $(".sound-confirm-pumpitup").click(function () {

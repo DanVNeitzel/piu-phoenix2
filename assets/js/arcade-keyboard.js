@@ -56,7 +56,7 @@
       clearTimeout(velocityTimer);velocityTimer=null;velocity='';
       if(scope==='channels'){
         moveChannel(key==='z'?-1:1);
-        if(!window.PiuChannels?.isLevelPicker()){navigation='';return;}
+        if(!window.PiuChannels?.isLevelPicker()&&!window.PiuChannels?.isMatchingPicker()){navigation='';return;}
       }else document.getElementById(key==='z'?'arrowSongLeft':'arrowSongRight').click();
       if(event.repeat)return;
       const now=performance.now();if(now-navigationTime>gap)navigation='';navigationTime=now;

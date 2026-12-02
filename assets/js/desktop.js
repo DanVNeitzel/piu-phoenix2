@@ -176,7 +176,7 @@
     PiuCommandIcons.apply(byId('desktop-bga').parentElement,'display',commands.bga);
     PiuCommandIcons.apply(byId('desktop-rush').parentElement,'rush',commands.playback);
     const channelName = currentChannel === 'favorites' ? 'FAVORITES' : songsJson?.children[stageIndex]?.name || 'CARREGANDO BIBLIOTECA';
-    byId('desktop-channel').textContent = window.PiuModes?.isBasic() ? 'BASIC MODE' :
+    byId('desktop-channel').textContent = window.PiuChannels?.isMatchingPicker() ? 'ONLINE MATCHING' : window.PiuModes?.isBasic() ? 'BASIC MODE' :
       channelName.replace(/^\d+\s*-\s*/, '') + (channelChartFilter?.level ? ' · LV. ' + channelChartFilter.level : '');
     byId('desktop-channel').title = byId('desktop-channel').textContent;
   }
@@ -188,7 +188,7 @@
     const channelList = document.body.classList.contains('desktop-channel-select');
     const backDisabled=lobby && !!window.PiuChannels?.isRootPicker();
     const backLabel=window.PiuModes?.isBasic()?'Desbloquear Full Mode':backDisabled?'Voltar indisponível: selecione um canal':
-      window.PiuChannels?.isLevelPicker() || window.PiuChannels?.isSeriesPicker()?'Voltar aos canais':
+      window.PiuChannels?.isLevelPicker() || window.PiuChannels?.isSeriesPicker() || window.PiuChannels?.isMatchingPicker()?'Voltar aos canais':
       channelChartFilter?.type && !channelList?'Voltar aos níveis':
       currentChannel!=='favorites' && PiuLibrary.isSeries(songsJson?.children[stageIndex]) && !channelList?'Voltar às séries':channelList?'Voltar às músicas':'Selecionar canal';
     ['desktop-return','desktop-channels-right','btnAllChannels'].forEach(id=>{

@@ -8,13 +8,13 @@
   description.setAttribute('aria-live','polite');
   wheel.after(description);
   let selected=null,opened=false,pointer=null,ignoreClickUntil=0;
-  let levelMode=false,seriesMode=false,channelNodes=[],levelStage=null;
+  let levelMode=false,seriesMode=false,matchingMode=false,matchingStage=null,matchingFooter='',channelNodes=[],levelStage=null;
   let availabilityVersion=0;
   const cards=()=>[...wheel.querySelectorAll('.listSong')];
   const visible=()=>!blockSelectChannel.classList.contains('hide');
   function title(card){return card.title || card.querySelector('.song-card-caption')?.textContent || 'FAVORITES';}
   function artwork(card){
-    if(card.dataset.level)return;
+    if(card.dataset.level || card.dataset.matchingBand)return;
     const name=title(card).toUpperCase();
     if(card.dataset.idx==='favorites')return;
     const series=[[/PHOENIX\s*2/,'Phoenix2'],[/PHOENIX/,'Phoenix'],[/PRIME\s*2/,'Prime2'],[/PRIME/,'Prime'],[/XX/,'XX'],[/FIESTA/,'Fiesta_to_fiesta2'],[/NX/,'NX_to_NXA'],[/1ST|PERF|EXTRA|PREX|EXCEED|ZERO/,'1st_to_ZERO']];
@@ -80,10 +80,10 @@
       let offset=i-index;
       if(offset>list.length/2)offset-=list.length;
       if(offset< -list.length/2)offset+=list.length;
-      const distance=Math.abs(offset),hidden=distance>2;
+      const distance=Math.abs(offset),hidden=distance>(matchingMode?3:2);
       card.style.setProperty('--channel-offset',offset);
-      card.style.setProperty('--channel-scale',distance===0?'1.2':distance===1?'.83':'.64');
-      card.style.setProperty('--channel-opacity',hidden?'0':distance===0?'1':distance===1?'.82':'.35');
+      card.style.setProperty('--channel-scale',matchingMode?(distance===0?'1.07':distance===1?'.94':distance===2?'.90':'.86'):(distance===0?'1.2':distance===1?'.83':'.64'));
+      card.style.setProperty('--channel-opacity',hidden?'0':matchingMode?'1':distance===0?'1':distance===1?'.82':'.35');
       card.style.zIndex=String(10-Math.min(distance,9));
       card.classList.toggle('channel-highlight',card===selected);
       card.classList.toggle('channel-offscreen',hidden);
@@ -94,11 +94,25 @@
       updateLock(card);
     });
     if(heading)heading.textContent=levelMode?'DIFFICULTY ZONE '+channelChartFilter.label:
-      seriesMode?'SERIES ZONE · '+title(selected):title(selected).replace(/^\d+[- ]*/, '');
+      matchingMode?'ONLINE MATCHING '+title(selected):seriesMode?'SERIES ZONE · '+title(selected):title(selected).replace(/^\d+[- ]*/, '');
     if(levelMode){
       const status=selected.dataset.availability;
       const detail=status==='empty'?'BLOQUEADO · SEM MÚSICAS':status==='loading'?'VERIFICANDO MÚSICAS…':status==='error'?'FALHA NA CONSULTA · CONFIRME PARA TENTAR NOVAMENTE':selected.dataset.songCount+' músicas · S / ENTER PARA CONFIRMAR';
       description.textContent=channelChartFilter.label+' · NÍVEL '+selected.dataset.level+' · '+detail;
+      wheel.scrollLeft=0;return;
+    }
+    if(matchingMode){
+      const band=PiuOnlineTransport.bands.find(item=>item.id===selected.dataset.matchingBand);
+      const featured=document.getElementById('matching-featured');
+      if(featured&&band){
+        if(featured.getAttribute('src')!==band.image)featured.src=band.image;
+        featured.alt=band.label;
+        document.getElementById('matching-orbs').dataset.mode=band.mode;
+      }
+      list.forEach((card,i)=>{const label=card.querySelector('.matching-card-caption');if(label)label.textContent=card===selected?String(i+1).padStart(3,'0')+'/'+String(list.length).padStart(3,'0'):'???';});
+      description.textContent=title(selected)+' \u00b7 S / ENTER PARA CONFIRMAR';
+      const footer=document.getElementById('desktop-footer');
+      if(footer)footer.textContent='EVENT';
       wheel.scrollLeft=0;return;
     }
     const count=channelSongCount(selected.dataset.idx);
@@ -124,26 +138,28 @@
     const list=cards();
     selected=levelMode?list.find(card=>card.dataset.level===String(channelChartFilter?.level || 1)) || list[0]:
       list.find(card=>card.classList.contains('active')) || list[0] || null;
-    if(!levelMode && currentChannel==='favorites')selected=list.find(card=>card.dataset.idx==='favorites') || selected;
+    if(!levelMode && !matchingMode && currentChannel==='favorites')selected=list.find(card=>card.dataset.idx==='favorites') || selected;
     opened=true;wheel.classList.add('channel-wheel-opening');render();
     selected?.focus({preventScroll:true});
     document.dispatchEvent(new CustomEvent('piu:channelview'));
   }
   function restoreChannels(){
-    if(!levelMode && !seriesMode)return;
+    if(!levelMode && !seriesMode && !matchingMode)return;
+    const previousMatching=matchingMode,previousMatchingStage=matchingStage;
+    if(previousMatching&&document.getElementById('desktop-footer'))document.getElementById('desktop-footer').textContent=matchingFooter;
     availabilityVersion++;difficultySelectionVersion++;
-    wheel.replaceChildren(...channelNodes);channelNodes=[];levelMode=false;seriesMode=false;levelStage=null;
-    document.body.classList.remove('difficulty-level-select','series-channel-select');
-    const activeStage=PiuLibrary.isSeries(songsJson?.children[stageIndex])?
+    wheel.replaceChildren(...channelNodes);channelNodes=[];levelMode=false;seriesMode=false;matchingMode=false;matchingStage=null;levelStage=null;
+    document.body.classList.remove('difficulty-level-select','series-channel-select','matching-channel-select');
+    const activeStage=previousMatching?previousMatchingStage:PiuLibrary.isSeries(songsJson?.children[stageIndex])?
       songsJson.children.findIndex(stage=>stage.channelId==='series-zone'):stageIndex;
-    cards().forEach(card=>card.classList.toggle('active',currentChannel==='favorites'?
+    cards().forEach(card=>card.classList.toggle('active',!previousMatching&&currentChannel==='favorites'?
       card.dataset.idx==='favorites':card.dataset.idx===String(activeStage)));
     selected=null;opened=false;ignoreClickUntil=0;pointer=null;
     document.dispatchEvent(new CustomEvent('piu:channelview'));
   }
   function openLevels(){
     if(!channelChartFilter?.type)return;
-    if(seriesMode)restoreChannels();
+    if(seriesMode || matchingMode)restoreChannels();
     if(levelMode && levelStage!==stageIndex)restoreChannels();
     resetSongSelection();
     if(!levelMode){
@@ -183,7 +199,7 @@
     ignoreClickUntil=0;pointer=null;open();verifyLevels();
   }
   function openSeries(){
-    if(levelMode)restoreChannels();
+    if(levelMode || matchingMode)restoreChannels();
     if(!seriesMode){
       channelNodes=[...wheel.children];seriesMode=true;
       const nodes=PiuLibrary.seriesChannels(songsJson).map(({stage,index,label})=>{
@@ -199,7 +215,37 @@
     channelMusic.src='assets/sounds/PHOENIX_2_CHANNEL_THEME.mp3';channelMusic.play().catch(()=>{});
     ignoreClickUntil=0;pointer=null;open();
   }
+  function openMatching(index,selectedBand=null){
+    if(levelMode || seriesMode)restoreChannels();
+    if(!matchingMode){
+      channelNodes=[...wheel.children];matchingMode=true;matchingStage=index;
+      matchingFooter=document.getElementById('desktop-footer')?.textContent||'';
+      imageMusic='';imageChannel='';
+      const nodes=PiuOnlineTransport.bands.map((band,i)=>{
+        const card=createListGroupLink(index,band.label,channelSongCount(index),()=>PiuOnline.open(band.id),undefined,band.image);
+        card.dataset.matchingBand=band.id;
+        const caption=document.createElement('span');caption.className='matching-card-caption';caption.textContent='???';card.append(caption);
+        if(selectedBand?band.id===selectedBand:i===0)card.classList.add('active');
+        return card;
+      });
+      wheel.replaceChildren(...nodes);
+    }
+    if(!document.getElementById('matching-scene')){
+      const scene=document.createElement('div');scene.id='matching-scene';
+      const featured=document.createElement('img');featured.id='matching-featured';featured.alt='';scene.append(featured);
+      const orbs=document.createElement('div');orbs.id='matching-orbs';orbs.setAttribute('aria-label','N\u00edvel desconhecido');
+      for(let i=0;i<16;i++){const orb=document.createElement('span');if(i===0){orb.className='matching-current-orb';orb.textContent='??';}else orb.setAttribute('aria-hidden','true');orbs.append(orb);}
+      scene.append(orbs);document.querySelector('.blockSelectChannel').append(scene);
+    }
+    if(selectedBand)cards().forEach(card=>card.classList.toggle('active',card.dataset.matchingBand===selectedBand));
+    document.body.classList.add('matching-channel-select');
+    stopMusicPreview();resetAudio();
+    blockSelectSong.classList.add('hide');btnSelectMusic.classList.add('hide');blockSelectChannel.classList.remove('hide');
+    channelMusic.src='assets/sounds/PHOENIX_2_CHANNEL_THEME.mp3';channelMusic.play().catch(()=>{});
+    ignoreClickUntil=0;pointer=null;opened=false;selected=null;open();
+  }
   function back(){
+    if(matchingMode && visible()){selectChannel(true);return true;}
     if(seriesMode && visible()){selectChannel(true);return true;}
     if(levelMode && visible()){selectChannel(true);return true;}
     if(channelChartFilter?.type && currentChannel!=='favorites' && !blockSelectSong.classList.contains('hide')){
@@ -270,5 +316,5 @@
     if(visible() && !opened)open();
     if(!visible()){opened=false;wheel.classList.remove('channel-wheel-opening');}
   }).observe(blockSelectChannel,{attributes:true,attributeFilter:['class']});
-  root.PiuChannels={open,move,openLevels,openSeries,restoreChannels,back,isLevelPicker:()=>levelMode&&visible(),isSeriesPicker:()=>seriesMode&&visible(),isRootPicker:()=>visible()&&!levelMode&&!seriesMode};
+  root.PiuChannels={open,move,openLevels,openSeries,openMatching,restoreChannels,back,isMatchingPicker:()=>matchingMode&&visible(),isLevelPicker:()=>levelMode&&visible(),isSeriesPicker:()=>seriesMode&&visible(),isRootPicker:()=>visible()&&!levelMode&&!seriesMode&&!matchingMode};
 })(globalThis);
