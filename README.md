@@ -89,11 +89,11 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 
 ## Online Matching
 
-O canal **ONLINE MATCHING** oferece partidas por convite com conexão direta WebRTC, compatíveis com o **GitHub Pages**, sem servidor Node.js de partidas. Os jogadores escolhem a mesma faixa de Single ou Double e trocam manualmente um código de convite e um código de resposta. Após os dois confirmarem, a música permanece surpresa até a gameplay, que mostra o combo do rival. O resultado mantém a tela de pontuação normal, suas configurações e os dados do outro jogador.
+O canal **ONLINE MATCHING** oferece busca automática de jogadores e gameplay via **WebRTC**, mantendo o site no **GitHub Pages**. Um serviço separado encontra jogadores na mesma faixa de Single ou Double com charts em comum e troca os dados iniciais de conexão. Confirmação, sorteio, combos e resultados seguem diretamente entre os navegadores. O endereço do serviço é configurado na instalação, sem aparecer para os jogadores.
 
-No orb **?? / READY**, o criador escolhe **CRIAR CONVITE** e envia o código ao amigo. O amigo usa **ENTRAR COM CONVITE**, gera a resposta e a devolve. O criador aplica essa resposta e os dois confirmam a partida. Mantenham a página aberta durante o confronto. O modo usa STUN para auxiliar a conexão; redes que exigem relay TURN podem não conectar.
+No orb **?? / READY**, confirme para buscar outro jogador: **SEARCHING → COMPLETE → confirmação dos dois → contagem com banner → gameplay**. O resultado mantém a tela de pontuação normal, suas configurações e os dados do rival. A alternativa **JOGAR POR CONVITE** continua disponível sem o serviço de fila. O modo usa STUN; redes que exigem relay TURN podem não conectar.
 
-Consulte [as instruções e os limites das partidas por convite](docs/online-matching.md).
+Para testar a busca localmente, execute `iniciar-online.cmd` e abra `http://127.0.0.1:8766/` em dois navegadores. Para uso público no Pages, publique o serviço Node.js e configure sua origem HTTPS em `assets/js/online-config.js`. Consulte [as instruções de configuração, hospedagem e testes](docs/online-matching.md).
 
 ## Executar localmente
 

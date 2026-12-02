@@ -2,9 +2,11 @@
 import io
 import json
 import re
+import subprocess
 import time
 import unittest
 import wave
+from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -864,7 +866,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
         self.server.meter=10;self.load()
         self.page.evaluate("PiuChannels.openMatching(songsJson.children.findIndex(s=>s.channelId==='online-matching'));PiuOnline.open('single:10')")
-        self.page.locator('#matching-search').click();self.page.locator('#invite-join').click()
+        self.page.locator('#matching-invitation').click();self.page.locator('#invite-join').click()
         expect(self.page.locator('#invite-apply')).to_be_visible()
         self.page.locator('#invite-input').fill('invalid invitation')
         self.page.locator('#invite-apply').click()
@@ -875,7 +877,7 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#online-matching')).to_be_hidden()
         self.assertTrue(self.page.evaluate('PiuChannels.isMatchingPicker()'))
         self.page.evaluate("PiuOnline.open('single:10')")
-        self.page.locator('#matching-search').click();self.page.locator('#invite-create').click()
+        self.page.locator('#matching-invitation').click();self.page.locator('#invite-create').click()
         self.page.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
         expect(self.page.locator('#invite-output')).to_have_attribute('readonly','')
         self.page.locator('#matching-close').click()
@@ -907,15 +909,68 @@ class SelectionBrowserTests(unittest.TestCase):
         self.assertFalse(self.errors)
 
     def test_online_matching_connects_two_browsers_and_compares_results(self):
+        self._exercise_online_match()
+
+    def test_automatic_matching_connects_two_browsers_without_invitation_codes(self):
+        with self._signaling_service() as signaling_url:
+            self._exercise_online_match(signaling_url)
+
+    def test_automatic_matching_errors_cancel_and_retry(self):
+        with self._signaling_service() as signaling_url:
+            self.server.difficulty_style='pump-single';self.server.meter=10
+            self.load();self.page.evaluate("PiuOnline.open('single:10')")
+            self.page.evaluate("window.PIU_ONLINE_SIGNALING_URL=''")
+            self.page.locator('#matching-search').click()
+            expect(self.page.locator('#matching-status')).to_have_attribute('data-error','true')
+            expect(self.page.locator('#matching-invitation')).to_be_visible()
+            expect(self.page.locator('#matching-search')).to_be_enabled()
+            self.page.evaluate('url=>window.PIU_ONLINE_SIGNALING_URL=url',signaling_url)
+            with self.page.expect_response(lambda response:response.url.endswith('/api/signaling/session')) as joined:
+                self.page.locator('#matching-search').click()
+            token=joined.value.json()['token']
+            expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
+            expect(self.page.locator('#matching-phase-label')).to_have_text('SEARCHING')
+            with self.page.expect_response(lambda response:response.url.endswith('/api/signaling/leave')):
+                self.page.locator('#matching-close').click()
+            expired=self.context.request.get(signaling_url+'/api/signaling/state',headers={'Authorization':'Bearer '+token})
+            self.assertEqual(expired.status,401)
+            self.page.evaluate("PiuOnline.open('single:10');window.PIU_ONLINE_SIGNALING_URL='http://127.0.0.1:1'")
+            self.page.locator('#matching-search').click()
+            expect(self.page.locator('#matching-status')).to_have_attribute('data-error','true',timeout=15000)
+            expect(self.page.locator('#matching-status')).to_contain_text('Não foi possível acessar')
+            expect(self.page.locator('#matching-search')).to_be_enabled()
+            expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','select')
+            self.assertNotIn(signaling_url,self.page.locator('#online-matching').inner_text())
+            self.assertFalse(self.errors)
+
+    @contextmanager
+    def _signaling_service(self):
+        script="const s=require('./server/online-signaling.cjs').createSignalingService({allowedOrigins:[process.argv[1]]});s.listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+s.address().port));"
+        service=subprocess.Popen(['node','-e',script,self.origin],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        try:
+            signaling_url=service.stdout.readline().strip()
+            self.assertRegex(signaling_url,r'^http://127\.0\.0\.1:\d+$')
+            yield signaling_url
+        finally:
+            service.terminate()
+            try:service.wait(timeout=10)
+            except subprocess.TimeoutExpired:service.kill();service.wait(timeout=10)
+            service.stdout.close();service.stderr.close()
+
+    def _exercise_online_match(self,signaling_url=None):
         self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
-        api_requests=[]
+        if signaling_url:self.context.add_init_script('window.PIU_ONLINE_SIGNALING_URL='+json.dumps(signaling_url))
+        api_requests=[];signaling_requests=[]
         self.page.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
+        self.page.on('request',lambda request:signaling_requests.append(request.url) if '/api/signaling/' in request.url else None)
         with self.browser.new_context(viewport={'width':390,'height':844}) as other_context:
             other_context.add_init_script("sessionStorage.setItem('piu_full_mode','true');window.PIU_WEBRTC_ICE_SERVERS=[]")
+            if signaling_url:other_context.add_init_script('window.PIU_ONLINE_SIGNALING_URL='+json.dumps(signaling_url))
             other_context.route('https://**/*',lambda route:route.abort())
             other=other_context.new_page();other.set_default_timeout(15000)
             other.on('pageerror',lambda error:self.errors.append(str(error)))
             other.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
+            other.on('request',lambda request:signaling_requests.append(request.url) if '/api/signaling/' in request.url else None)
             for style,meter,mode,quitter in [('pump-single',10,'single',None),('pump-double',13,'double',None),('pump-single',10,'single',0),('pump-double',13,'double',1)]:
                 self.server.difficulty_style=style;self.server.meter=meter
                 for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
@@ -937,15 +992,17 @@ class SelectionBrowserTests(unittest.TestCase):
                     expect(page.locator('#arrowChannelRight')).to_be_hidden()
                     self.assertEqual(page.locator('#matching-search').evaluate("e=>getComputedStyle(e).outlineStyle"),'none')
                     page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true})")
-                    page.locator('#matching-search').click()
-                self.page.locator('#invite-create').click()
-                self.page.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
-                offer=self.page.locator('#invite-output').input_value()
-                other.locator('#invite-join').click();expect(other.locator('#invite-apply')).to_be_visible()
-                other.locator('#invite-input').fill(offer);other.locator('#invite-apply').click()
-                other.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
-                answer=other.locator('#invite-output').input_value()
-                self.page.locator('#invite-input').fill(answer);self.page.locator('#invite-apply').click()
+                    page.locator('#matching-search' if signaling_url else '#matching-invitation').click()
+                    if signaling_url:expect(page.locator('#matching-invite')).to_be_hidden()
+                if not signaling_url:
+                    self.page.locator('#invite-create').click()
+                    self.page.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
+                    offer=self.page.locator('#invite-output').input_value()
+                    other.locator('#invite-join').click();expect(other.locator('#invite-apply')).to_be_visible()
+                    other.locator('#invite-input').fill(offer);other.locator('#invite-apply').click()
+                    other.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
+                    answer=other.locator('#invite-output').input_value()
+                    self.page.locator('#invite-input').fill(answer);self.page.locator('#invite-apply').click()
                 for page in [self.page,other]:
                     expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=30000)
                     expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
@@ -978,7 +1035,9 @@ class SelectionBrowserTests(unittest.TestCase):
                 for game in games:
                     expect(game.locator('#online-game-curtain')).to_have_attribute('data-phase','countdown')
                     self.assertTrue(game.evaluate("getComputedStyle(document.getElementById('online-game-curtain')).backgroundImage.includes(config.record.banner_path)"))
+                signal_count=len(signaling_requests)
                 self.page.wait_for_timeout(8500)
+                if signaling_url:self.assertEqual(len(signaling_requests),signal_count,'Gameplay must use WebRTC without polling the signaling server')
                 for game in games:expect(game.locator('#online-game-curtain')).to_have_count(0)
                 if quitter is not None:
                     game=games[quitter];rival=games[1-quitter]
@@ -1022,6 +1081,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertIsNone(page.evaluate('selsong'))
                 self.assertFalse(self.errors)
         self.assertEqual(api_requests,[], 'Pages invitation mode must never contact a matchmaking API')
+        self.assertTrue(bool(signaling_requests)==bool(signaling_url))
 
     def test_all_unmapped_noteskins_keep_their_cover_inside_the_generic_frame(self):
         self.load()

@@ -153,4 +153,4 @@ if(require.main===module){
   const allowedOrigins=(process.env.PIU_ONLINE_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
   createService({allowedOrigins}).listen(port,host,()=>console.log(`PIUWeb Online Matching: http://${host}:${port}/`));
 }
-module.exports={createService};
+module.exports={createService,serveStatic};

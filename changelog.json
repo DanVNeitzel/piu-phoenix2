@@ -1,7 +1,15 @@
 {
-  "version": "0.8.139",
+  "version": "0.8.140",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Busca automática com WebRTC",
+      "items": [
+        "Fila pública por faixa e charts em comum, com troca automática da sinalização e gameplay preservada via WebRTC.",
+        "SEARCHING e COMPLETE sem copiar códigos, com configuração oculta do serviço e modo por convite mantido como alternativa.",
+        "Serviço Node.js configurável, cancelamento e expiração da fila, Docker e instruções de hospedagem; testes reais com dois navegadores em origens distintas."
+      ]
+    },
     {
       "category": "Confirmação e gameplay online",
       "items": [

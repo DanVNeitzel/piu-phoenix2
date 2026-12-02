@@ -21,6 +21,9 @@
 #matching-level{position:absolute;left:10%;top:35%;width:80%;font:900 clamp(26px,7svh,70px)/1 numberLevelV2,system-ui}
 #matching-random::after{content:'READY';position:absolute;top:99%;left:-5%;width:110%;color:#f4ff4c;font:italic 900 clamp(16px,4svh,38px)/1 PhoenixCommandLabel,system-ui;text-shadow:0 0 10px #e5fa00}
 #matching-search,#matching-confirm{position:fixed;left:20vw;bottom:6svh;width:22svh;height:26svh;border:0;border-radius:50%;background:none;color:transparent;font-size:0}
+#matching-invitation{position:fixed;left:50%;bottom:3svh;transform:translateX(-50%);padding:8px 14px;border:1px solid #90bc66;border-radius:3px;background:#07170de6;color:#e1f5c9;font:700 clamp(10px,1.8svh,16px)/1.3 system-ui}
+#online-matching:not([data-phase=select]) #matching-invitation{display:none}
+#online-matching[data-phase=searching] #matching-status{left:33vw;right:auto;top:43svh;bottom:auto;width:34vw;height:auto;clip-path:none;text-align:center;overflow:visible;color:#f5eaff;font:600 clamp(10px,1.7svh,16px)/1.3 system-ui}
 #matching-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 #matching-status[data-error=true]{position:fixed;right:13vw;bottom:3svh;width:48vw;height:auto;clip-path:none;margin:0;text-align:right;color:#ffe5c4;font:600 clamp(10px,1.8svh,16px)/1.4 system-ui}
 .matching-versus{display:none;position:absolute;left:7vw;top:26svh;width:86vw;grid-template-columns:1fr 1.5fr 1fr;align-items:start;gap:0;pointer-events:none}
@@ -54,6 +57,7 @@ body.matching-level-screen #matching-featured{top:11svh;height:38svh}
 body.matching-concealing #online-matching::backdrop{background:#06130d}
 @media(orientation:portrait){
   #matching-random,#matching-search,#matching-confirm{left:calc(50vw - 11svh)}
+  #matching-invitation{top:47svh;bottom:auto}
   #online-matching header{left:8vw;width:84vw;top:23svh;height:28svh}
   .matching-versus{left:3vw;top:29svh;width:94vw;grid-template-columns:1fr 1.1fr 1fr}
   .matching-player img{height:18svh}.matching-player strong{font-size:11px;padding:8px 3px}
