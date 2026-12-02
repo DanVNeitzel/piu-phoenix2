@@ -1,7 +1,7 @@
 /* Battle results compare the two players, never a player's previous local best. */
 (function(root){
   'use strict';
-  const {Connection,delay}=PiuOnlineTransport;
+  const {connect,delay}=PiuOnlineTransport;
   let active=null,version=0;
   const view=document.getElementById('performance');
   const bestLabel=view.querySelector('.result-best').getAttribute('aria-label');
@@ -48,7 +48,7 @@
     const verdict=document.createElement('p');verdict.id='online-match-result';verdict.setAttribute('role','status');verdict.setAttribute('aria-live','polite');panel.append(verdict);
     view.querySelector('.result-controls').prepend(panel);
     rival(online.opponentProfile||{name:online.opponent},result.onlineResult?.opponent?.result);
-    const connection=new Connection(online.server,online.token);
+    const connection=connect(online);
     for(let attempts=0;attempts<240&&current===version&&panel.isConnected;attempts++){
       try{
         const state=await connection.request('state');if(current!==version)return;

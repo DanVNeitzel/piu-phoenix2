@@ -1,75 +1,49 @@
-# Online Matching
+# Partidas por convite no GitHub Pages
 
-O Online Matching conecta dois jogadores reais a um servidor comum. O canal usa os 16 banners de `assets/img/phx2/online_matching/`: Single de 10–11 até 24+ e Double de 13–14 até 27+.
+O canal **ONLINE MATCHING** usa uma conexão direta **WebRTC DataChannel** entre dois navegadores. O site e os arquivos do jogo podem continuar no GitHub Pages: não é necessário executar Node.js, hospedar uma API de matchmaking, criar contas de serviço nem colocar chaves privadas no site.
 
-A seleção apresenta o banner ampliado acima do carrossel inferior. O card central mostra a posição `001/016`, os demais exibem `???`, e o orb da base mantém o nível `??` até o sorteio. Confirmar um banner abre a modal; a fila só começa ao confirmar a busca nessa modal.
+Não há fila pública ou busca automática de desconhecidos. Os jogadores trocam manualmente **um convite e uma resposta**, ambos códigos longos que começam com `PIU1.`. Depois da conexão, o jogo troca os demais dados diretamente entre os navegadores.
 
-## Testar neste computador
+## Como jogar
 
-1. Instale Node.js 20 ou superior. O servidor usa somente módulos nativos, sem `npm install`.
-2. Execute `iniciar-online.cmd` na raiz do projeto ou `node server/online-matching.cjs`.
-3. Abra `http://127.0.0.1:8766/` em dois navegadores ou em duas sessões de navegador separadas.
-4. Crie ou selecione um perfil em cada sessão para entrar no Full Mode.
-5. Abra o canal **ONLINE MATCHING**, escolha no carrossel o banner **SINGLE** ou **DOUBLE** com a mesma faixa de nível nas duas sessões.
-6. Ajuste os comandos antes de escolher a faixa: use os ícones da lateral ou a sequência **Z C Z C Z C** para abrir o Command Window. Velocidade de notas, noteskin, fundo e calibração ficam salvos para a partida.
-7. Escolha o orb **?? / READY** para iniciar a busca. A faixa permanece no banner, com a fileira de orbs abaixo. A busca abre o painel vermelho **ONLINE MATCHING**, com seu avatar à esquerda e **SEARCHING** no centro. O endereço do servidor fica oculto e é usado automaticamente.
-8. Quando o rival aparecer com **COMPLETE!**, cada jogador deve escolher **CONFIRMAR PARTIDA**. Somente após as duas confirmações o chart é enviado aos clientes para carregar, sem prévia de áudio ou imagem da música.
-9. Se o navegador pedir, toque em **Iniciar partida** para liberar o áudio. O servidor aguarda os dois jogadores prontos antes da contagem de cinco segundos. A tela da música fica encoberta até o horário marcado para a gameplay.
+1. Os dois jogadores abrem o site publicado, entram no Full Mode e escolhem a **mesma faixa de Single ou Double** no canal Online Matching. Ambos precisam usar a mesma biblioteca de músicas e ter um chart em comum na faixa.
+2. Antes de escolher a faixa, ajuste velocidade, noteskin e demais comandos pela lateral ou pela sequência **Z C Z C Z C**.
+3. Confirme no orb **?? / READY** para abrir **PARTIDA POR CONVITE**.
+4. O criador escolhe **CRIAR CONVITE**, aguarda o código aparecer, usa **COPIAR CÓDIGO** e envia o texto inteiro ao amigo pelo aplicativo de mensagens que preferir.
+5. O amigo escolhe **ENTRAR COM CONVITE**, cola esse código em **Convite recebido do criador** e escolhe **GERAR RESPOSTA**. Depois copia o novo código e o envia de volta ao criador.
+6. O criador cola a resposta em **Resposta recebida do convidado** e escolhe **CONECTAR COM A RESPOSTA**. Não é necessário enviar um terceiro código.
+7. Quando aparecer **COMPLETE!**, cada jogador confirma a partida. A música continua oculta e não há prévia de áudio.
+8. Se solicitado, toque em **Iniciar partida** para liberar o áudio. O criador coordena um horário de início comum depois que os dois carregam o mesmo chart; a música só é revelada na gameplay.
+9. Durante a partida, o número amarelo mostra o **combo atual do rival**, que zera quando ele quebra o combo. Ao terminar, a tela normal de pontuação mantém suas configurações e compara score, grade, plate e julgamentos com o outro jogador.
+10. Confirmar o resultado retorna à mesma faixa. Para outra partida, criem um **novo convite e uma nova resposta**. Se você terminou antes, mantenha a página aberta até o rival terminar; o transporte permanece ativo mesmo após voltar à seleção.
 
-O servidor também entrega os arquivos do jogo. Para usar a biblioteca local na pasta vizinha `../piu-songs/`, abra `http://127.0.0.1:8766/index.html?library=local`. Os dois jogadores precisam usar a mesma biblioteca e ter pelo menos um chart compatível em comum.
+Os códigos podem ocupar várias linhas e devem ser copiados por inteiro. Se o navegador impedir a cópia automática, o texto é selecionado para copiar manualmente. Convite e resposta não são intercambiáveis; uma resposta também não serve para outro convite.
 
-## Usar em outros computadores
+## Publicação e conexão
 
-Por padrão, o servidor aceita conexões apenas deste computador. Para um teste na rede local, execute no PowerShell:
+Publique os arquivos estáticos normalmente no GitHub Pages, incluindo os novos scripts e estilos. Os jogadores apenas abrem a página HTTPS; não precisam de `iniciar-online.cmd`, de instalação ou de servidor local de partidas.
 
-```powershell
-$env:PIU_ONLINE_HOST = '0.0.0.0'
-$env:PIU_ONLINE_PORT = '8766'
-node server/online-matching.cjs
-```
+O fluxo usa um serviço público **STUN** (`stun.l.google.com:19302`) para descobrir caminhos de conexão pela internet. Esse serviço não guarda uma fila nem recebe os dados da batalha: os dados do jogo seguem pelo canal direto. A troca dos códigos é a sinalização manual descrita pela [documentação de conexões WebRTC](https://webrtc.org/getting-started/peer-connections).
 
-Nos dois dispositivos, abra o **mesmo endereço de rede** do servidor, por exemplo `http://192.168.1.20:8766/`. A API usa automaticamente a origem da página. O acesso à porta depende da configuração da rede e do firewall. O comando acima não altera essas configurações.
+Algumas redes, operadoras e firewalls não permitem conexão direta mesmo com STUN. **Não há relay TURN configurado nesta entrega**, portanto não é possível garantir conexão entre todas as redes. Se os códigos não conectarem, gere um novo par de códigos ou teste outra rede. Não altere os códigos manualmente.
 
-Para acesso pela internet, hospede esse processo em um servidor acessível, com HTTPS por proxy reverso. Quando a página e a API estiverem no mesmo endereço público, o endereço é resolvido automaticamente. Esta entrega prepara o serviço; não publica um servidor na internet.
+Uma instalação pode definir `window.PIU_WEBRTC_ICE_SERVERS` antes de `online-peer.js` para fornecer outra configuração ICE. Nos testes locais usa-se `[]`, permitindo verificar dois navegadores no mesmo computador sem acessar STUN. Isso não é necessário para os jogadores no Pages.
 
-Se a página estiver em outro domínio, autorize a origem exata no servidor, separando múltiplas origens por vírgula:
+## Funcionamento e limites
 
-```powershell
-$env:PIU_ONLINE_ORIGINS = 'https://danvneitzel.github.io'
-node server/online-matching.cjs
-```
-
-Uma página HTTPS também precisa de uma API HTTPS. Para uma API em outra origem, a instalação pode definir `window.PIU_ONLINE_SERVER` antes dos scripts de Online Matching. A preferência `piu_online_server` já salva por versões anteriores continua compatível. Essa configuração não é exibida nem alterada no fluxo do jogador.
-
-| Variável | Padrão | Uso |
-| --- | --- | --- |
-| `PIU_ONLINE_HOST` | `127.0.0.1` | Interface de rede em que o processo escuta |
-| `PIU_ONLINE_PORT` | `8766` | Porta HTTP do jogo e da API |
-| `PIU_ONLINE_ORIGINS` | vazio | Origens adicionais autorizadas a acessar a API pelo navegador |
-
-## Fluxo da partida
-
-- O cliente verifica os charts da faixa escolhida, usando os índices de dificuldade da biblioteca quando disponíveis.
-- A fila reúne dois jogadores da mesma faixa com pelo menos um chart em comum. A música e o chart são sorteados entre os compatíveis.
-- Os dois carregam esse chart e confirmam que o conteúdo SSC é igual. Falhas de carregamento e arquivos diferentes cancelam a partida.
-- O serviço estima a diferença entre os relógios por requisições HTTP e agenda um início comum após os dois liberarem o áudio. A precisão depende da latência, do navegador e do dispositivo; não há sincronização de áudio por amostra.
-- Durante a música, um número amarelo abaixo do combo local mostra somente o **combo atual do rival**, atualizado aproximadamente a cada 750 ms. O valor zera quando o rival quebra o combo; não é o máximo acumulado nem a pontuação.
-- A batalha usa a mesma tela de pontuação normal, com velocidade/AV, BGA, noteskin, controles e modificadores usados por você. O painel de recorde anterior passa a exibir o rival com score, grade, plate e julgamentos próprios. Enquanto o rival não termina, esse lado permanece aguardando resultado, sem apresentar uma pontuação parcial como final.
-- Confirmar o resultado volta diretamente ao Online Matching, no mesmo banner de Single/Double e faixa de nível. O chart anterior é limpo e a prévia da música permanece parada. O jogador que já terminou pode voltar à seleção sem provocar abandono na partida do rival.
-- AUTOPLAY e HJ ficam desativados e a música toca em 100%. Velocidade de notas, noteskin, controles e calibração de áudio continuam individuais.
-- A partida online não pode ser pausada. O botão **SAIR** pede confirmação e informa o abandono ao servidor. Fechar a aba ou perder contato por 30 segundos também encerra o confronto. A música local pode terminar normalmente se o oponente desconectar.
-
-## Limites desta implementação
-
-O serviço é uma primeira versão para dois jogadores: não reproduz todas as telas ou regras do arcade. Não há contas autenticadas, classificação global, persistência de confrontos ou proteção contra pontuações adulteradas no cliente. Os julgamentos recebidos são validados e a pontuação é recalculada no servidor, mas a origem dos acertos ainda é o navegador de cada jogador.
-
-Fila e partidas ficam na memória de **um único processo**; reiniciar o servidor encerra as sessões. Não execute várias instâncias independentes atrás de um balanceador. O resultado local e o histórico continuam seguindo as regras existentes do perfil.
+- A conexão principal permanece na página de seleção. A gameplay abre em um iframe da mesma origem, cobrindo a tela, para não destruir a conexão ao iniciar ou terminar a música.
+- Recarregar ou fechar a página principal interrompe a conexão e exige novos códigos. Sair da gameplay comunica abandono ao rival.
+- O criador sorteia um chart da interseção dos catálogos da faixa. Os dois precisam confirmar e carregar o mesmo conteúdo SSC antes do início.
+- O início é coordenado por mensagens entre os navegadores, com estimativa da diferença entre os relógios. A precisão depende da rede e dos dispositivos; não há sincronização de áudio por amostra.
+- AUTOPLAY e HJ ficam desativados e a música toca em 100%. Velocidade de notas, noteskin, controles e calibração continuam individuais.
+- Convite e partida ficam na memória dos navegadores. Não há contas autenticadas, ranking online ou proteção contra alteração dos resultados pelo próprio jogador. Recordes e histórico locais continuam seguindo as regras dos perfis.
+- Os arquivos do servidor HTTP anterior permanecem no repositório por compatibilidade e referência, mas **não participam do modo por convite**.
 
 ## Verificação
 
 ```sh
-node --test tests/online-matching.test.cjs
-python tests/selection.browser.py SelectionBrowserTests.test_online_matching_connects_two_browsers_and_compares_results
+node --test tests/online-peer.test.cjs
+python tests/selection.browser.py SelectionBrowserTests.test_online_matching_connects_two_browsers_and_compares_results SelectionBrowserTests.test_manual_invitation_invalid_codes_and_cancel_close_the_peer
 ```
 
-O teste de navegador usa dois contextos separados e um servidor Node real, cobre Single e Double, carrega a engine e o áudio, aguarda o início agendado e envia dois desempenhos controlados para conferir os resultados. Os testes do servidor cobrem fila, compatibilidade, cancelamento, desconexão, origem, sessão e validação dos julgamentos.
+O teste de navegador abre dois contextos separados, troca convites e respostas WebRTC reais, confirma Single e Double, carrega as duas engines, verifica o início comum, a quebra do combo rival, os resultados e o retorno à faixa. Ele também verifica que **nenhuma requisição é feita à API de matchmaking**. O servidor HTTP temporário do teste serve apenas arquivos e uma biblioteca de teste; não coordena as partidas.

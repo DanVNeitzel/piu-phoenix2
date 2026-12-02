@@ -1,10 +1,10 @@
 /* Synchronize fully loaded clients, then exchange partial and final judgments. */
 (function(root){
   'use strict';
-  const {Connection,delay,fingerprint}=PiuOnlineTransport;
+  const {connect,delay,fingerprint}=PiuOnlineTransport;
   function mount(config,getPerformance,getComboPosition){
     if(!config.online)return null;
-    const {server,token,matchId}=config.online,c=new Connection(server,token);
+    const {matchId}=config.online,c=connect(config.online);
     const hud=document.createElement('div');hud.id='online-game-status';hud.setAttribute('role','status');document.body.append(hud);
     const curtain=document.createElement('section');curtain.id='online-game-curtain';
     curtain.innerHTML='<h1>ONLINE MATCHING</h1><strong id="online-loading-status">Preparando a partida surpresa…</strong><p>A música será revelada ao iniciar.</p><button type="button" id="online-loading-exit">SAIR</button>';
@@ -60,7 +60,7 @@
         catch(error){return {error:error.message};}
         finally{closed=true;cancelAnimationFrame(layoutFrame);}
       },
-      leave(){closed=true;clearTimeout(revealTimer);cancelAnimationFrame(layoutFrame);if(!submitted)fetch(c.url+'/api/online/leave',{method:'POST',headers:{Authorization:'Bearer '+c.token,'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{});},
+      leave(){closed=true;clearTimeout(revealTimer);cancelAnimationFrame(layoutFrame);if(!submitted){if(config.online.transport==='webrtc')c.request('leave',{}).catch(()=>{});else fetch(c.url+'/api/online/leave',{method:'POST',headers:{Authorization:'Bearer '+c.token,'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{});}},
       cancel(){closed=true;clearTimeout(revealTimer);cancelAnimationFrame(layoutFrame);if(!revealed){const status=document.getElementById('online-loading-status');if(status)status.textContent='Não foi possível iniciar. Volte ao Online Matching para tentar novamente.';}c.request('leave',{}).catch(()=>{});}
     };
   }

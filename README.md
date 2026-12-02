@@ -89,15 +89,15 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 
 ## Online Matching
 
-O canal **ONLINE MATCHING** conecta dois jogadores reais por modo e faixa de nível, usando os banners de Single e Double. O Command Window permite ajustar os comandos antes da seleção. A busca apresenta os avatares e pede a confirmação dos dois jogadores; a música permanece surpresa até a gameplay, que mostra somente o combo do rival. O resultado usa a tela de pontuação normal com suas configurações e os dados do rival, retornando à faixa selecionada após confirmar. O endereço do servidor é resolvido automaticamente e fica oculto no fluxo do jogador.
+O canal **ONLINE MATCHING** oferece partidas por convite com conexão direta WebRTC, compatíveis com o **GitHub Pages**, sem servidor Node.js de partidas. Os jogadores escolhem a mesma faixa de Single ou Double e trocam manualmente um código de convite e um código de resposta. Após os dois confirmarem, a música permanece surpresa até a gameplay, que mostra o combo do rival. O resultado mantém a tela de pontuação normal, suas configurações e os dados do outro jogador.
 
-Para testar, com Node.js 20 ou superior, execute `iniciar-online.cmd` e abra **http://127.0.0.1:8766/** em duas sessões de navegador. Entre no Full Mode, escolha a mesma faixa no carrossel dos dois jogadores e confirme no orb **?? / READY**. O servidor é local e configurável; ainda não foi publicado na internet.
+No orb **?? / READY**, o criador escolhe **CRIAR CONVITE** e envia o código ao amigo. O amigo usa **ENTRAR COM CONVITE**, gera a resposta e a devolve. O criador aplica essa resposta e os dois confirmam a partida. Mantenham a página aberta durante o confronto. O modo usa STUN para auxiliar a conexão; redes que exigem relay TURN podem não conectar.
 
-Consulte [a configuração e os limites do Online Matching](docs/online-matching.md) para usar outros computadores, uma API em domínio separado ou a biblioteca local.
+Consulte [as instruções e os limites das partidas por convite](docs/online-matching.md).
 
 ## Executar localmente
 
-O jogo individual é estático: não exige instalação de dependências nem compilação. O Online Matching usa o servidor Node.js opcional descrito acima. No Windows, com Python 3 instalado, execute `iniciar-local.cmd` e mantenha a janela aberta enquanto joga. Também é possível executar na raiz:
+O projeto é estático: não exige instalação de dependências nem compilação. As partidas por convite também não usam uma API de matchmaking. Para desenvolvimento local no Windows, com Python 3 instalado, execute `iniciar-local.cmd` e mantenha a janela aberta enquanto joga. Também é possível executar na raiz:
 
 ```sh
 python -m http.server 8765 --bind 127.0.0.1

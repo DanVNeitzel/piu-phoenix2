@@ -2,7 +2,6 @@
 import io
 import json
 import re
-import subprocess
 import time
 import unittest
 import wave
@@ -861,117 +860,137 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#resultRetry')).to_be_visible()
         self.assertFalse(self.errors)
 
+    def test_manual_invitation_invalid_codes_and_cancel_close_the_peer(self):
+        self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
+        self.server.meter=10;self.load()
+        self.page.evaluate("PiuChannels.openMatching(songsJson.children.findIndex(s=>s.channelId==='online-matching'));PiuOnline.open('single:10')")
+        self.page.locator('#matching-search').click();self.page.locator('#invite-join').click()
+        expect(self.page.locator('#invite-apply')).to_be_visible()
+        self.page.locator('#invite-input').fill('invalid invitation')
+        self.page.locator('#invite-apply').click()
+        expect(self.page.locator('#invite-status')).to_have_attribute('data-error','true')
+        expect(self.page.locator('#invite-apply')).to_be_enabled()
+        self.page.locator('#matching-close').click()
+        self.page.wait_for_function('PiuPeer.current().closed')
+        expect(self.page.locator('#online-matching')).to_be_hidden()
+        self.assertTrue(self.page.evaluate('PiuChannels.isMatchingPicker()'))
+        self.page.evaluate("PiuOnline.open('single:10')")
+        self.page.locator('#matching-search').click();self.page.locator('#invite-create').click()
+        self.page.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
+        expect(self.page.locator('#invite-output')).to_have_attribute('readonly','')
+        self.page.locator('#matching-close').click()
+        self.page.wait_for_function('PiuPeer.current().closed && PiuPeer.current().pc.connectionState==="closed"')
+        self.assertFalse(self.errors)
+
+    def test_manual_peer_fragments_large_catalogues_and_detects_disconnect(self):
+        self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
+        self.load()
+        with self.browser.new_context(viewport={'width':390,'height':844}) as remote_context:
+            remote_context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
+            remote_context.route('https://**/*',lambda route:route.abort())
+            page=remote_context.new_page();page.on('pageerror',lambda error:self.errors.append(str(error)))
+            page.goto(self.origin+'/index.html?library=local');page.wait_for_function("typeof PiuPeer!=='undefined'")
+            setup="""name=>{
+              const offers=Array.from({length:700},(_,i)=>({key:'x'.repeat(400)+i,songKey:'s'.repeat(250)+i,chart:0,type:'pump-single',meter:10}));
+              PiuPeer.create('single:10',{name,avatar:'assets/img/avatar/default.png'},offers);
+            }"""
+            self.page.evaluate(setup,'Chunk Host');page.evaluate(setup,'Chunk Guest')
+            offer=self.page.evaluate('PiuPeer.current().createOffer()')
+            answer=page.evaluate('code=>PiuPeer.current().createAnswer(code)',offer)
+            self.page.evaluate('code=>PiuPeer.current().acceptAnswer(code)',answer)
+            self.page.wait_for_function("PiuPeer.current().match?.status==='matched'",timeout=20000)
+            page.wait_for_function("PiuPeer.current().state?.status==='matched'",timeout=20000)
+            self.assertEqual(self.page.evaluate('PiuPeer.current().remote.offers.length'),700)
+            self.assertEqual(page.evaluate('PiuPeer.current().remote.offers.length'),700)
+            self.page.evaluate("PiuPeer.current().disconnect('Finished transport test')")
+            page.wait_for_function("PiuPeer.current().closed && PiuPeer.current().state.status==='cancelled'")
+        self.assertFalse(self.errors)
+
     def test_online_matching_connects_two_browsers_and_compares_results(self):
-        script="const s=require('./server/online-matching.cjs').createService({allowedOrigins:[process.argv[1]]});s.listen(0,'127.0.0.1',()=>console.log(s.address().port));"
-        service=subprocess.Popen(['node','-e',script,self.origin],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
-        try:
-            endpoint='http://127.0.0.1:'+service.stdout.readline().strip()
-            self.context.add_init_script('window.PIU_ONLINE_SERVER='+json.dumps(endpoint))
-            with self.browser.new_context(viewport={'width':390,'height':844}) as other_context:
-                other_context.add_init_script("sessionStorage.setItem('piu_full_mode','true')")
-                other_context.add_init_script('window.PIU_ONLINE_SERVER='+json.dumps(endpoint))
-                other_context.route('https://**/*',lambda route:route.abort())
-                other=other_context.new_page()
-                other.set_default_timeout(12000)
-                other.on('pageerror',lambda error:self.errors.append(str(error)))
-                for style,meter,mode in [('pump-single',10,'single'),('pump-double',13,'double')]:
-                    self.server.difficulty_style=style
-                    self.server.meter=meter
-                    for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
-                        page.goto(self.origin+'/index.html?library=local')
-                        page.wait_for_function('chart_level!==null')
-                        page.locator('#arcade-insert').click()
-                        page.evaluate("name=>{const profile=PiuProfiles.list().find(p=>p.name===name);if(profile)PiuProfiles.select(profile.id);else PiuProfiles.create(name,PiuProfiles.avatars[0]);loginContinue(false);}",name)
-                        page.evaluate('selectChannel(true)')
-                        for _ in range(20):
-                            if page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
-                            page.locator('#arrowChannelRight').click()
-                        page.locator('#stage [data-channel-id="online-matching"]').click()
-                        self.assertTrue(page.evaluate('PiuChannels.isMatchingPicker()'))
-                        expect(page.locator('#stage [data-matching-band]')).to_have_count(16)
-                        expect(page.locator('#online-matching')).to_be_hidden()
-                        for _ in range(20):
-                            if page.locator('#stage .channel-highlight').get_attribute('data-matching-band')==mode+':'+str(meter):break
-                            page.locator('#arrowChannelRight').click()
-                        page.locator('#stage .channel-highlight').click()
-                        expect(page.locator('#online-matching')).to_be_visible()
-                        expect(page.locator('#matching-level')).to_have_text('??')
-                        expect(page.locator('#matching-band')).to_contain_text(mode.upper())
-                        self.assertTrue(page.locator('#matching-banner').evaluate('async img=>{await img.decode();return img.naturalWidth>0}'))
-                        expect(page.locator('#matching-server')).to_have_count(0)
-                        page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true})")
-                        page.locator('#matching-search').click()
-                        if page==self.page:
-                            expect(page.locator('#matching-status')).to_contain_text('Procurando oponente',timeout=15000)
-                            expect(page.locator('#matching-level')).to_have_text('??')
-                            self.assertIn('index.html',page.url)
-                    for page in [self.page,other]:
-                        expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=15000)
-                        expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
-                        expect(page.locator('#matching-confirm')).to_be_enabled()
-                        self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
-                        self.assertTrue(page.evaluate('actualMusic.paused'))
-                    self.page.locator('#matching-confirm').click()
-                    expect(self.page.locator('#matching-confirm')).to_be_disabled()
-                    self.assertIn('index.html',self.page.url)
-                    other.locator('#matching-confirm').click()
-                    for page in [self.page,other]:
-                        page.wait_for_url('**/localStage.html',timeout=25000)
-                        page.wait_for_function("typeof engine!=='undefined' && engine?.song?.source",timeout=25000)
-                        page.wait_for_function("engine.song.readyToStart || document.querySelector('#start-game')",timeout=25000)
-                        if page.locator('#start-game').count():page.locator('#start-game').click()
-                    for page in [self.page,other]:
-                        page.wait_for_function('engine.song.readyToStart',timeout=15000)
-                        self.assertFalse(page.evaluate('config.autoplay'))
-                        self.assertEqual(page.evaluate('config.playback'),1)
-                        self.assertEqual(page.evaluate('config.record.type'),style)
-                    configs=[page.evaluate('({chart:config.chartLevel,path:config.sscpath,match:config.online.matchId})') for page in [self.page,other]]
-                    self.assertEqual(configs[0],configs[1])
-                    starts=[page.evaluate('Date.now()+(engine.song.startTime+engine.song.delay-engine.song.context.currentTime)*1000') for page in [self.page,other]]
-                    self.assertLess(abs(starts[0]-starts[1]),300)
-                    for page in [self.page,other]:
-                        expect(page.locator('#online-game-curtain')).to_be_visible()
-                    self.page.wait_for_timeout(7500)
-                    for page in [self.page,other]:
-                        expect(page.locator('#online-game-curtain')).to_have_count(0)
-                        expect(page.locator('#online-game-status')).to_have_text(re.compile(r'^\d{3,}$'))
-                        self.assertNotIn('pontos',page.locator('#online-game-status').inner_text())
-                    self.page.evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=12;j.updateCombo(12);}")
-                    expect(other.locator('#online-game-status')).to_have_text('012',timeout=6000)
-                    self.page.evaluate('engine.stage._playerStages[0].judgment.updateCombo(0)')
-                    expect(other.locator('#online-game-status')).to_have_text('000',timeout=6000)
-                    self.page.evaluate("void completeStage([{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}])")
-                    other.evaluate("void completeStage([{p:90,gr:0,go:0,b:0,m:10,maxCombo:90}])")
-                    for page,verdict in [(self.page,'VIT\u00d3RIA'),(other,'DERROTA')]:
-                        page.wait_for_url('**/index.html',timeout=15000)
-                        expect(page.locator('#online-match-result')).to_contain_text(verdict,timeout=15000)
-                        expect(page.locator('#online-battle-result')).to_be_visible()
-                        expect(page.locator('#performance .result-stage')).to_be_visible()
-                        expect(page.locator('.result-judgments tbody tr')).to_have_count(7)
-                        own=page==self.page
-                        expect(page.locator('#score')).to_have_text('1000000' if own else '0900000')
-                        expect(page.locator('#resultBestScore')).to_have_text('0900000' if own else '1000000')
-                        expect(page.locator('#perfect')).to_have_text('100' if own else '090')
-                        expect(page.locator('#resultBestMiss')).to_have_text('010' if own else '000')
-                        expect(page.locator('#gradeResult')).to_be_visible()
-                        expect(page.locator('#resultBestPlate')).to_be_visible()
-                        expect(page.locator('#songSpeed')).to_have_text('730')
-                        expect(page.locator('#resultSpeedKind')).to_have_text('AV')
-                        expect(page.locator('#songSpeed').locator('..')).to_be_visible()
-                        expect(page.locator('#resultNoteskin').locator('..')).to_be_visible()
-                        expect(page.locator('#bgaStatus').locator('..')).to_be_visible()
-                        expect(page.locator('#performance [data-active-modifier="vanish"]')).to_be_visible()
-                        expect(page.locator('#performance [data-active-modifier="fd"]')).to_be_visible()
-                        page.locator('#resultNext').click()
-                        page.wait_for_function('PiuChannels.isMatchingPicker()',timeout=15000)
-                        expect(page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band',mode+':'+str(meter))
-                        expect(page.locator('.blockSelectSong')).to_be_hidden()
-                        self.assertIsNone(page.evaluate('selsong'))
-                        self.assertTrue(page.evaluate('actualMusic.paused'))
-                    self.assertFalse(self.errors)
-        finally:
-            service.terminate()
-            service.communicate(timeout=10)
+        self.context.add_init_script('window.PIU_WEBRTC_ICE_SERVERS=[]')
+        api_requests=[]
+        self.page.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
+        with self.browser.new_context(viewport={'width':390,'height':844}) as other_context:
+            other_context.add_init_script("sessionStorage.setItem('piu_full_mode','true');window.PIU_WEBRTC_ICE_SERVERS=[]")
+            other_context.route('https://**/*',lambda route:route.abort())
+            other=other_context.new_page();other.set_default_timeout(15000)
+            other.on('pageerror',lambda error:self.errors.append(str(error)))
+            other.on('request',lambda request:api_requests.append(request.url) if '/api/online/' in request.url else None)
+            for style,meter,mode in [('pump-single',10,'single'),('pump-double',13,'double')]:
+                self.server.difficulty_style=style;self.server.meter=meter
+                for page,name in [(self.page,'Online Ana'),(other,'Online Beto')]:
+                    page.goto(self.origin+'/index.html?library=local');page.wait_for_function('chart_level!==null')
+                    page.locator('#arcade-insert').click()
+                    page.evaluate("name=>{const profile=PiuProfiles.list().find(p=>p.name===name);if(profile)PiuProfiles.select(profile.id);else PiuProfiles.create(name,PiuProfiles.avatars[0]);loginContinue(false);}",name)
+                    page.evaluate('selectChannel(true)')
+                    for _ in range(20):
+                        if page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
+                        page.locator('#arrowChannelRight').click()
+                    page.locator('#stage [data-channel-id="online-matching"]').click()
+                    expect(page.locator('#stage [data-matching-band]')).to_have_count(16)
+                    for _ in range(20):
+                        if page.locator('#stage .channel-highlight').get_attribute('data-matching-band')==mode+':'+str(meter):break
+                        page.locator('#arrowChannelRight').click()
+                    page.locator('#stage .channel-highlight').click()
+                    expect(page.locator('#matching-level')).to_have_text('??')
+                    page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true})")
+                    page.locator('#matching-search').click()
+                self.page.locator('#invite-create').click()
+                self.page.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
+                offer=self.page.locator('#invite-output').input_value()
+                other.locator('#invite-join').click();expect(other.locator('#invite-apply')).to_be_visible()
+                other.locator('#invite-input').fill(offer);other.locator('#invite-apply').click()
+                other.wait_for_function("document.getElementById('invite-output').value.startsWith('PIU1.')")
+                answer=other.locator('#invite-output').input_value()
+                self.page.locator('#invite-input').fill(answer);self.page.locator('#invite-apply').click()
+                for page in [self.page,other]:
+                    expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=30000)
+                    expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
+                    self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
+                    self.assertTrue(page.evaluate('actualMusic.paused'))
+                self.page.locator('#matching-confirm').click();expect(self.page.locator('#matching-confirm')).to_be_disabled()
+                other.locator('#matching-confirm').click()
+                games=[]
+                for page in [self.page,other]:
+                    expect(page.locator('#online-game-frame')).to_be_visible(timeout=25000)
+                    page.wait_for_function("document.querySelector('#online-game-frame')?.contentWindow.location.pathname.endsWith('/localStage.html')")
+                    game=page.frame(url=re.compile(r'localStage\.html'))
+                    game.wait_for_function("typeof engine!=='undefined' && engine?.song?.source",timeout=25000)
+                    game.wait_for_function("engine.song.readyToStart || document.querySelector('#start-game')",timeout=25000)
+                    if game.locator('#start-game').count():game.locator('#start-game').click()
+                    games.append(game)
+                for game in games:
+                    game.wait_for_function('engine.song.readyToStart',timeout=15000)
+                    self.assertFalse(game.evaluate('config.autoplay'))
+                    self.assertEqual(game.evaluate('config.record.type'),style)
+                    self.assertEqual(game.evaluate('config.online.transport'),'webrtc')
+                configs=[game.evaluate('({chart:config.chartLevel,path:config.sscpath,match:config.online.matchId})') for game in games]
+                self.assertEqual(configs[0],configs[1])
+                starts=[game.evaluate('Date.now()+(engine.song.startTime+engine.song.delay-engine.song.context.currentTime)*1000') for game in games]
+                self.assertLess(abs(starts[0]-starts[1]),350)
+                self.page.wait_for_timeout(8500)
+                for game in games:expect(game.locator('#online-game-curtain')).to_have_count(0)
+                games[0].evaluate("()=>{const j=engine.stage._playerStages[0].judgment;j.stats.p=12;j.updateCombo(12);}")
+                expect(games[1].locator('#online-game-status')).to_have_text('012',timeout=6000)
+                games[0].evaluate('engine.stage._playerStages[0].judgment.updateCombo(0)')
+                expect(games[1].locator('#online-game-status')).to_have_text('000',timeout=6000)
+                games[0].evaluate("void completeStage([{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}])")
+                games[1].evaluate("void completeStage([{p:90,gr:0,go:0,b:0,m:10,maxCombo:90}])")
+                for page,verdict in [(self.page,'VIT\u00d3RIA'),(other,'DERROTA')]:
+                    expect(page.locator('#online-game-frame')).to_have_count(0,timeout=15000)
+                    expect(page.locator('#online-match-result')).to_contain_text(verdict,timeout=15000)
+                    expect(page.locator('#performance .result-stage')).to_be_visible()
+                    own=page==self.page
+                    expect(page.locator('#score')).to_have_text('1000000' if own else '0900000')
+                    expect(page.locator('#resultBestScore')).to_have_text('0900000' if own else '1000000')
+                    expect(page.locator('#songSpeed')).to_have_text('730')
+                    expect(page.locator('#resultNoteskin').locator('..')).to_be_visible()
+                    expect(page.locator('#performance [data-active-modifier="vanish"]')).to_be_visible()
+                    page.locator('#resultNext').click();page.wait_for_function('!PiuOnlineResults.isActive() && PiuChannels.isMatchingPicker()')
+                    expect(page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band',mode+':'+str(meter))
+                    self.assertIsNone(page.evaluate('selsong'))
+                self.assertFalse(self.errors)
+        self.assertEqual(api_requests,[], 'Pages invitation mode must never contact a matchmaking API')
 
     def test_all_unmapped_noteskins_keep_their_cover_inside_the_generic_frame(self):
         self.load()

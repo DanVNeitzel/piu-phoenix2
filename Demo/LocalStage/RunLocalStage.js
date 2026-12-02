@@ -183,6 +183,7 @@ function leaveGame() {
     const context = engine?.song?.context;
     if (context && context.state !== 'closed') context.close().catch(()=>{});
     try {sessionStorage.removeItem('piu_single_config'); sessionStorage.removeItem('piu_single_result');} catch(_) {}
+    if(config?.online?.transport==='webrtc'&&parent!==window){parent.postMessage({type:'piu-invite-leave',band:config.online.band},location.origin);return;}
     location.replace('index.html#selection');
 }
 document.getElementById('exit')?.addEventListener('click', pauseGame);
@@ -409,6 +410,7 @@ try {
             } catch (error) { result.error = 'Não foi possível salvar os dados locais: ' + error.message; }
             if(onlineGame)result.onlineResult=await onlineGame.finish(perf);
             sessionStorage.removeItem('piu_single_config');
+            if(config.online?.transport==='webrtc'&&parent!==window){parent.postMessage({type:'piu-invite-result',result},location.origin);return;}
             try {
                 sessionStorage.setItem('piu_single_result', JSON.stringify(result));
                 location.replace('index.html');

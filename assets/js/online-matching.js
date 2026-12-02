@@ -1,10 +1,10 @@
-/* Real two-player matchmaking, using each client's verified local catalogue. */
+/* Two-player WebRTC invitations, using each client's verified local catalogue. */
 (function(root){
   'use strict';
-  const {Connection,bands,delay,endpoint}=PiuOnlineTransport;
-  let dialog,connection=null,generation=0,band=bands[0],searching=false,navigating=false,concealing=false,matchState=null;
+  const {bands,delay}=PiuOnlineTransport;
+  let dialog,connection=null,generation=0,band=bands[0],searching=false,navigating=false,concealing=false,matchState=null,inviteRole=null,offers=null,gameFrame=null;
   const byId=id=>document.getElementById(id);
-  function status(message,error=false){byId('matching-status').textContent=message;byId('matching-status').dataset.error=String(error);}
+  function status(message,error=false){byId('matching-status').textContent=message;byId('matching-status').dataset.error=String(error);if(dialog?.dataset.phase==='invite')inviteStatus(message,error);}
   function renderBand(){
     byId('matching-banner').src=band.image;byId('matching-banner').alt=band.label;
     byId('matching-band').textContent=band.label;
@@ -17,14 +17,23 @@
     if(dialog)return;
     dialog=document.createElement('dialog');dialog.id='online-matching';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','matching-title');
     dialog.innerHTML='<header><h2 id="matching-title">ONLINE MATCHING</h2><button type="button" id="matching-close" aria-label="Fechar Online Matching">×</button></header>'+
+      '<div id="matching-invite"><h3>PARTIDA POR CONVITE</h3><p id="invite-help">Crie um convite ou cole o convite recebido do seu amigo.</p><div class="invite-actions"><button type="button" id="invite-create">CRIAR CONVITE</button><button type="button" id="invite-join">ENTRAR COM CONVITE</button></div><label id="invite-in-label" hidden><span id="invite-in-title">Código recebido</span><textarea id="invite-input" spellcheck="false" autocomplete="off"></textarea></label><button type="button" id="invite-apply" hidden>APLICAR CÓDIGO</button><label id="invite-out-label" hidden>Seu código para enviar<textarea id="invite-output" readonly spellcheck="false"></textarea></label><button type="button" id="invite-copy" hidden>COPIAR CÓDIGO</button><p id="invite-status" role="status" aria-live="polite"></p></div>'+
       '<div class="matching-versus"><article class="matching-player"><img id="matching-self-avatar" alt="Seu avatar"><strong id="matching-self-name"></strong></article><div class="matching-phase"><strong id="matching-phase-label">SEARCHING</strong><span class="matching-dots" aria-hidden="true">● ● ●</span></div><article class="matching-player matching-rival"><img id="matching-rival-avatar" alt="Avatar do oponente"><strong id="matching-rival-name">???</strong></article></div>'+
       '<div class="matching-preview"><img id="matching-banner" alt=""><div id="matching-random"><span id="matching-mode"></span><strong id="matching-level">??</strong></div></div><h3 id="matching-band"></h3>'+
-      '<p class="matching-explanation">A música será sorteada nesta faixa quando um oponente for encontrado.</p>'+
-      '<p id="matching-status" role="status" aria-live="polite">Confirme para buscar outro jogador nesta faixa de nível.</p>'+
-      '<footer><button type="button" id="matching-search">CONFIRMAR E BUSCAR</button><button type="button" id="matching-confirm" hidden>CONFIRMAR PARTIDA</button><button type="button" id="matching-cancel">CANCELAR</button></footer>';
+      '<p class="matching-explanation">A música será sorteada nesta faixa quando o convite conectar os dois jogadores.</p>'+
+      '<p id="matching-status" role="status" aria-live="polite">Confirme para criar ou receber um convite nesta faixa.</p>'+
+      '<footer><button type="button" id="matching-search">JOGAR POR CONVITE</button><button type="button" id="matching-confirm" hidden>CONFIRMAR PARTIDA</button><button type="button" id="matching-cancel">CANCELAR</button></footer>';
     document.body.append(dialog);
     byId('matching-search').onclick=search;
     byId('matching-confirm').onclick=confirmMatch;
+    byId('invite-create').onclick=()=>startInvite('host');
+    byId('invite-join').onclick=()=>startInvite('guest');
+    byId('invite-apply').onclick=applyCode;
+    byId('invite-copy').onclick=async()=>{
+      const output=byId('invite-output');output.focus();output.select();
+      try{await navigator.clipboard.writeText(output.value);byId('invite-status').textContent='Código copiado.';}
+      catch{byId('invite-status').textContent='Código selecionado. Copie e envie ao outro jogador.';}
+    };
     byId('matching-close').onclick=close;byId('matching-cancel').onclick=close;
     dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
     dialog.addEventListener('keydown',event=>{
@@ -34,7 +43,7 @@
     });
     dialog.addEventListener('close',()=>{if(!navigating)cancel();});
   }
-  async function cancel(){++generation;const previous=connection;connection=null;concealing=false;document.body.classList.remove('matching-concealing');if(!dialog.open){document.body.classList.remove('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='EVENT';}matchState=null;busy(false);if(previous)try{await previous.request('leave',{});}catch{} }
+  async function cancel(){++generation;const previous=connection;connection=null;concealing=false;document.body.classList.remove('matching-concealing');if(!dialog.open){document.body.classList.remove('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='EVENT';}matchState=null;busy(false);if(previous){try{await previous.request('leave',{});}catch{}previous.disconnect('Convite cancelado.');} }
   function close(){document.body.classList.remove('matching-level-screen');dialog.close();}
   function open(bandId){
     if(root.PiuModes?.isBasic())return;
@@ -98,37 +107,95 @@
     const scroll=PiuScroll.resolve(selsong,chart_level,1);
     Object.assign(config,{autoplay:false,playback:1,hj:false,randomNote:false,speed:scroll.speed,referenceBpm:scroll.referenceBpm});config.record.playback=1;
     const player=PiuProfiles.current();
-    config.online={server:connection.url,token:connection.token,matchId:state.matchId,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar},player:{name:player.name,avatar:player.avatar},band:band.id};
+    config.online={transport:'webrtc',matchId:state.matchId,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar},player:{name:player.name,avatar:player.avatar},band:band.id};
     sessionStorage.setItem('piu_single_config',JSON.stringify(config));
-    navigating=true;stopMusicPreview();resetAudio();location.href='localStage.html';
+    navigating=true;stopMusicPreview();resetAudio();dialog.close();
+    gameFrame=document.createElement('iframe');gameFrame.id='online-game-frame';gameFrame.title='Gameplay da partida por convite';
+    gameFrame.allow='autoplay; fullscreen';gameFrame.src='localStage.html?online=invite';document.body.append(gameFrame);gameFrame.focus();
   }
-  async function search(){
+  function inviteStatus(message,error=false){byId('invite-status').textContent=message;byId('invite-status').dataset.error=String(error);}
+  function search(){
     if(searching)return;
-    const version=++generation;busy(true);dialog.dataset.phase='searching';dialog.focus();
-    const player=PiuProfiles.current();byId('matching-self-name').textContent=player.name;byId('matching-self-avatar').src=player.avatar;
-    byId('matching-search').hidden=true;byId('matching-phase-label').textContent='SEARCHING';
+    dialog.dataset.phase='invite';inviteRole=null;offers=null;connection=null;
+    byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
+    for(const id of ['invite-in-label','invite-out-label','invite-apply','invite-copy'])byId(id).hidden=true;
+    byId('invite-input').value='';byId('invite-output').value='';
+    byId('invite-create').disabled=false;byId('invite-join').disabled=false;
+    byId('invite-help').textContent='O criador envia um convite. O convidado devolve um código de resposta.';
+    inviteStatus('Escolham a mesma faixa nos dois navegadores.');byId('invite-create').focus();
+  }
+  async function startInvite(role){
+    if(searching)return;
+    const version=++generation;busy(true);inviteRole=role;
+    byId('invite-create').disabled=true;byId('invite-join').disabled=true;
     try{
-      const server=endpoint(root.PIU_ONLINE_SERVER||localStorage.getItem('piu_online_server')||location.origin);
-      status('Conectando ao servidor…');const next=new Connection(server);const health=await next.request('health');
-      if(health.version<2)throw new Error('Reinicie o servidor Online Matching para usar o novo fluxo de confirmação.');
-      const offers=await offersFor(band,version);if(version!==generation)return;
-      await next.session(player.name,player.avatar);
-      if(version!==generation){await next.request('leave',{});return;}
-      connection=next;
-      let state=await next.request('queue',{band:band.id,offers});
-      if(version!==generation){await next.request('leave',{});return;}
+      inviteStatus('Verificando os charts desta faixa...');offers=await offersFor(band,version);
+      if(version!==generation)return;
+      connection=PiuPeer.create(band.id,PiuProfiles.current(),offers);
+      byId('invite-in-label').hidden=false;
+      if(role==='host'){
+        byId('invite-in-label').before(byId('invite-out-label'),byId('invite-copy'));
+        inviteStatus('Preparando o código de convite...');const code=await connection.createOffer();if(version!==generation)return;
+        byId('invite-output').value=code;byId('invite-out-label').hidden=false;byId('invite-copy').hidden=false;
+        byId('invite-in-title').textContent='Resposta recebida do convidado';byId('invite-apply').textContent='CONECTAR COM A RESPOSTA';
+        byId('invite-help').textContent='Envie seu código ao amigo. Depois cole aqui o código de resposta que ele devolver.';
+        inviteStatus('Convite pronto. Copie o código inteiro e envie ao convidado.');
+      }else{
+        byId('invite-apply').after(byId('invite-out-label'),byId('invite-copy'));
+        byId('invite-in-title').textContent='Convite recebido do criador';byId('invite-apply').textContent='GERAR RESPOSTA';
+        byId('invite-help').textContent='Cole o convite do seu amigo. Gere a resposta e envie o novo código de volta para ele.';
+        inviteStatus('Cole o convite completo no campo abaixo.');
+      }
+      byId('invite-apply').hidden=false;byId('invite-apply').disabled=false;
+    }catch(error){if(version===generation){inviteStatus(error.message,true);busy(false);byId('invite-create').disabled=false;byId('invite-join').disabled=false;}}
+  }
+  async function applyCode(){
+    if(!connection||byId('invite-apply').disabled)return;
+    const version=generation;byId('invite-apply').disabled=true;
+    try{
+      const input=byId('invite-input').value;
+      if(inviteRole==='host')await connection.acceptAnswer(input);
+      else{
+        const code=await connection.createAnswer(input);if(version!==generation)return;
+        byId('invite-output').value=code;byId('invite-out-label').hidden=false;byId('invite-copy').hidden=false;
+        byId('invite-help').textContent='Envie este código de resposta para o criador. Mantenha esta página aberta.';
+      }
+      inviteStatus('Aguardando a conexão direta entre os dois navegadores...');
+      const started=Date.now();
       while(version===generation&&dialog.open){
+        const state=await connection.request('state');
+        if(state.status==='matched'){
+          const player=PiuProfiles.current();byId('matching-self-name').textContent=player.name;byId('matching-self-avatar').src=player.avatar;
+          showMatch(state);await watchMatch(version);return;
+        }
+        if(state.status==='cancelled')throw new Error(state.reason);
+        if(Date.now()-started>90000)throw new Error('Não foi possível conectar. Confira a troca dos códigos e tente outra rede ou um novo convite.');
+        await delay(500);
+      }
+    }catch(error){if(version===generation){inviteStatus(error.message,true);busy(false);byId('invite-create').disabled=false;byId('invite-join').disabled=false;byId('invite-apply').disabled=false;}}
+  }
+  async function watchMatch(version){
+    try{
+      while(version===generation&&dialog.open){
+        const state=await connection.request('state');
         if(state.status==='preparing'){await prepare(state,version);return;}
         if(state.status==='cancelled')throw new Error(state.reason);
         if(state.status==='matched')showMatch(state);
-        else status('Procurando oponente · '+band.label+'.');
-        await delay(750);if(version!==generation)return;state=await connection.request('state');
+        await delay(400);
       }
-    }catch(error){if(version===generation){status(error.message+' Verifique se o servidor Online Matching está em execução.',true);await cancel();dialog.dataset.phase='select';byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;}}
+    }catch(error){if(version===generation){status(error.message,true);dialog.dataset.phase='select';await cancel();byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;}}
   }
   async function showResult(result){
     return root.PiuOnlineResults?.show(result);
   }
-  window.addEventListener('pagehide',()=>{if(!navigating&&connection)fetch(connection.url+'/api/online/leave',{method:'POST',headers:{Authorization:'Bearer '+connection.token,'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{});});
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==gameFrame?.contentWindow)return;
+    if(!['piu-invite-result','piu-invite-leave'].includes(event.data?.type))return;
+    if(event.data.type==='piu-invite-result'&&event.data.result?.config?.online?.matchId!==connection?.id)return;
+    gameFrame.remove();gameFrame=null;navigating=false;concealing=false;searching=false;
+    document.body.classList.remove('matching-concealing','matching-level-screen');
+    if(event.data.type==='piu-invite-result')receiveOfflineResult(event.data.result);
+    else{resetSongSelection();PiuChannels.restoreChannels();const index=songsJson.children.findIndex(stage=>stage.channelId==='online-matching');PiuChannels.openMatching(index,band.id);}
+  });
   root.PiuOnline={open,showResult,isConcealing:()=>concealing};
 })(globalThis);

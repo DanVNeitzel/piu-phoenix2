@@ -112,7 +112,7 @@
       list.forEach((card,i)=>{const label=card.querySelector('.matching-card-caption');if(label)label.textContent=card===selected?String(i+1).padStart(3,'0')+'/'+String(list.length).padStart(3,'0'):'???';});
       description.textContent=title(selected)+' \u00b7 S / ENTER PARA CONFIRMAR';
       const footer=document.getElementById('desktop-footer');
-      if(footer)footer.textContent='EVENT';
+      if(footer)footer.textContent=document.body.classList.contains('matching-level-screen')?'FREE PLAY':'EVENT';
       wheel.scrollLeft=0;return;
     }
     const count=channelSongCount(selected.dataset.idx);

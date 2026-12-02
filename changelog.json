@@ -1,7 +1,15 @@
 {
-  "version": "0.8.135",
+  "version": "0.8.136",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Partidas por convite no GitHub Pages",
+      "items": [
+        "Online Matching adaptado para WebRTC com troca manual de convite e resposta, sem API de matchmaking ou servidor Node.js de partidas.",
+        "Conexão preservada na página principal durante a gameplay em tela cheia, com confirmação dos dois jogadores, música surpresa, combo rival e resultado comparativo.",
+        "Códigos inválidos, faixas incompatíveis, ausência de charts em comum e cancelamentos são tratados; documentação atualizada com o uso no Pages e os limites de redes sem TURN."
+      ]
+    },
     {
       "category": "Apresentação do Online Matching",
       "items": [

@@ -1,4 +1,4 @@
-/* HTTP transport shared by the lobby, gameplay and results pages. */
+/* Shared metadata and clock helpers; legacy HTTP and current WebRTC adapters. */
 (function(root){
   'use strict';
   const bands=['single','double'].flatMap(mode=>(mode==='single'?[10,12,14,16,18,20,22,24]:[13,15,17,19,21,23,25,27]).map((min,index)=>({
@@ -27,5 +27,13 @@
     async session(name,avatar){const result=await this.request('session',{name,avatar});this.token=result.token;return this;}
     now(){return Date.now()+this.clockOffset;}
   }
-  root.PiuOnlineTransport={Connection,bands,delay,endpoint,fingerprint};
+  function connect(online){
+    if(online.transport!=='webrtc')return new Connection(online.server,online.token);
+    let owner=root;
+    try{if(root.frameElement?.id==='online-game-frame')owner=root.parent;}catch(_){}
+    const peer=owner.PiuPeer?.current();
+    if(!peer||peer.id!==online.matchId)throw new Error('A conexão do convite foi perdida. Volte à seleção e gere um novo convite.');
+    return peer;
+  }
+  root.PiuOnlineTransport={Connection,connect,bands,delay,endpoint,fingerprint};
 })(globalThis);
