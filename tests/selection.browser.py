@@ -779,6 +779,26 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.goto(self.origin+'/localStage.html?preview=touchpad')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]?.padReceptors['0']")
 
+    def test_all_unmapped_noteskins_keep_their_cover_inside_the_generic_frame(self):
+        self.load()
+        skins=self.page.evaluate("""()=>[...document.querySelectorAll('.noteskin-option')]
+          .map(node=>node.value).filter(value=>!PiuCommandIcons.source('noteskin',value))""")
+        self.assertTrue({'PUMP-PRIME2-ALT','PUMP-HNS1','PUMP-PSP5'}.issubset(skins))
+        for width,height in [(1280,800),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for skin in skins:
+                self.page.evaluate("skin=>PiuGameSettings.apply({...PiuGameSettings.read(),skin})",skin)
+                self.page.evaluate('PiuCommand.open("noteskin")')
+                self.page.locator('#cw-choices .is-current').click()
+                card=self.page.locator('#cw-choices .is-current')
+                expect(card).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+                expect(card.locator('.command-icon-cover')).to_be_visible()
+                expect(card.locator('.command-icon-label')).to_have_count(0)
+                self.assertEqual(card.locator('.command-icon-cover').get_attribute('src'),self.page.evaluate('skin=>PiuGameSettings.skinImage(skin)',skin))
+                self.assertTrue(card.locator('.command-icon-cover').evaluate('async img=>{await img.decode();return img.naturalWidth>0}'))
+                self.page.evaluate('PiuCommand.close()')
+        self.assertFalse(self.errors)
+
     def test_generic_command_labels_update_and_recover_from_missing_images(self):
         self.load()
         generic='assets/img/phx2/cmd_window/Generic.png'
@@ -787,10 +807,12 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX2',speed:3.5,mode:'multiplier',autoplay:true})")
             speed=self.page.locator('#desktop-speed').locator('..')
             expect(speed).to_have_attribute('data-command-icon',generic)
-            expect(speed.locator('.command-icon-label')).to_have_text('SPEED X3.5')
-            expect(self.page.locator('#desktop-noteskin').locator('..').locator('.command-icon-label')).to_have_text('PHOENIX2')
+            expect(speed.locator('.command-icon-label')).to_have_text('X3.5')
+            expect(self.page.locator('#desktop-noteskin')).to_be_visible()
+            expect(self.page.locator('#desktop-noteskin')).to_have_class(re.compile('command-icon-cover'))
+            expect(self.page.locator('#desktop-noteskin').locator('..').locator('.command-icon-label')).to_have_count(0)
             self.page.evaluate('PiuScroll.setMultiplier(4.5)')
-            expect(speed.locator('.command-icon-label')).to_have_text('SPEED X4.5')
+            expect(speed.locator('.command-icon-label')).to_have_text('X4.5')
             expect(speed.locator('.command-icon-label')).to_have_count(1)
             self.page.evaluate('PiuScroll.setMultiplier(4)')
             expect(speed.locator('.command-icon-label')).to_have_count(0)
@@ -849,7 +871,7 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
         self.page.evaluate("document.querySelector('#songSpeed').parentElement.querySelector('.command-icon-art').dispatchEvent(new Event('error'))")
         expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
-        expect(self.page.locator('#songSpeed').locator('..').locator('.command-icon-label')).to_have_text('SPEED X4')
+        expect(self.page.locator('#songSpeed').locator('..').locator('.command-icon-label')).to_have_text('X4')
         expect(self.page.locator('#songSpeed')).to_be_visible()
         expect(self.page.locator('#songSpeed')).to_have_text('X4')
         self.page.evaluate("""()=>{

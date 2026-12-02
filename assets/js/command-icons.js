@@ -34,13 +34,22 @@
     let label=element.querySelector(':scope>.command-icon-label');
     if(failed.has(path)){
       label?.remove();element.classList.remove('has-generic-command-icon');
+      element.querySelectorAll(':scope>.command-icon-cover').forEach(node=>node.classList.remove('command-icon-cover'));
       image?.remove();element.classList.remove('has-command-icon');delete element.dataset.commandIcon;return;
     }
     element.classList.toggle('has-generic-command-icon',generic);
-    if(generic){
+    let cover=category==='noteskin'?element.querySelector(':scope>img:not(.command-icon-art)'):null;
+    if(generic&&category==='noteskin'&&root.PiuGameSettings){
+      if(!cover){cover=document.createElement('img');cover.alt='';element.append(cover);}
+      const coverPath=root.PiuGameSettings.skinImage(value);
+      if(cover.getAttribute('src')!==coverPath)cover.src=coverPath;
+    }
+    element.querySelectorAll(':scope>.command-icon-cover').forEach(node=>node.classList.remove('command-icon-cover'));
+    if(generic&&cover)cover.classList.add('command-icon-cover');
+    if(generic&&!cover){
       if(!label){label=document.createElement('span');label.className='command-icon-label';label.setAttribute('aria-hidden','true');element.append(label);}
       const parts=[...element.childNodes].filter(node=>node!==label&&node!==image)
-        .map(node=>node.textContent.trim()).filter(Boolean);
+        .map(node=>node.textContent.trim()).filter(text=>text && !(category==='speed' && text.toUpperCase()==='SPEED'));
       label.textContent=(parts.join(' ') || String(value ?? category)).replace(/[-_]/g,' ').toUpperCase();
       label.dataset.length=label.textContent.length>12?'long':label.textContent.length>7?'medium':'short';
     }else label?.remove();

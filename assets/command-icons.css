@@ -30,3 +30,10 @@
   #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=medium]{font-size:15px!important}
   #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=long]{font-size:11px!important}
 }
+
+/* Keep the noteskin logo inside the blank frame when no dedicated command art exists. */
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-cover{
+  position:absolute!important;inset:15% 10%!important;z-index:1;display:block!important;
+  width:80%!important;height:70%!important;max-width:80%!important;max-height:70%!important;
+  margin:0!important;padding:0!important;clip-path:none!important;object-fit:contain!important;pointer-events:none;
+}

@@ -50,10 +50,6 @@
   });
   const group = () => groups[category];
   const selected = selector => document.querySelector(selector + '.focus')?.value;
-  const covers = {'EXCEED2-OLD':'OLD','EXCEED2-FLOWERCARD':'FLOWER','FIESTA-DRUM':'DRUM','FIESTA-LIGHTING':'LIGHTHING',
-    'FIESTA-MISSILE':'MISSILE','FIESTA-SOCCER':'FOOTBALL','FIESTAEX-BASIC':'BASIC','NX2-DOG':'DOG','NX2-E-FIRE':'FIRE',
-    'NX2-E-ICE':'ICE','NX2-E-WIND':'WIND','NX2-GIRL':'GIRL','NX2-SHEEP':'SHEEP','NX2-YASANGMA':'HORSE','PREMIERE':'REBIRTH',
-    'ZERO-CANOND':'CANON','ZERO-EASY':'EASY','ZERO-MUSICAL':'MUSIC','ZERO-POKER':'POKER','ZERO-SLIME':'SLIME'};
   const signal = () => PiuScroll.changed();
   function choose(selector, key, value, apply) {
     const button = [...document.querySelectorAll(selector)].find(el => el.value === String(value));
@@ -130,7 +126,7 @@
           commandModifier = 'randomNote'; cursor = PiuGameSettings.read().randomNote ? 0 : 1;
         }}]);
       case 'noteskin': return [...document.querySelectorAll('.noteskin-option')].map(button => ({label:button.value.replace('EXCEED2-','').replace('FIESTAEX-',''),value:button.value,
-        image:'assets/img/CW_settings/noteskin_cover/' + (covers[button.value] || button.value) + '.png', help:'Note skin ' + button.value,
+        image:PiuGameSettings.skinImage(button.value), help:'Note skin ' + button.value,
         apply:() => choose('.noteskin-option','last_noteskin',button.value,selectNote)}));
       case 'rush': return [...document.querySelectorAll('.rush-option')].map(button => ({label:Math.round(Number(button.value) * 100) + '%',value:button.value,
         help:'Music playback ' + Math.round(Number(button.value) * 100) + '%',

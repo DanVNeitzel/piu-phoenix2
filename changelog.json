@@ -1,7 +1,25 @@
 {
-  "version": "0.8.128",
+  "version": "0.8.131",
   "date": "2026-12-01",
   "updates": [
+    {
+      "category": "Ícones das noteskins",
+      "items": [
+        "Todas as noteskins sem arte dedicada usam seu ícone original dentro da moldura genérica, incluindo PRIME 2 ALT, HNS 1 e PSP 5."
+      ]
+    },
+    {
+      "category": "Ícone da noteskin Phoenix",
+      "items": [
+        "A noteskin Phoenix 2 preserva seu ícone dentro da moldura genérica, em vez do nome em texto."
+      ]
+    },
+    {
+      "category": "Rótulo de velocidade",
+      "items": [
+        "Removido SPEED dos ícones genéricos de velocidade, mantendo apenas o valor centralizado."
+      ]
+    },
     {
       "category": "Rótulos genéricos dos comandos",
       "items": [
