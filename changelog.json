@@ -1,7 +1,14 @@
 {
-  "version": "0.8.145",
+  "version": "0.8.146",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Abas de metas e Game Shop",
+      "items": [
+        "Metas de Pumbility e Game Shop agora possuem abas próprias, separadas dos dados gerais do Perfil.",
+        "Catálogo, saldo, compras e equipamento exibidos diretamente na aba Game Shop, sem janela adicional; navegação acessível pelo Perfil e pelo Histórico."
+      ]
+    },
     {
       "category": "Abas do perfil",
       "items": [
