@@ -143,6 +143,12 @@ body.matching-channel-select #desktop-footer{color:white;font:italic 900 clamp(1
   body.arcade-mobile #online-matching[data-phase=searching] #matching-status{top:48svh;font-size:10px}
   body.arcade-mobile.matching-level-screen:has(#online-matching:not([data-phase=select])) #matching-featured{opacity:.2}
 }
+@media(max-width:1023px) and (orientation:landscape){
+  body.arcade-mobile.matching-level-screen #matching-orbs{top:58svh;width:min(84vw,190svh)}
+  body.arcade-mobile.matching-level-screen #matching-orbs>span{font-size:clamp(14px,4.5svh,24px)}
+  body.arcade-mobile #online-matching header{top:15svh}
+  body.arcade-mobile .matching-versus{top:20svh}
+}
 @media(orientation:portrait){
   body.arcade-mobile.matching-channel-select{
     --matching-card-width:44vw;

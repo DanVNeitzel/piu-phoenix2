@@ -987,6 +987,9 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.page.keyboard.press('Enter')
                 self.assertTrue(separated(box('#matching-random'),box('#matching-invitation')))
                 self.assertTrue(separated(box('#matching-random'),box('#matching-orbs')))
+                if width>height:
+                    self.assertGreaterEqual(box('#matching-orbs')['width'],width*.8)
+                    self.assertGreaterEqual(box('#matching-orbs .matching-current-orb')['height'],width*.04)
                 for phase in ['searching','matched']:
                     self.page.evaluate("""phase=>{
                       document.getElementById('online-matching').dataset.phase=phase;

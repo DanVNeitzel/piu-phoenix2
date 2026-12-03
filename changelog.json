@@ -1,7 +1,14 @@
 {
-  "version": "0.8.159",
+  "version": "0.8.160",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Faixa de níveis do Online Matching",
+      "items": [
+        "Faixa de níveis ampliada no celular horizontal, com círculos e indicador de nível mais legíveis.",
+        "Busca e confirmação reposicionadas para preservar o espaço da faixa de níveis e do READY."
+      ]
+    },
     {
       "category": "Pontuação no horizontal amplo",
       "items": [
