@@ -45,6 +45,8 @@ class StepQueue extends GameObject {
         this._stepDict = {} ;
 
         this.frameLog = frameLog ;
+        this.holdJudgments = [];
+        this.nextHoldJudgment = 0;
 
     }
 
@@ -115,6 +117,7 @@ class StepQueue extends GameObject {
         });
 
         this.resetHolds() ;
+        this.buildHoldJudgments();
 
     }
 
@@ -180,79 +183,84 @@ class StepQueue extends GameObject {
     // ----------------------- THESE METHODS ARE CALLED EACH FRAME ---------------------- //
 
 
-    updateActiveHolds(currentAudioTime, delta, beat) {
-
-        let validHold = this.findFirstValidHold(currentAudioTime);
-
-        // update hold Run.
-        if ( validHold !== null ) {
-            if (!this.activeHolds.holdRun) {
-                this.activeHolds.holdRun = true ;
-                this.activeHolds.firstHoldInHoldRun = validHold ;
+    // Build one immutable tick timeline per continuous run of overlapping holds.
+    // Tick counts are integrated in chart beats, so BPM, FPS and playback rate
+    // cannot create or remove judgments. Simultaneous holds share a tick.
+    buildHoldJudgments() {
+        const clock=this.beatManager, epsilon=1e-7;
+        const holds=[...new Set(this.stepQueue.flatMap(row=>row.stepList))]
+            .filter(note=>note instanceof StepHold && Number.isFinite(note.beginTimeStamp) &&
+                Number.isFinite(note.endTimeStamp) && note.endTimeStamp>note.beginTimeStamp)
+            .sort((a,b)=>a.beginTimeStamp-b.beginTimeStamp);
+        const runs=[];
+        for(const hold of holds){
+            let run=runs[runs.length-1];
+            if(!run || hold.beginTimeStamp>run.end+epsilon){
+                run={start:hold.beginTimeStamp,end:hold.endTimeStamp,holds:[]};runs.push(run);
             }
-        } else {
-            this.activeHolds.holdRun = false ;
+            run.end=Math.max(run.end,hold.endTimeStamp);run.holds.push(hold);
         }
-
-        // Hold contribution to the combo
-        if (validHold !== null) {
-
-            const tickCounts = this.beatManager.currentTickCount ;
-
-            this.judgeHolds(delta, currentAudioTime, beat, tickCounts) ;
-
-            // Note that, to be exact, we have to add the remainder contribution of the hold that was not processed on the last
-            // frame
-        } else if (this.activeHolds.needFinishJudgment) {
-            const tickCounts = this.beatManager.currentTickCount ;
-            const difference = this.activeHolds.judgmentTimeStampEndReference - this.activeHolds.cumulatedHoldTime ;
-            this.endJudgingHolds(difference, tickCounts) ;
-            this.activeHolds.cumulatedHoldTime = 0;
-            this.activeHolds.needFinishJudgment = false;
+        this.holdJudgments=[];this.nextHoldJudgment=0;
+        const changes=clock.song.getTickCounts(clock.level);
+        for(const run of runs){
+            const start=clock.second2beat.scry(run.start).y,end=clock.second2beat.scry(run.end).y;
+            const boundaries=[start,...changes.map(change=>change[0]).filter(beat=>beat>start&&beat<end),end]
+                .sort((a,b)=>a-b);
+            let fraction=0;
+            for(let i=0;i<boundaries.length-1;i++){
+                const from=boundaries[i],to=boundaries[i+1];
+                const ticks=clock.song.getTickCountAtBeat(clock.level,from+epsilon);
+                if(!(ticks>0))continue;
+                const amount=fraction+(to-from)*ticks,count=Math.floor(amount+epsilon);
+                for(let hit=1;hit<=count;hit++){
+                    const beat=from+(hit-fraction)/ticks;
+                    if(clock.isNoteInWarp(beat))continue;
+                    const time=clock.second2beat.reverseScry(beat).x;
+                    const required=run.holds.filter(hold=>hold.beginTimeStamp<time-epsilon&&hold.endTimeStamp>=time-epsilon);
+                    if(required.length)this.holdJudgments.push({time,holds:required,grace:Math.max(...required.map(hold=>hold.beginTimeStamp))+this.accuracyMargin});
+                }
+                fraction=Math.max(0,amount-count);
+            }
         }
-
-        this.removeHoldsIfProceeds(currentAudioTime) ;
     }
 
-    updateStepQueue( currentAudioTime ) {
-
-        if ( this.getLength() > 0 ) {
-
-            let stepTime = this.getStepTimeStampFromTopMostStepInfo() ;
-
-            const difference = (stepTime) - currentAudioTime ;
-            // this condition is met when we run over a hold. We update here the current list of holds
-            if ( difference < 0 && this.checkForNewHolds ) {
-                // console.log(onlyHoldsInTopMostStepInfo) ;
-
-                this.checkForNewHolds = false ;
-
-                this.addHolds() ;
-
-
-                // if we only have holds, remove from queue - judgment will be handled by judgeHolds() and endJudgingHolds()
-                if ( this.areThereOnlyHoldsInTopMostStepInfo() && this.areHoldsBeingPressed() ) {
-
-                    // Holds are judged by judgeHolds() and endJudgingHolds(), not by grade()
-                    this.removeFirstElement() ;
-                    this.checkForNewHolds = true ;
-                }
-
-            }
-
-
-            // we count a miss, if we go beyond the time of the topmost step info, given that there are no holds there
-            if (difference < -this.accuracyMargin ) {
-
-                this.playerStage.judgment.miss() ;
-                this.removeFirstElement() ;
-                this.checkForNewHolds = true ;
-
-            }
-
+    updateActiveHolds(currentAudioTime, delta, beat, finishing=false) {
+        while(this.nextHoldJudgment<this.holdJudgments.length){
+            const tick=this.holdJudgments[this.nextHoldJudgment];
+            if(tick.time>currentAudioTime+1e-7)break;
+            const pressed=this.playerStage.playerConfig.autoplay ||
+                tick.holds.every(hold=>this.keyInput.isHeld(hold.kind,hold.padId));
+            // Preserve the head grace window without dropping the deferred ticks.
+            if(!pressed&&!finishing&&currentAudioTime<tick.grace)break;
+            this.nextHoldJudgment++;
+            if(pressed){
+                this.needToAnimateReceptorFX(tick.holds);
+                this.playerStage.judgment.perfect();
+            }else this.playerStage.judgment.miss();
         }
+        this.removeHoldsIfProceeds(currentAudioTime);
+    }
 
+    updateStepQueue(currentAudioTime) {
+        // Consume all crossed rows, including after a throttled or delayed frame.
+        while(this.getLength()>0){
+            const difference=this.getStepTimeStampFromTopMostStepInfo()-currentAudioTime;
+            if(difference>0)break;
+            if(this.checkForNewHolds){this.checkForNewHolds=false;this.addHolds();}
+            // A sustain head has no extra tap judgment, pressed or unpressed.
+            if(this.areThereOnlyHoldsInTopMostStepInfo()){
+                this.removeFirstElement();this.checkForNewHolds=true;continue;
+            }
+            if(difference>=-this.accuracyMargin)break;
+            this.playerStage.judgment.miss();
+            this.removeFirstElement();this.checkForNewHolds=true;
+        }
+    }
 
+    finishAtSongEnd(currentAudioTime) {
+        if(this.playerStage.playerConfig.autoplay)this.updateAutoplay(currentAudioTime);
+        else this.updateStepQueue(currentAudioTime+this.accuracyMargin+1e-7);
+        this.updateActiveHolds(currentAudioTime,0,0,true);
     }
 
     needToAnimateReceptorFX(stepList) {
@@ -265,93 +273,6 @@ class StepQueue extends GameObject {
     needToRemoveStep(step) {
         this.frameLog.logRemoveStep(step) ;
         this.playerStage.removeStep(step) ;
-    }
-
-    // the boolean end is used to compute the remainder combo left after a set of holds.
-    judgeHolds(delta, currentAudioTime, beat, tickCounts) {
-
-
-        this.activeHolds.cumulatedHoldTime += delta ;
-
-
-        this.activeHolds.timeCounterJudgmentHolds += delta ;
-
-        const secondsPerBeat = 60 / this.beatManager.currentBPM ;
-
-        const secondsPerKeyCount = secondsPerBeat/ tickCounts ;
-
-        const numberOfHits = Math.floor(this.activeHolds.timeCounterJudgmentHolds / secondsPerKeyCount ) ;
-
-
-        // console.log(numberOfPerfects) ;
-
-
-        if ( numberOfHits > 0 ) {
-
-
-            let aux = this.activeHolds.timeCounterJudgmentHolds ;
-            const remainder = this.activeHolds.timeCounterJudgmentHolds % secondsPerKeyCount;
-            this.activeHolds.timeCounterJudgmentHolds = 0 ;
-
-
-            const difference =  Math.abs((this.activeHolds.lastAddedHold.beginTimeStamp) - currentAudioTime) ;
-            // case 1: holds are pressed on time
-            if (this.areHoldsBeingPressed()) {
-
-                // TODO:
-                // this.composer.judgmentScale.animateJudgement('p', numberOfHits);
-                // this.composer.animateTapEffect(this.activeHolds.asList());
-                this.needToAnimateReceptorFX(this.activeHolds.asList()) ;
-                this.playerStage.judgment.perfect(numberOfHits) ;
-                // console.log('perfect') ;
-            // case 2: holds are not pressed. we need to give some margin to do it
-            } else if (this.activeHolds.beginningHoldChunk && difference < this.accuracyMargin ) {
-
-                this.activeHolds.timeCounterJudgmentHolds += aux -remainder ;
-
-                // case 3: holds are not pressed and we run out of the margin
-            } else {
-
-                this.playerStage.judgment.miss(numberOfHits) ;
-                this.activeHolds.beginningHoldChunk = false ;
-            }
-
-
-            this.activeHolds.timeCounterJudgmentHolds += remainder;
-
-        }
-
-
-    }
-
-    endJudgingHolds(remainingTime, tickCounts) {
-
-
-            const secondsPerBeat = 60 / this.beatManager.currentBPM ;
-            const secondsPerKeyCount = secondsPerBeat/ tickCounts ;
-
-            const numberOfHits = Math.floor(remainingTime / secondsPerKeyCount ) ;
-
-            // CRITICAL FIX: Don't process if numberOfHits <= 0
-            // This happens when judgeHolds() already processed all hits during hold duration
-            // Negative remainingTime causes numberOfHits = -1, which subtracts perfects incorrectly
-            if (numberOfHits <= 0) {
-                this.activeHolds.timeCounterJudgmentHolds = 0;
-                return;
-            }
-
-            if (this.areHoldsBeingPressed() && this.activeHolds.wasLastKnowHoldPressed) {
-
-                this.needToAnimateReceptorFX(this.activeHolds.asList()) ;
-                this.playerStage.judgment.perfect(numberOfHits) ;
-                // console.log('perfect') ;
-            } else {
-                this.playerStage.judgment.miss(numberOfHits) ;
-            }
-
-            //reset
-            this.activeHolds.timeCounterJudgmentHolds = 0 ;
-
     }
 
     areThereOnlyHoldsInTopMostStepInfo() {
@@ -368,39 +289,14 @@ class StepQueue extends GameObject {
 
     // remove holds that reached the end.
     removeHoldsIfProceeds(currentAudioTime) {
-
-        let listActiveHolds = this.activeHolds.asList() ;
-
-
-        // This is used to know whether the last judgment for the hold must be fail or not.
-        this.activeHolds.wasLastKnowHoldPressed = this.areHoldsBeingPressed() ;
-
-        for ( var i = 0 ; i <  listActiveHolds.length ; i++) {
-
-            let step = listActiveHolds[i] ;
-
-            if (step !== null && currentAudioTime > step.endTimeStamp ) {
-                this.activeHolds.setHold(step.kind, step.padId, null) ;
-
-                // save the endHoldTimeStamp to compute the remainder judgments.
-                this.activeHolds.needFinishJudgment = true ;
-                this.activeHolds.judgmentTimeStampEndReference = step.endTimeStamp - this.activeHolds.firstHoldInHoldRun.beginTimeStamp ;
-
-                // Remove the hold from render - judgment already handled by judgeHolds() and endJudgingHolds()
-                // No need to call perfect() or miss() again here as it causes duplicate counting
-                this.needToRemoveStep(step) ;
-
-                if (this.keyInput.isHeld(step.kind, step.padId)) {
-                    this.needToAnimateReceptorFX([step]) ;
-                }
-
-
+        for(const step of this.activeHolds.asList()){
+            if(currentAudioTime>step.endTimeStamp){
+                this.activeHolds.setHold(step.kind,step.padId,null);
+                this.needToRemoveStep(step);
+                if(this.keyInput.isHeld(step.kind,step.padId))this.needToAnimateReceptorFX([step]);
             }
-
         }
     }
-
-
 
     // update activeHolds using the topmost element of the stepQueue
     addHolds() {
@@ -492,12 +388,12 @@ class StepQueue extends GameObject {
                 }
 
                 // IMPORTANT: For holds, we do NOT call grade() because they are judged continuously
-                // during their duration by judgeHolds() and endJudgingHolds()
+                // by their precomputed chart tick timeline.
                 // Calling grade() here would add an extra perfect/combo count
                 
                 if (hasOnlyHolds) {
                     // Only holds, no taps - just activate the holds without calling grade()
-                    // They will be judged by judgeHolds() and endJudgingHolds()
+                    // Their ticks will be judged by updateActiveHolds().
                     for (let i = 0; i < stepInfo.stepList.length; i++) {
                         if (stepInfo.stepList[i] instanceof StepHold) {
                             this.setHold(stepInfo.stepList[i].kind, stepInfo.stepList[i].padId, stepInfo.stepList[i]);

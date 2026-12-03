@@ -481,7 +481,9 @@ class Engine {
      * must not be used again. This method is called automatically once the song has reached its end.
      * @returns {undefined}
      */
-    stop ( ) {
+    stop ( finalizeJudgments=false ) {
+
+        if(finalizeJudgments)this.stage.finishJudgments();
 
         this.removeFromDOM() ;
 

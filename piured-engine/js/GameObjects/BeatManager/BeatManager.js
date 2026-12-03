@@ -62,6 +62,7 @@ class BeatManager extends GameObject {
         this.currentYDisplacement = -100 ;
         this.currentBeat = 0 ;
         this.currentTickCount = 1 ;
+        this.lastSongAudioTime = NaN;
 
 
     }
@@ -80,17 +81,19 @@ class BeatManager extends GameObject {
 
         const songAudioTime = this.song.getCurrentAudioTime(this.level) - this.customOffset ;
 
-        if ( songAudioTime <= 0.0 || this.requiresResync) {
+        if ( songAudioTime <= 0.0 || this.requiresResync || !Number.isFinite(this.lastSongAudioTime)) {
         // if ( true ) {
             this.requiresResync = false ;
             this._currentAudioTime = songAudioTime - this.keyBoardLag;
             this._currentAudioTimeReal = songAudioTime;
         } else {
-            this._currentAudioTime += delta * this.playBackSpeed ;
-            this._currentAudioTimeReal += delta * this.playBackSpeed;
+            const elapsed=Math.max(0,songAudioTime-this.lastSongAudioTime);
+            this._currentAudioTime += elapsed * this.playBackSpeed ;
+            this._currentAudioTimeReal += elapsed * this.playBackSpeed;
 
         }
 
+        this.lastSongAudioTime=songAudioTime;
         this._currentChartAudioTime = this.songTime2Second.scry(this._currentAudioTime).y ;
         this._currentChartAudioTimeReal = this.songTime2Second.scry(this._currentAudioTimeReal).y ;
 

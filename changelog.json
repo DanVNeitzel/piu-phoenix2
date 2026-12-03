@@ -1,7 +1,16 @@
 {
-  "version": "0.8.167",
+  "version": "0.8.168",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Contagem consistente dos julgamentos",
+      "items": [
+        "Holds julgados em uma linha do tempo calculada pelos beats e TICKCOUNTS do chart, sem depender do FPS ou do tempo acumulado entre frames.",
+        "Removido o miss extra do início de holds não pressionados; frames lentos agora processam todas as linhas vencidas.",
+        "Relógio de julgamentos acompanha o áudio e o fim natural da música conclui os julgamentos pendentes antes de enviar o resultado.",
+        "Lifestreaming S11 validada em nove taxas de quadros, com 443 julgamentos tanto errando tudo quanto no autoplay, usando o arquivo local analisado."
+      ]
+    },
     {
       "category": "BACK e SHIFT da janela online",
       "items": [

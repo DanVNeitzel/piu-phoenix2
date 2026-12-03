@@ -2078,7 +2078,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("PiuCommand.open('noteTiming')")
         choices = self.page.locator('#cw-choices')
         choices.locator('.is-current').click()
-        choices.get_by_text('MS', exact=True).click()
+        choices.get_by_role('button', name='Mostrar em milissegundos').click()
         choices.locator('.is-current').click()
         self.assertEqual(self.page.evaluate('createSingleConfig().noteTiming'), 'ms')
         self.open_frozen_stage('pump-double', True)
@@ -2110,7 +2110,8 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#resultAbilityGain')).to_have_text('+80')
         expect(self.page.locator('#resultAbilityRank')).to_be_hidden()
         self.assertTrue(self.page.evaluate("""() => {
-          const footer=document.querySelector('.result-controls').getBoundingClientRect();
+          const controls=document.querySelector('.result-controls');
+          const footer=(getComputedStyle(controls).display==='contents'?document.querySelector('.result-actions'):controls).getBoundingClientRect();
           return ['resultNoteTiming','resultAbility'].every(id=>{
             const box=document.getElementById(id).getBoundingClientRect();
             return box.left>=0 && box.right<=innerWidth && box.top>=0 && box.bottom<=footer.top;
@@ -2121,6 +2122,25 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('.pp-ability-next')).to_have_text('Sem faixa · Bronze em 9.920 pts')
         self.page.locator('.pp-ability-details summary').click()
         expect(self.page.locator('.pp-ability-list li')).to_contain_text('Double 8')
+        self.assertFalse(self.errors)
+
+    def test_gameplay_judgment_total_matches_all_miss_and_autoplay_across_frame_rates(self):
+        ssc='#TITLE:Deterministic;\n#MUSIC:Test0.wav;\n#BPMS:0=120;\n#OFFSET:0;\n#NOTEDATA:;\n#STEPSTYPE:pump-single;\n#METER:10;\n#NOTES:\n10000\n02000\n00100\n00000\n00010\n03000\n00001\n00000\n;'
+        totals=[]
+        for fps,autoplay in [(20,False),(60,False),(144,False),(30,True)]:
+            self.open_frozen_stage('pump-single',True,{'sscContent':ssc,'autoplay':autoplay})
+            actual=self.page.evaluate("""fps=>{
+              const stage=engine.stage._playerStages[0],queue=stage.stepQueue;let time=-.1;
+              Object.defineProperty(stage.beatManager,'currentAudioTime',{get:()=>time});
+              for(let frame=0;frame<=3*fps;frame++){time=frame/fps;queue.update(1/fps);}
+              queue.finishAtSongEnd(3);
+              const stats=stage.judgment.stats;
+              return {p:stats.p,m:stats.m,total:stats.p+stats.gr+stats.go+stats.b+stats.m,remaining:queue.stepQueue.length};
+            }""",fps)
+            self.assertEqual(actual['remaining'],0)
+            self.assertEqual(actual['p' if autoplay else 'm'],12,actual)
+            totals.append(actual['total'])
+        self.assertEqual(totals,[12]*4)
         self.assertFalse(self.errors)
 
     def test_autoplay_command_perfects_holds_and_result_without_saved_data(self):
