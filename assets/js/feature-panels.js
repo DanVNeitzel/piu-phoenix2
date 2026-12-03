@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-  const fmt=value=>Number(value).toLocaleString('pt-BR'),score=value=>String(value).padStart(7,'0');
+  const fmt=value=>Number(value).toLocaleString((window.PiuI18n?.language || 'pt-BR')),score=value=>String(value).padStart(7,'0');
   const shop=document.createElement('section');shop.id='game-shop';shop.setAttribute('aria-labelledby','shop-title');
   shop.innerHTML='<header><div><span>PIUWEB · COSMÉTICOS LOCAIS</span><h2 id="shop-title">GAME SHOP</h2></div></header><p id="shop-balance" role="status"></p><p class="feature-muted">Ganhe 20 moedas por Stage Pass em velocidade normal, mais 5 com score a partir de 950.000. AUTOPLAY, HJ, treino e partidas abandonadas não rendem moedas.</p><div class="shop-items"></div><p id="shop-message" role="status"></p><p class="feature-muted">As compras usam apenas moedas do jogo. Saldo, itens e metas ficam neste navegador e pertencem ao perfil selecionado.</p>';
   let busy=false;

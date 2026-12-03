@@ -45,7 +45,7 @@
     PiuResults.rank(byId('ps-'+name+'-grade'),grade,broken);
     PiuResults.plate(byId('ps-'+name+'-plate'),String(record.plate || '').toUpperCase(),broken || record.passed===false);
     byId('ps-'+name+'-status').textContent=broken?'STAGE BREAK OFF':name==='best'?'RECORDE PESSOAL':record.passed===false?'SEM CLEAR':'STAGE PASS';
-    byId('ps-'+name+'-data').title=record.date && Number.isFinite(Date.parse(record.date))?new Date(record.date).toLocaleString('pt-BR'):'';
+    byId('ps-'+name+'-data').title=record.date && Number.isFinite(Date.parse(record.date))?new Date(record.date).toLocaleString((window.PiuI18n?.language || 'pt-BR')):'';
   }
   function refreshRecords() {
     if(!selsong?.levels[chart_level] || !sscpath) return;

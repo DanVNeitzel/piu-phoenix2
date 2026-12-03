@@ -381,6 +381,7 @@ function change_level(l) {
 
     document.getElementById('st').textContent = level.COOP?'CO-OP · '+level.COOP.count+' jogadores':level.STEPSTYPE;
     document.getElementById('t').innerHTML = song.meta.TITLE;
+    document.getElementById('a').setAttribute('translate','no');
     document.getElementById('a').innerHTML = song.meta.ARTIST;
     document.dispatchEvent(new CustomEvent('piu:levelchange',{detail:{changed}}));
     document.getElementById('d').innerHTML = level.DESCRIPTION;
@@ -576,7 +577,8 @@ async function changeOnlineSong(i, preferredChart = null) {
   imgpath = songBanner(entry); imageMusic = imgpath; imageChannel = '';
   document.querySelectorAll('.btnSelectMusic').forEach(el => el.disabled = true);
   document.getElementById('t').textContent = entry.name;
-  document.getElementById('a').textContent = 'Carregando…';
+    document.getElementById('a').removeAttribute('translate');
+    document.getElementById('a').textContent = 'Carregando…';
   stopMusicPreview();
   if (actualMusic.hasAttribute('src')) {actualMusic.removeAttribute('src');actualMusic.load();}
   document.querySelectorAll('#online-song .listSong').forEach(el => el.classList.toggle('active', !el.classList.contains('wheel-ghost') && Number(el.dataset.songIndex ?? el.dataset.idx) === i && (el.dataset.stageIndex === undefined || Number(el.dataset.stageIndex) === stageIndex)));
@@ -754,7 +756,7 @@ function createListGroupLink(idx, title, number, onclick, songData, channelArtwo
   a.href = '#';
   a.setAttribute('data-idx', idx);
   a.title = title;
-  if (songData) { a.dataset.songIndex = songData.songIndex; a.dataset.stageIndex = songData.stageIndex; a.dataset.songKey = songData.key; }
+  if (songData) { a.dataset.songIndex = songData.songIndex; a.dataset.stageIndex = songData.stageIndex; a.dataset.songKey = songData.key; a.setAttribute('translate','no'); }
   a.setAttribute('data-bs-toggle', "list");
   a.className = "list-group-item list-group-item-action listSong";
   a.onclick = function(e) {

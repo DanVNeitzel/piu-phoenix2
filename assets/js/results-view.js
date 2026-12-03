@@ -108,14 +108,14 @@
     const total=LocalRecords.judgments(perf);
     if(total<=0)return '—';
     const weighted=number(perf.p)+.6*number(perf.gr)+.2*number(perf.go)+.1*number(perf.b);
-    return (Math.min(100,100*weighted/total)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+    return (Math.min(100,100*weighted/total)).toLocaleString((window.PiuI18n?.language || 'pt-BR'),{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
   }
   function progress(node, current, previous, label, lowerIsBetter=false) {
     const available=Number.isFinite(current) && Number.isFinite(previous);
     node.hidden=!available;
     if(!available)return;
     const delta=current-previous;
-    node.textContent=(delta>0?'+':delta<0?'−':'±')+Math.abs(delta).toLocaleString('pt-BR')+' '+label;
+    node.textContent=(delta>0?'+':delta<0?'−':'±')+Math.abs(delta).toLocaleString((window.PiuI18n?.language || 'pt-BR'))+' '+label;
     node.classList.toggle('is-improved',lowerIsBetter?delta<0:delta>0);
     node.classList.toggle('is-worse',lowerIsBetter?delta>0:delta<0);
   }
@@ -288,12 +288,12 @@
         const promotionRank = byId('resultPromotionRank');
         promotionRank.src = rank.icon;
         promotionRank.alt = rank.label;
-        byId('resultPromotionPoints').textContent = ability.total.toLocaleString('pt-BR') + ' pts';
-        byId('resultPromotionGain').textContent = '+' + gain.toLocaleString('pt-BR');
+        byId('resultPromotionPoints').textContent = ability.total.toLocaleString((window.PiuI18n?.language || 'pt-BR')) + ' pts';
+        byId('resultPromotionGain').textContent = '+' + gain.toLocaleString((window.PiuI18n?.language || 'pt-BR'));
         promotionPending = true;
       }
-      byId('resultAbilityTotal').textContent = ability.total.toLocaleString('pt-BR') + ' pts';
-      byId('resultAbilityGain').textContent = ability.gain > 0 ? '+' + ability.gain.toLocaleString('pt-BR') : '';
+      byId('resultAbilityTotal').textContent = ability.total.toLocaleString((window.PiuI18n?.language || 'pt-BR')) + ' pts';
+      byId('resultAbilityGain').textContent = ability.gain > 0 ? '+' + ability.gain.toLocaleString((window.PiuI18n?.language || 'pt-BR')) : '';
     }
     const timing = incoming.noteTiming;
     const timingSummary = byId('resultNoteTiming');
@@ -360,7 +360,7 @@
     }
     byId('resultNewRecord').hidden = !newRecord;
     const delta = best ? score - best.score : null;
-    const deltaFormatter=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+    const deltaFormatter=new Intl.NumberFormat(window.PiuI18n?.language || 'pt-BR',{maximumFractionDigits:0});
     const deltaText=value=>(delta>0?'+':delta<0?'−':'±')+deltaFormatter.format(Math.floor(value))+' pts';
     byId('resultDelta').textContent = delta === null ? 'SEM RECORDE ANTERIOR' : deltaText(Math.abs(delta));
     byId('resultDelta').title='Diferença em relação ao recorde anterior';
@@ -370,7 +370,7 @@
     if (best) rank(byId('resultBestGrade'),LocalRecords.grade(best.score),LocalRecords.isBroken(best));
     plate(byId('resultBestPlate'),best?.plate,LocalRecords.isBroken(best));
     byId('resultBestOutcome').textContent = best ? 'RECORDE PESSOAL' : 'AINDA SEM RECORDE';
-    byId('resultBestDate').textContent = best?.date && Number.isFinite(Date.parse(best.date)) ? new Date(best.date).toLocaleDateString('pt-BR') : best ? 'Antes desta partida' : 'Sem recorde anterior';
+    byId('resultBestDate').textContent = best?.date && Number.isFinite(Date.parse(best.date)) ? new Date(best.date).toLocaleDateString((window.PiuI18n?.language || 'pt-BR')) : best ? 'Antes desta partida' : 'Sem recorde anterior';
     const previous = best?.performance || {};
     progress(byId('resultMissDelta'),perf.m,previous.m,'misses',true);
     progress(byId('resultComboDelta'),perf.maxCombo,best?.combo ?? previous.maxCombo,'max combo');

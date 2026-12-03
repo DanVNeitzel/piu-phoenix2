@@ -5,7 +5,7 @@
   const pageSize=20;let page=1,profileView='profile';
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const number=value=>{if(value==null||String(value).trim()==='')return null;const s=typeof value==='number'?value:Number(String(value).replace(/[.,\s]/g,''));return Number.isFinite(s)&&s>=0?s:null;};
-  const count=value=>Math.floor(number(value) || 0),fmt=value=>Number(value || 0).toLocaleString('pt-BR');
+  const count=value=>Math.floor(number(value) || 0),fmt=value=>Number(value || 0).toLocaleString((window.PiuI18n?.language || 'pt-BR'));
   function score(value){const n=number(value);return n!==null&&n<=1000000?Math.floor(n):null;}
   function date(value){if(!value)return null;let s=String(value);if(/^\d{4}-\d\d-\d\d \d\d:/.test(s))s=s.replace(' ','T')+'Z';const d=new Date(s);return Number.isFinite(d.getTime())?d:null;}
   function normalize(raw,index){
@@ -16,7 +16,7 @@
   function readHistory(){return PiuProfiles.readHistory().map(normalize);}
   const styleName=r=>({single:'Single',double:'Double',half:'Half Double',unknown:'Estilo não informado'})[r.style];
   const outcome=r=>r.broken?'STAGE BREAK OFF':r.passed?'STAGE PASS':'SEM RESULTADO';
-  const dateText=r=>r.date?r.date.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Data não informada';
+  const dateText=r=>r.date?r.date.toLocaleString((window.PiuI18n?.language || 'pt-BR'),{dateStyle:'short',timeStyle:'short'}):'Data não informada';
   function switchPanel(from,to){from.addEventListener('hidden.bs.modal',()=>bootstrap.Modal.getOrCreateInstance(to).show(),{once:true});bootstrap.Modal.getInstance(from)?.hide();}
   function syncTabs(panel){
     if(!PiuProfiles.hasProgression())profileView='profile';
@@ -59,6 +59,7 @@
     PiuLevelArt.badge(orb,mode,level,label,coop?'×'+coop.count:r.level?String(r.level).padStart(2,'0'):'—');
     orb.setAttribute('role','img');orb.setAttribute('aria-label',label+' '+(coop?'×'+coop.count:r.level||'—'));
     const identity=make('div','ph-identity');identity.append(make('h3','',r.title),make('p','',r.artist || styleName(r)),make('time','',dateText(r)),make('span','ph-outcome '+(r.broken?'is-broken':r.passed?'is-pass':''),outcome(r)));
+    if(r.artist)identity.querySelector('p').setAttribute('translate','no');
     const result=make('div','ph-card-result');result.append(make('strong','ph-score',r.points===null?'—':String(r.points).padStart(7,'0')));
     if(r.points!==null){const grade=make('img','ph-grade');PiuResults.rank(grade,LocalRecords.grade(r.points),r.broken);if(!r.passed&&!r.broken)grade.alt=LocalRecords.grade(r.points)+' — Sem resultado';grade.loading='lazy';result.append(grade);}
     if(r.passed&&r.raw.plate){const plate=make('img','ph-plate');PiuResults.plate(plate,r.raw.plate);plate.loading='lazy';result.append(plate);}

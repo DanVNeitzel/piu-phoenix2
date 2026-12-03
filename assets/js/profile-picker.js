@@ -1,4 +1,4 @@
-﻿/* READY profile selection and creation use separate native dialogs. */
+/* READY profile selection and creation use separate native dialogs. */
 (function(root){
   'use strict';
   const sound=action=>root.PiuCommandAudio?.play(action);
@@ -42,7 +42,7 @@
       if(PiuProfiles.hasProgression(player.id))try{
         const {total}=LocalRecords.ability(LocalRecords.read(player.id)),badge=LocalRecords.abilityRank(total);
         if(badge){const icon=make('img',undefined,'profile-choice-badge');icon.src=badge.icon;icon.alt=badge.label;rating.append(icon);}
-        const points=make('span');points.append(make('small','PUMBILITY'),make('b',total.toLocaleString('pt-BR')+' pts'),make('small',badge?.label||'Sem faixa'));rating.append(points);
+        const points=make('span');points.append(make('small','PUMBILITY'),make('b',total.toLocaleString((window.PiuI18n?.language || 'pt-BR'))+' pts'),make('small',badge?.label||'Sem faixa'));rating.append(points);
       }catch(_){rating.append(make('small','Pumbility indisponível'));}
       button.append(image,info);
       root.PiuFeaturePanels?.paint(button,player);

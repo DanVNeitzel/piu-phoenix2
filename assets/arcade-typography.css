@@ -18,7 +18,7 @@ body{--arcade-label:clamp(12px,1.65svh,16px);--arcade-small:clamp(11px,1.4svh,14
 #confirmPlayModal .ps-empty{font-size:var(--arcade-small);line-height:1.4}
 #confirmPlayModal .ps-large-level span,#confirmPlayModal .ps-large-level.ps-half>span{font-size:var(--arcade-label);line-height:1.1}
 #confirmPlayModal .ps-large-level strong{font-size:clamp(28px,5svh,42px)}
-#confirmPlayModal .ps-focus:after{content:'NÍVEL SELECIONADO';font-size:var(--arcade-small);letter-spacing:0;white-space:normal;text-align:center;line-height:1.2}
+#confirmPlayModal .ps-focus:after{content:var(--i18n-selected-level,'NÍVEL SELECIONADO');font-size:var(--arcade-small);letter-spacing:0;white-space:normal;text-align:center;line-height:1.2}
 #confirmPlayModal .ps-confirm{font-size:var(--arcade-label)}
 #confirmPlayModal .ps-confirm .ps-keyboard{font-size:var(--arcade-small)}
 #confirmPlayModal .ps-footer-center small{font-size:var(--arcade-small);line-height:1.2;letter-spacing:0;white-space:normal;text-align:center}

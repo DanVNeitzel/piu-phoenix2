@@ -65,9 +65,9 @@
   #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>*{grid-column:1}
   #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>.result-score-label{grid-row:1!important;display:block;justify-self:start;font:700 12px/1 system-ui;margin:0}
   #performance.phoenix-results.online-match-results .result-current>.result-score-label{font-size:0}
-  #performance.phoenix-results.online-match-results .result-current>.result-score-label::after{content:'SUA JOGADA';font:700 12px/1 system-ui}
+  #performance.phoenix-results.online-match-results .result-current>.result-score-label::after{content:var(--i18n-your-play,'SUA JOGADA');font:700 12px/1 system-ui}
   #performance.phoenix-results.online-match-results .result-best>.result-score-label{font-size:0}
-  #performance.phoenix-results.online-match-results .result-best>.result-score-label::after{content:'RIVAL';font:700 12px/1 system-ui}
+  #performance.phoenix-results.online-match-results .result-best>.result-score-label::after{content:var(--i18n-rival,'RIVAL');font:700 12px/1 system-ui}
   #performance.phoenix-results.online-match-results :is(#score,#resultBestScore){grid-row:2!important;font-size:clamp(20px,6.6vw,32px);line-height:1;text-align:center;max-width:100%;margin:0}
   #performance.phoenix-results.online-match-results .result-current>.result-accuracy{grid-row:3!important;font:10px/1 system-ui;margin:0;white-space:nowrap}
   #performance.phoenix-results.online-match-results .result-current>.result-accuracy strong{font-size:14px;margin-left:3px}
