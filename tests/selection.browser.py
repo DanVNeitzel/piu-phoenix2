@@ -995,7 +995,7 @@ class SelectionBrowserTests(unittest.TestCase):
           PiuSignaling.Queue=class {
             constructor(){this.cancelled=0;testQueues.push(this);}
             find(){document.body.dataset.testQueueStarted=String(testQueues.length);return new Promise(resolve=>this.resolve=resolve);}
-            async cancel(){this.cancelled++;}
+            async cancel(){this.cancelled++;document.body.dataset.testQueueCancelled=String(testQueues.indexOf(this)+1);}
           };
           PiuOnline.open('single:10');
         }""")
@@ -1003,8 +1003,8 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.clock.pause_at('2026-12-03T12:00:10')
         self.page.locator('#matching-search').click()
         expect(self.page.locator('body')).to_have_attribute('data-test-queue-started','1')
-        for selector in ['#arrowSongLeft','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
-        self.page.evaluate("document.getElementById('matching-cancel').click();document.getElementById('arrowSongLeft').click()")
+        for selector in ['#arrowSongLeft','#arrowSongRight','#matching-shift-left','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
+        self.page.evaluate("for(const id of ['matching-cancel','matching-shift-left','arrowSongLeft','arrowSongRight'])document.getElementById(id).click()")
         for key in ['z','c','ArrowLeft','ArrowRight']:self.page.keyboard.press(key)
         expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
         self.page.clock.fast_forward(59999)
@@ -1013,12 +1013,14 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','select')
         expect(self.page.locator('#matching-status')).to_contain_text('60 segundos')
         self.assertEqual(self.page.evaluate('testQueues[0].cancelled'),1)
-        for selector in ['#arrowSongLeft','#matching-cancel','#matching-search']:expect(self.page.locator(selector)).to_be_enabled()
+        for selector in ['#arrowSongLeft','#arrowSongRight','#matching-search']:expect(self.page.locator(selector)).to_be_enabled()
+        for selector in ['#matching-shift-left','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
         self.page.locator('#matching-search').click()
         expect(self.page.locator('body')).to_have_attribute('data-test-queue-started','2')
         self.page.clock.fast_forward(30000)
         self.page.locator('#matching-close-right').click()
         expect(self.page.locator('#online-matching')).to_be_hidden()
+        expect(self.page.locator('body')).to_have_attribute('data-test-queue-cancelled','2')
         self.assertEqual(self.page.evaluate('testQueues[1].cancelled'),1)
         self.page.clock.fast_forward(60000)
         self.page.evaluate("PiuOnline.open('single:10')")
@@ -1031,9 +1033,76 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.clock.fast_forward(60000)
         expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','matched')
         self.assertEqual(self.page.evaluate('testQueues[2].cancelled'),0)
-        for selector in ['#arrowSongLeft','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
+        for selector in ['#arrowSongLeft','#arrowSongRight','#matching-shift-left','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
         self.page.locator('#matching-close-right').click()
         expect(self.page.locator('#arrowSongLeft')).to_be_enabled()
+        self.assertFalse(self.errors)
+
+    def test_matching_keeps_red_backs_active_and_lower_shifts_disabled(self):
+        self.load()
+        self.page.evaluate("PiuProfiles.select((PiuProfiles.list()[0]||PiuProfiles.create('Arrow review',PiuProfiles.avatars[0])).id)")
+        for width,height in [(1280,800),(844,390),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for phase in ['select','searching','matched','preparing']:
+                for back in ['#matching-close','#matching-close-right']:
+                    with self.subTest(width=width,height=height,phase=phase,back=back):
+                        self.page.evaluate("phase=>{PiuOnline.open('single:10');document.getElementById('online-matching').dataset.phase=phase;}",phase)
+                        for selector in ['#matching-close','#matching-close-right']:
+                            expect(self.page.locator(selector)).to_be_enabled()
+                            actual=self.page.locator(selector).evaluate("e=>({filter:getComputedStyle(e).filter,image:getComputedStyle(e).backgroundImage})")
+                            self.assertNotIn('grayscale',actual['filter']);self.assertIn('arrow_red_shift_',actual['image'])
+                        shifts=[]
+                        for selector in ['#matching-shift-left','#matching-cancel']:
+                            expect(self.page.locator(selector)).to_be_disabled()
+                            actual=self.page.locator(selector).evaluate("e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,filter:getComputedStyle(e).filter})")
+                            self.assertIn('grayscale(1)',actual['filter']);shifts.append(actual)
+                            if width>=1024:
+                                self.assertAlmostEqual(actual['width'],width*.08,delta=1)
+                                self.assertAlmostEqual(actual['height'],height*.12,delta=1)
+                        self.assertEqual(shifts[0],shifts[1])
+                        self.page.evaluate("for(const id of ['matching-shift-left','matching-cancel'])document.getElementById(id).click()")
+                        expect(self.page.locator('#online-matching')).to_be_visible()
+                        self.page.locator(back).click()
+                        expect(self.page.locator('#online-matching')).to_be_hidden()
+        self.assertFalse(self.errors)
+
+    def test_desktop_matching_contains_players_and_text_and_uses_modal_shifts(self):
+        self.load()
+        self.page.evaluate("PiuProfiles.select((PiuProfiles.list()[0]||PiuProfiles.create('Desktop matching',PiuProfiles.avatars[0])).id)")
+        self.page.evaluate("selectChannel(true);PiuChannels.openMatching(songsJson.children.findIndex(c=>c.channelId==='online-matching'))")
+        for width,height in [(1280,800),(1920,940),(1054,450)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.page.evaluate("PiuOnline.open('single:10')")
+            for phase in ['searching','matched']:
+                with self.subTest(width=width,height=height,phase=phase):
+                    self.page.evaluate("""phase=>{
+                      document.getElementById('online-matching').dataset.phase=phase;
+                      for(const who of ['self','rival']){
+                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.png';
+                        document.getElementById('matching-'+who+'-name').textContent='ABCDEFGHIJKLMNOPQRSTUVWX';
+                        PiuFeaturePanels.paint(document.getElementById('matching-'+who+'-avatar').parentElement,{title:'BEGINNER'});
+                      }
+                      document.getElementById('matching-phase-status').textContent='Conectando os dois jogadores...';
+                      document.getElementById('matching-confirm-hint').textContent='PRESSIONE S / ENTER OU TOQUE EM READY PARA INICIAR';
+                    }""",phase)
+                    actual=self.page.evaluate("""()=>{
+                      const r=s=>document.querySelector(s).getBoundingClientRect();
+                      const header=r('#online-matching header'),orbs=r('#matching-orbs');
+                      const fits=b=>b.left>=header.left&&b.right<=header.right&&b.top>=header.top&&b.bottom<=header.bottom;
+                      return {
+                        contained:['.matching-player','.matching-rival','.matching-phase'].every(s=>fits(r(s))),
+                        below:orbs.top>=r('.matching-player').bottom,
+                        imageFit:getComputedStyle(document.getElementById('matching-self-avatar')).objectFit,
+                        shifts:[r('#matching-shift-left'),r('#matching-cancel')].map(b=>({width:b.width,height:b.height,y:b.y}))
+                      };
+                    }""")
+                    self.assertTrue(actual['contained'],actual);self.assertTrue(actual['below'],actual)
+                    self.assertEqual(actual['imageFit'],'contain')
+                    self.assertEqual(actual['shifts'][0],actual['shifts'][1])
+                    for selector in ['#matching-shift-left','#matching-cancel']:
+                        expect(self.page.locator(selector)).to_be_visible();expect(self.page.locator(selector)).to_be_disabled()
+                    for selector in ['#arrowSongLeft','#arrowSongRight','#arrowChannelLeft','#arrowChannelRight']:expect(self.page.locator(selector)).to_be_hidden()
+            self.page.locator('#matching-close-right').click()
         self.assertFalse(self.errors)
 
     def test_mobile_online_matching_keeps_preview_cards_and_confirmation_separate(self):
@@ -1084,8 +1153,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertTrue(separated(player,box('#matching-random')),'player card overlaps READY')
                     self.assertTrue(separated(player,commands),'commands cover the player card')
                     image=box('#matching-self-avatar')
-                    if width<height:self.assertAlmostEqual(image['width'],image['height'],delta=1)
-                    else:self.assertGreater(image['width'],image['height']*1.15)
+                    self.assertAlmostEqual(player['width'],image['width']+4,delta=1)
                     for avatar in ['#matching-self-avatar','#matching-rival-avatar']:
                         self.assertEqual(self.page.locator(avatar).evaluate('e=>getComputedStyle(e).objectFit'),'contain')
                     if width>height:self.assertGreaterEqual(image['height'],height*.25)
