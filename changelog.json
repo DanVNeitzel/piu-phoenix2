@@ -1,7 +1,36 @@
 {
-  "version": "0.8.160",
+  "version": "0.8.164",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Formato dos cartões de jogador",
+      "items": [
+        "Cartões do Online Matching em formato retangular no celular horizontal, aproveitando as laterais do painel.",
+        "Área da imagem ajustada sem proporção quadrada forçada, mantendo a arte inteira e os nomes abaixo."
+      ]
+    },
+    {
+      "category": "Imagens dos jogadores no mobile",
+      "items": [
+        "Avatares do Online Matching exibidos por inteiro, preservando a proporção original em vez de recortar a imagem.",
+        "Cartões ampliados no celular horizontal e ajustados no vertical, mantendo nomes, confirmação, faixa de níveis e READY separados."
+      ]
+    },
+    {
+      "category": "Controles e tempo limite da busca online",
+      "items": [
+        "Os dois botões SHIFT ficam cinza e realmente desabilitados durante a busca, confirmação e preparação da partida.",
+        "Busca automática cancelada após 60 segundos sem conexão com um rival, com mensagem e liberação dos controles para tentar novamente.",
+        "Temporizador removido ao encontrar o rival ou sair da busca; sessões recebidas após o cancelamento também são retiradas da fila."
+      ]
+    },
+    {
+      "category": "BACK direito no Online Matching",
+      "items": [
+        "Botão BACK direito conectado ao fechamento da seleção online, preservando a faixa de nível escolhida.",
+        "Seta de fundo ocultada durante a janela online para evitar um controle visível sem resposta ao clique."
+      ]
+    },
     {
       "category": "Faixa de níveis do Online Matching",
       "items": [
