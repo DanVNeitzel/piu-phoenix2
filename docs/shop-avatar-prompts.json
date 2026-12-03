@@ -1,0 +1,55 @@
+{
+  "generator": "Built-in imagegen",
+  "date": "2026-12-02",
+  "note": "Retratos gerados a partir dos banners locais, sem alterar as artes de origem.",
+  "assets": [
+    {
+      "id": "freedom-dive",
+      "sourceBanner": "22-PHOENIX 2/19290 - FREEDOM DiVE/FREEDOM DiVE_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar using the attached song banner as visual reference. Faithful illustrated adaptation of its green-haired character and the little white mascot from FREEDOM DiVE, keep goggles, orange scarf and cheerful expression. Portrait of the character with small mascot peeking over shoulder. Head and shoulders centered, face large and recognizable at 64 pixels, clean confident linework, colorful high-quality anime illustration matching the source aesthetic. Keep the character design faithful, no unrelated redesign. Dark simple background with colors from source, no text, no logos, no lettering, no frame, no watermark. Opaque square image.",
+      "output": "assets/img/phx2/avatars/shop/freedom-dive.png"
+    },
+    {
+      "id": "haraguro",
+      "sourceBanner": "22-PHOENIX 2/19460 - SUPER HARAGURO POP/SUPER HARAGURO POP_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar using the attached song banner as visual reference. Faithful illustrated adaptation of its pink-haired chibi character from SUPER HARAGURO POP, preserve purple eyes, heart headphones, long pink hair, pink outfit, cheerful open-mouth expression. A commemorative portrait with a few pink star sparkles. Head and shoulders centered, face large and recognizable at 64 pixels, clean confident linework, colorful high-quality anime illustration matching the source aesthetic. Keep the character design faithful, no unrelated redesign. Dark simple background with colors from source, no text, no logos, no lettering, no frame, no watermark. Opaque square image.",
+      "output": "assets/img/phx2/avatars/shop/haraguro.png"
+    },
+    {
+      "id": "rendezvous",
+      "sourceBanner": "22-PHOENIX 2/19250 - Crash-Landing Rendezvous/Crash-Landing Rendezvous_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar using the attached song banner as visual reference. Faithful illustrated adaptation of its dark-haired rabbit-eared character from Crash-Landing Rendezvous. Keep short dark hair, white rabbit ears, blue jacket, white shirt, red tie and illustrated facial features, orange flame shapes behind. Head and shoulders centered, face large and recognizable at 64 pixels, clean confident linework, colorful high-quality anime illustration matching the source aesthetic. Keep the character design faithful, no unrelated redesign. Dark simple background with colors from source, no text, no logos, no lettering, no frame, no watermark. Opaque square image.",
+      "output": "assets/img/phx2/avatars/shop/rendezvous.png"
+    },
+    {
+      "id": "nyan-turne",
+      "sourceBanner": "21-PHOENIX/1751 - Nyan-turne (feat. KuTiNA)/1751_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar faithfully based on the character in this supplied song banner: the pink-white twin-tailed character, vivid green eyes, red-and-black bows, white shirt and red tie; keep the banner's friendly catlike gesture. Preserve recognizable hair, face, clothing colors and art style. Head and shoulders, face large enough to recognize at 64px. Clean colorful anime/chibi illustration. Dark simple background using source colors. Opaque square, no text, no logo, no frame, no watermark. Do not copy the banner lettering or include unrelated characters.",
+      "output": "assets/img/phx2/avatars/shop/nyan-turne.png"
+    },
+    {
+      "id": "curiosity-rabbit",
+      "sourceBanner": "21-PHOENIX/18049 - Curiosity Overdrive/Curiosity Overdrive_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar faithfully based on the character in this supplied song banner: the pink-haired rabbit-eared character ON THE LEFT only. Preserve blue eyes, pink long hair, white kimono with red edging and red sash. Preserve recognizable hair, face, clothing colors and art style. Head and shoulders, face large enough to recognize at 64px. Clean colorful anime/chibi illustration. Dark simple background using source colors. Opaque square, no text, no logo, no frame, no watermark. Do not copy the banner lettering or include unrelated characters.",
+      "output": "assets/img/phx2/avatars/shop/curiosity-rabbit.png"
+    },
+    {
+      "id": "curiosity-cat",
+      "sourceBanner": "21-PHOENIX/18049 - Curiosity Overdrive/Curiosity Overdrive_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar faithfully based on the character in this supplied song banner: the black-haired cat-eared character ON THE RIGHT only. Preserve short black hair, gray eyes, yellow sleeveless top, blue neck bow and blue outfit, playful friendly expression. Preserve recognizable hair, face, clothing colors and art style. Head and shoulders, face large enough to recognize at 64px. Clean colorful anime/chibi illustration. Dark simple background using source colors. Opaque square, no text, no logo, no frame, no watermark. Do not copy the banner lettering or include unrelated characters.",
+      "output": "assets/img/phx2/avatars/shop/curiosity-cat.png"
+    },
+    {
+      "id": "euphorianic",
+      "sourceBanner": "21-PHOENIX/18020 - Euphorianic/Euphorianic_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar faithfully based on the character in this supplied song banner: the blue-violet-haired chibi character with short twin tufts, purple eyes, delighted expression and large purple space-themed outfit with white dots. Include a small pink ringed planet as mascot accent. Preserve recognizable hair, face, clothing colors and art style. Head and shoulders, face large enough to recognize at 64px. Clean colorful anime/chibi illustration. Dark simple background using source colors. Opaque square, no text, no logo, no frame, no watermark. Do not copy the banner lettering or include unrelated characters.",
+      "output": "assets/img/phx2/avatars/shop/euphorianic.png"
+    },
+    {
+      "id": "punishment",
+      "sourceBanner": "22-PHOENIX 2/19010 - Punishment Restaurant/Punishment Restaurant_B.webp",
+      "prompt": "Create a square 1:1 game profile avatar faithfully based on the character in this supplied song banner: the pink-haired character ON THE LEFT, black chef hat with red star, mischievous eyes and restaurant-themed outfit. Use warm orange flames as background accent; only this one character. Preserve recognizable hair, face, clothing colors and art style. Head and shoulders, face large enough to recognize at 64px. Clean colorful anime/chibi illustration. Dark simple background using source colors. Opaque square, no text, no logo, no frame, no watermark. Do not copy the banner lettering or include unrelated characters.",
+      "output": "assets/img/phx2/avatars/shop/punishment.png"
+    }
+  ]
+}

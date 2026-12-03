@@ -17,3 +17,22 @@ body[data-shop-theme]:not([data-shop-theme=""]) :is(#playerLog,#performance .res
 #online-battle-result:has(#online-rematch:not([hidden])) #online-rematch{grid-area:rematch;margin:0}
 #online-battle-result:has(#online-rematch:not([hidden])) #online-rematch-status{grid-area:status;font-size:11px;margin:0}
 @media(max-width:480px){#game-shop{padding:14px}.shop-items{grid-template-columns:1fr 1fr;gap:8px}.shop-item{padding:10px}.shop-item h3{font-size:15px}.shop-preview{min-height:90px}.shop-preview img{width:60px;height:60px}}
+#shop-category{min-height:44px;max-width:100%;margin:0 0 16px;padding:8px 12px;border:1px solid #8fbc61;border-radius:4px;background:#102219;color:#efffe6;font:inherit}
+.cosmetic-title{display:block;color:#ffe68a;font:700 10px/1.3 system-ui;margin-top:3px}
+#game-shop .shop-item h3{font:700 17px/1.3 system-ui;overflow-wrap:anywhere}
+.shop-preview.avatar img{width:112px;height:112px;border-radius:6px}.shop-preview.card{display:flex;justify-content:center;gap:10px;padding:12px}.shop-preview.card span{display:grid;gap:4px;overflow-wrap:anywhere}.shop-preview.card small{font-size:10px;color:#ffed98}
+.shop-arrows{font-size:27px;letter-spacing:1px;color:#e6f7ff;text-shadow:-2px 0 #f95c64,2px 0 #52c5ff}.shop-preview[data-palette=skin-glacial]{background:linear-gradient(135deg,#102333,#1b4e5a)}.shop-preview[data-palette=skin-solar]{background:linear-gradient(135deg,#392619,#5b3a20)}
+.cosmetic-card[data-cosmetic-card=card-circuit]{background:repeating-linear-gradient(135deg,transparent 0 18px,#54dcff22 19px 21px,transparent 22px 35px),linear-gradient(100deg,#062433,#0d3d52 60%,#04131f)!important}
+.cosmetic-card[data-cosmetic-card=card-sakura]{background:radial-gradient(ellipse at 85% 30%,#ffb8e44d 0 5%,transparent 6%),radial-gradient(ellipse at 60% 70%,#ffb8e444 0 4%,transparent 5%),linear-gradient(110deg,#281022,#702b55)!important}
+.cosmetic-card[data-cosmetic-card=card-festival]{background:repeating-linear-gradient(60deg,transparent 0 28px,#ffd45a26 29px 31px,transparent 32px 48px),linear-gradient(120deg,#251430,#513330)!important}
+.matching-player.cosmetic-card[data-cosmetic-card]:not([data-cosmetic-card=""])>strong{background:transparent}
+.cosmetic-card[data-cosmetic-frame]:not([data-cosmetic-frame=""]) .cosmetic-avatar{outline:3px solid var(--cosmetic-color);outline-offset:1px;box-shadow:0 0 15px var(--cosmetic-color)}
+.cosmetic-card[data-cosmetic-motion=pulse] .cosmetic-avatar{animation:cosmetic-pulse 2s ease-in-out infinite}
+.cosmetic-card[data-cosmetic-motion=electric] .cosmetic-avatar{outline-style:dashed;animation:cosmetic-electric 1.7s steps(2,end) infinite}
+.cosmetic-card[data-cosmetic-motion=flames] .cosmetic-avatar{animation:cosmetic-flames 1.4s ease-in-out infinite alternate}
+.cosmetic-card[data-cosmetic-motion=particles] .cosmetic-avatar{outline-style:dotted;animation:cosmetic-particles 3s linear infinite}
+@keyframes cosmetic-pulse{50%{box-shadow:0 0 24px 5px var(--cosmetic-color)}}
+@keyframes cosmetic-electric{25%,70%{box-shadow:3px -3px 14px 3px #bdf5ff,-3px 3px 10px #398bff;outline-color:#e5faff}30%,75%{box-shadow:-3px 2px 15px var(--cosmetic-color)}}
+@keyframes cosmetic-flames{to{box-shadow:0 -7px 17px 4px #ff963a,0 3px 12px #ff3d27;outline-color:#ffce68}}
+@keyframes cosmetic-particles{25%{box-shadow:5px -3px 3px -1px #fff,-5px 5px 8px #ad7aff}75%{box-shadow:-5px -4px 3px -1px #fff,4px 5px 10px #d9c0ff}}
+@media(prefers-reduced-motion:reduce){.cosmetic-avatar{animation:none!important}}

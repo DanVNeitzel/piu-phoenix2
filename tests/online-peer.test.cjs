@@ -1,11 +1,27 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 require('../assets/js/online-connection.js');
+require('../assets/js/game-shop.js');
 const {Match,Peer,encode,decode,performance}=require('../assets/js/online-peer.js');
 const host={name:'Ana',avatar:'assets/img/phx2/avatars/01.png'},guest={name:'Beto',avatar:'assets/img/phx2/avatars/02.png'};
 const chart={key:'library|song|0|pump-single|10',songKey:'song',chart:0,type:'pump-single',meter:10};
 const perfect={p:100,gr:0,go:0,b:0,m:0,maxCombo:100};
 function fixture(){let time=100000;const match=new Match('test','single:10',host,guest,[chart],[chart],()=>time);return {match,advance:ms=>time+=ms};}
+
+test('online cosmetics keep known avatar and card identifiers and reject external paths',()=>{
+  const player={...host,avatar:'assets/img/phx2/avatars/shop/nyan-turne.png',title:'BEGINNER',cosmetics:{frame:'frame-electric',card:'card-sakura'}};
+  const match=new Match('cosmetics','single:10',player,{...guest,avatar:'https://example.com/tracker.png',cosmetics:{card:'url(evil)',frame:'frame-not-in-catalog'}},[chart],[chart]);
+  assert.equal(match.snapshot('guest').opponent.avatar,player.avatar);
+  assert.deepEqual(match.snapshot('guest').opponent.cosmetics,player.cosmetics);
+  assert.equal(match.snapshot('host').opponent.avatar,'assets/img/avatar/default.png');
+  assert.deepEqual(match.snapshot('host').opponent.cosmetics,{frame:null,card:null});
+});
+
+test('rematch prefers a different song even when another chart of the old song is available',()=>{
+  const sameSong={...chart,key:'same-song-other-chart',chart:1},otherSong={...chart,key:'another-song',songKey:'another-song'};
+  const common=[chart,sameSong,otherSong],match=new Match('song-choice','single:10',host,guest,common,common);
+  for(let i=0;i<20;i++){match.choice=chart;match.choose();assert.equal(match.choice.songKey,'another-song');}
+});
 test('older peers can complete the first battle without advertising rematch support',()=>{
   const peer=Object.assign(Object.create(Peer.prototype),{id:'legacy',band:'single:10',role:'host',player:host,offers:[chart],publish(){}});
   peer.receive({type:'hello',band:'single:10',player:guest,offers:[chart]});

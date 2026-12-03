@@ -329,6 +329,7 @@ try {
             window.addEventListener('keydown', event => {if (!engine.paused) onKeyDown(event);});
             window.addEventListener('keyup', event => {if (!engine.paused) onKeyUp(event);});
         }
+        if(!PiuNoteskinCosmetics.apply(engine.stage._resourceManager,config))delete config.noteskinVariant;
         const playerConfig = new PlayerConfig(input, config.noteskin, config.chartLevel, config.speed, config.useTouchInput ? 0.15 : 0.25);
         playerConfig.vanish = config.vanish === true;
         playerConfig.fd = config.fd === true;

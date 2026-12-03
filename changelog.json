@@ -1,7 +1,17 @@
 {
-  "version": "0.8.146",
+  "version": "0.8.147",
   "date": "2026-12-02",
   "updates": [
+    {
+      "category": "Game Shop e personagens PHOENIX",
+      "items": [
+        "Oito avatares exclusivos inspirados nos personagens dos banners de PHOENIX e PHOENIX 2.",
+        "Nove avatares clássicos transferidos para a loja; perfis existentes mantêm acesso ao avatar original.",
+        "Molduras animadas, cartões de jogador no perfil e no online e acabamentos cosméticos Glacial e Solar para PHOENIX2.",
+        "Filtro por categoria, prévias dos itens e equipamento persistido por perfil.",
+        "Revanche prioriza outra música quando houver alternativa em comum, mesmo com vários charts da música anterior."
+      ]
+    },
     {
       "category": "Abas de metas e Game Shop",
       "items": [

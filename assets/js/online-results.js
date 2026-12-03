@@ -10,11 +10,13 @@
   const originals=new Map();
   function text(node,value){if(!originals.has(node))originals.set(node,[...node.childNodes].map(child=>child.cloneNode(true)));node.textContent=value;}
   function rival(profile,performance){
-    const signature=JSON.stringify([profile.name,profile.avatar,performance]);if(signature===rivalSignature)return;rivalSignature=signature;
+    const signature=JSON.stringify([profile.name,profile.avatar,profile.cosmetics,performance]);if(signature===rivalSignature)return;rivalSignature=signature;
     text(view.querySelector('.result-best-heading>strong'),profile.name||'RIVAL');
     byId('resultRivalAvatar').src=profile.avatar||'assets/img/avatar/default.png';
     byId('resultRivalSummary').querySelector('img').src=profile.avatar||'assets/img/avatar/default.png';
     byId('resultRivalSummary').querySelector('strong').textContent=profile.name||'RIVAL';
+    root.PiuFeaturePanels.paint(view.querySelector('.result-best-heading'),profile);
+    root.PiuFeaturePanels.paint(byId('resultRivalSummary'),profile);
     byId('resultBestDate').textContent=performance?'RESULTADO DO RIVAL':'Aguardando o rival terminar...';
     byId('resultBestEmpty').hidden=true;
     if(performance){
@@ -97,6 +99,6 @@
     const index=songsJson.children.findIndex(stage=>stage.channelId==='online-matching');
     PiuChannels.openMatching(index,band);
   }
-  function close(){++version;active=null;rivalSignature=null;view.classList.remove('online-match-results');view.querySelector('.result-best').setAttribute('aria-label',bestLabel);byId('online-battle-result')?.remove();byId('resultRivalAvatar')?.remove();byId('resultRivalSummary')?.remove();for(const [node,children]of originals)node.replaceChildren(...children);originals.clear();}
+  function close(){++version;active=null;rivalSignature=null;view.classList.remove('online-match-results');view.querySelector('.result-best').setAttribute('aria-label',bestLabel);byId('online-battle-result')?.remove();byId('resultRivalAvatar')?.remove();byId('resultRivalSummary')?.remove();for(const [node,children]of originals)node.replaceChildren(...children);originals.clear();root.PiuFeaturePanels.paint(view.querySelector('.result-best-heading'),null);}
   root.PiuOnlineResults={show,close,returnToSelection,isActive:()=>!!active};
 })(globalThis);

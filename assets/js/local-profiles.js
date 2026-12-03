@@ -3,14 +3,16 @@
   'use strict';
   const prefix='piu_profile_v1:', selected='piu_profile_selected';
   const guest={id:'guest',name:'PIUWeb',avatar:'assets/img/avatar/default.png'};
-  const avatars=Array.from({length:40},(_,i)=>'assets/img/phx2/avatars/'+String(i+1).padStart(2,'0')+'.png');
+  const allAvatars=Array.from({length:40},(_,i)=>'assets/img/phx2/avatars/'+String(i+1).padStart(2,'0')+'.png');
+  const avatars=allAvatars.slice(0,30);
+  function decorate(profile){try{return root.PiuShop?.decorate(profile)||profile;}catch{return profile;}}
   function list(){
     const rows=[];
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
       if(key?.startsWith(prefix)){
         const profile=JSON.parse(localStorage.getItem(key));
-        if(profile?.id && typeof profile.name==='string' && avatars.includes(profile.avatar))rows.push(profile);
+        if(profile?.id && typeof profile.name==='string' && allAvatars.includes(profile.avatar))rows.push(decorate(profile));
       }
     }
     return rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
@@ -20,10 +22,10 @@
     const raw=localStorage.getItem(prefix+id);
     if(!raw)return undefined;
     const profile=JSON.parse(raw);
-    return profile?.id===id && typeof profile.name==='string' && avatars.includes(profile.avatar)?profile:undefined;
+    return profile?.id===id && typeof profile.name==='string' && allAvatars.includes(profile.avatar)?profile:undefined;
   }
   function activeId(){return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}
-  function current(){return get(activeId())||guest;}
+  function current(){return decorate(get(activeId())||guest);}
   function hasProgression(id=current().id){return id!=='guest'&&!!get(id);}
   function storageKey(key,id=current().id){return id==='guest'?key:key+':player:'+id;}
   function historyRows(id){
@@ -70,5 +72,5 @@
     }
     localStorage.setItem(prefix+profile.id,JSON.stringify(profile));select(profile.id);return profile;
   }
-  root.PiuProfiles={list,get,current,hasProgression,storageKey,select,create,avatars,readHistory,appendHistory};
+  root.PiuProfiles={list,get,current,hasProgression,storageKey,select,create,avatars,allAvatars,readHistory,appendHistory};
 })(globalThis);

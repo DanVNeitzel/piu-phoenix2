@@ -59,6 +59,8 @@
     if(state.status==='matched'){
       dialog.dataset.phase='matched';byId('matching-phase-label').textContent='COMPLETE!';
       byId('matching-rival-name').textContent=state.opponent.name;byId('matching-rival-avatar').src=state.opponent.avatar;
+      root.PiuFeaturePanels.paint(byId('matching-rival-avatar').parentElement,state.opponent);
+      root.PiuFeaturePanels.paint(byId('matching-self-avatar').parentElement,PiuProfiles.current());
       byId('matching-confirm').hidden=false;byId('matching-confirm').disabled=state.confirmed;
       byId('matching-confirm-hint').textContent=state.confirmed?'PRONTO! AGUARDANDO O OUTRO JOGADOR…':'PRESSIONE S / ENTER OU TOQUE EM READY PARA INICIAR';
       if(first&&!state.confirmed)byId('matching-confirm').focus();
@@ -111,7 +113,7 @@
     const scroll=PiuScroll.resolve(selsong,chart_level,1);
     Object.assign(config,{autoplay:false,playback:1,hj:false,randomNote:false,speed:scroll.speed,referenceBpm:scroll.referenceBpm});config.record.playback=1;
     const player=PiuProfiles.current();
-    config.online={transport:'webrtc',matchId:state.matchId,round:state.round||1,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar},player:{name:player.name,avatar:player.avatar},band:band.id};
+    config.online={transport:'webrtc',matchId:state.matchId,round:state.round||1,opponent:state.opponent.name,opponentProfile:{name:state.opponent.name,avatar:state.opponent.avatar,title:state.opponent.title,cosmetics:state.opponent.cosmetics},player:{name:player.name,avatar:player.avatar,title:player.title,cosmetics:player.cosmetics},band:band.id};
     sessionStorage.setItem('piu_single_config',JSON.stringify(config));
     navigating=true;stopMusicPreview();resetAudio();dialog.close();
     gameFrame=document.createElement('iframe');gameFrame.id='online-game-frame';gameFrame.title='Gameplay da partida por convite';
@@ -124,6 +126,7 @@
     dialog.dataset.phase='searching';byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
     byId('matching-phase-label').textContent='SEARCHING';
     const player=PiuProfiles.current();byId('matching-self-name').textContent=player.name;byId('matching-self-avatar').src=player.avatar;
+    root.PiuFeaturePanels.paint(byId('matching-self-avatar').parentElement,player);
     let activeQueue;
     try{
       activeQueue=queue=new PiuSignaling.Queue();
