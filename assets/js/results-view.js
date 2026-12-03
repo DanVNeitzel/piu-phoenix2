@@ -25,8 +25,7 @@
   const mobileLandscape = matchMedia('(max-width:1023px) and (orientation:landscape)');
   function placeLevelBadge() {
     const badge=byId('resultLevelBadge');
-    if(portrait.matches) view.querySelector('.result-titlebar').append(badge);
-    else if(mobileLandscape.matches) view.querySelector('.result-current').prepend(badge);
+    if(portrait.matches||mobileLandscape.matches) view.querySelector('.result-titlebar').append(badge);
     else view.querySelector('.result-comparison').prepend(badge);
     placeResultDetails();
   }
@@ -41,6 +40,8 @@
     field.hidden=!inField;
     if(inField) field.append(byId('resultOutcome'));
     else current.querySelector('.result-plate-slot').after(byId('resultOutcome'));
+    const extraParent=view.dataset.onlineMatch==='true'&&mobileLandscape.matches?view.querySelector('.result-modifiers'):view.querySelector('.result-best');
+    for(const id of ['resultNoteTiming','resultAbility'])extraParent.append(byId(id));
   }
   portrait.addEventListener('change',placeLevelBadge);
   mobileLandscape.addEventListener('change',placeLevelBadge);
@@ -98,7 +99,6 @@
   const number = value => Number.isFinite(Number(value)) ? Math.max(0,Math.floor(Number(value))) : 0;
   const scoreText = value => String(Math.min(1000000,number(value))).padStart(7,'0');
   const countText = value => value === undefined || value === null || !Number.isFinite(Number(value)) ? '—' : String(number(value)).padStart(3,'0');
-  const kcalText = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value.toFixed(3) : '—';
   function accuracy(perf) {
     const total=LocalRecords.judgments(perf);
     if(total<=0)return '—';
@@ -203,7 +203,7 @@
     // Finalize even if animation frames are throttled or interrupted by the browser.
     countTimer=setTimeout(()=>{if(version===resultVersion)finishCount();},2600);
   }
-  const comparisonKey=perf=>perf?JSON.stringify(['p','gr','go','b','m','maxCombo','kcal'].map(key=>perf[key]??null)):null;
+  const comparisonKey=perf=>perf?JSON.stringify(['p','gr','go','b','m','maxCombo'].map(key=>perf[key]??null)):null;
   function animateRival(perf) {
     if(!perf||leaving||!view.classList.contains('online-match-results'))return;
     const signature=comparisonKey(perf);if(signature===comparisonSignature)return;
@@ -212,8 +212,6 @@
     for(const [key,id]of [['p','resultBestPerfect'],['gr','resultBestGreat'],['go','resultBestGood'],['b','resultBestBad'],['m','resultBestMiss'],['maxCombo','resultBestCombo']]){
       entries.push({node:byId(id),value:number(perf[key]),format:countText});
     }
-    if(Number.isFinite(perf.kcal)&&perf.kcal>=0)entries.push({node:byId('resultBestKcal'),value:perf.kcal,format:kcalText});
-    else byId('resultBestKcal').textContent='—';
     view.classList.add('rival-awards-pending');
     prepareAwardImages();
     if(renderCount!==null){
@@ -250,6 +248,7 @@
     root.PiuOnlineResults?.close();
     clearPromotion();
     const config=incoming.config || {};
+    view.dataset.onlineMatch=String(!!config.online);
     view.dataset.playMode = config.playMode === 'basic' ? 'basic' : 'full';
     retryConfig=config.record && config.sscpath && config.mp3path ? JSON.parse(JSON.stringify(config)) : null;
     enableActions();
@@ -301,7 +300,7 @@
       byId('resultTimingAverage').textContent = (timing.averageMs > 0 ? '+' : '') + timing.averageMs + ' ms';
     }
     view.dataset.autoplay=String(autoplay);
-    placeResultDetails();
+    placeLevelBadge();
     const newRecord = !autoplay && passed && (incoming.newRecord ?? (!personalBest || score > personalBest.score));
     view.classList.toggle('has-no-best',!best);
     root.PiuCommand?.close();
@@ -345,11 +344,10 @@
     byId('score').textContent = scoreText(score); byId('score').setAttribute('aria-live','off');
     rank(byId('gradeResult'),result.grade,broken); plate(byId('plateResult'),result.plate,broken);
     if (!passed && !broken) byId('gradeResult').alt = result.grade + ' — Sem resultado';
-    byId('resultOutcome').textContent = broken ? 'VIDA ESGOTADA' : passed ? 'STAGE PASS' : 'SEM RESULTADO';
-    byId('resultBreakExplanation').hidden=!broken;
-    byId('resultBreakExplanation').textContent=result.grade==='F'
-      ? 'A vida chegou a zero. Com Stage Break OFF, a música continua. O grade F mantém sua aparência original.'
-      : 'A vida chegou a zero. Com Stage Break OFF, a música continua, mas o grade fica cinza.';
+    byId('resultOutcome').textContent = broken ? '' : passed ? 'STAGE PASS' : 'SEM RESULTADO';
+    byId('resultOutcome').hidden=broken&&!autoplay;
+    byId('resultBreakExplanation').hidden=true;
+    byId('resultBreakExplanation').textContent='';
     byId('resultOutcome').classList.toggle('is-broken',broken);
     if(autoplay){
       byId('resultOutcome').textContent='AUTOPLAY';
@@ -376,7 +374,6 @@
       byId(currentId).textContent = countText(perf[key]);
       byId(bestId).textContent = countText(key === 'maxCombo' ? best?.combo ?? previous.maxCombo : previous[key]);
     });
-    byId('resultKcal').textContent = kcalText(perf.kcal); byId('resultBestKcal').textContent = kcalText(previous.kcal);
     const counters=[];
     const counter=(id,value,format)=>{
       if(value!==null&&value!==undefined&&Number.isFinite(Number(value)))counters.push({node:byId(id),value:Number(value),format});
@@ -387,8 +384,6 @@
       counter(currentId,perf[key],countText);
       counter(bestId,key==='maxCombo'?best?.combo??previous.maxCombo:previous[key],countText);
     });
-    if(typeof perf.kcal==='number'&&perf.kcal>=0)counter('resultKcal',perf.kcal,kcalText);
-    if(typeof previous.kcal==='number'&&previous.kcal>=0)counter('resultBestKcal',previous.kcal,kcalText);
     if(delta!==null)counter('resultDelta',Math.abs(delta),deltaText);
     const autoSpeed = config.scrollMode === 'auto';
     byId('resultSpeedKind').textContent = autoSpeed ? 'AV' : 'SPEED';

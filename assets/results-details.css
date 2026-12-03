@@ -331,3 +331,27 @@
   #resultAbilityPromotion .result-promotion-content {animation:none}
   #resultAbilityPromotion::before {display:none}
 }
+
+/* Status lines occupy their own space below the awards, including short landscapes. */
+#performance.phoenix-results .result-current :is(.result-outcome,.result-new-record){position:static;flex:0 0 auto;margin:2px 0 0;padding:0;min-height:1.35em;line-height:1.35}
+#performance.phoenix-results :is(#plateResult,#resultBestPlate){margin:0}
+#performance.phoenix-results #resultBreakExplanation{display:none}
+
+@media(min-width:1024px) and (orientation:landscape){
+  #performance.phoenix-results:not(.online-match-results) .result-comparison{grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+  #performance.phoenix-results:not(.online-match-results) .result-comparison #resultLevelBadge{grid-row:1;align-self:end;justify-self:center;width:clamp(28px,8dvh,72px);height:clamp(28px,8dvh,72px);margin:0 0 clamp(4px,1dvh,10px)}
+  #performance.phoenix-results:not(.online-match-results) .result-comparison #resultLevelBadge.coop{width:clamp(38px,10.8dvh,97px)}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments{grid-row:2;height:auto}
+}
+
+/* The normal result also reserves the main column for its grade. */
+@media(max-width:1023px) and (orientation:landscape){
+  #performance.phoenix-results:not(.online-match-results) .result-titlebar{--title-badge:clamp(24px,8dvh,64px);padding-inline:calc(var(--title-badge)*1.35 + 18px)}
+  #performance.phoenix-results:not(.online-match-results) .result-titlebar #resultLevelBadge{position:absolute;inset:auto 8px auto auto;top:50%;transform:translateY(-50%);width:var(--title-badge);height:var(--title-badge);margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-titlebar #resultLevelBadge.coop{width:calc(var(--title-badge)*1.35)}
+  #performance.phoenix-results:not(.online-match-results) .result-current #gradeResult{height:clamp(64px,24dvh,150px);min-height:clamp(44px,14dvh,70px);flex-shrink:1}
+}
+@media(orientation:portrait){
+  #performance.phoenix-results:not(.online-match-results) .result-current{grid-template-columns:minmax(0,1fr) clamp(100px,30vw,140px)}
+  #performance.phoenix-results:not(.online-match-results) .result-current #gradeResult{height:clamp(100px,30vw,140px)}
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia da pontuação</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:#07110d;color:#efffe6;font:14px system-ui}
+  header{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border-bottom:1px solid #466835}
+  button,select{padding:9px 14px;min-height:40px;background:#173720;color:#efffe6;border:1px solid #86b957;border-radius:4px;font:inherit}
+  button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:2px}
+  main{padding:18px;overflow:auto;min-height:0;min-width:0}
+  .preview-canvas{width:max-content;min-width:100%}
+  iframe{display:block;margin:auto;background:#030906;border:1px solid #52683f;box-sizing:content-box}
+  small,output{color:#c2d1ba}
+</style>
+<header>
+  <strong>Prévia da pontuação</strong><small>Dados de teste</small>
+  <button type="button" data-scenario="win">Vitória</button>
+  <button type="button" data-scenario="loss">Derrota</button>
+  <button type="button" data-scenario="normal">Resultado normal</button>
+  <select id="preview-viewport" aria-label="Tamanho da tela">
+    <option value="844,390">Celular horizontal</option>
+    <option value="390,844">Celular vertical</option>
+    <option value="1280,800">Desktop</option>
+    <option value="1054,450">Horizontal amplo</option>
+  </select>
+  <output id="preview-dimensions">844 × 390</output>
+  <small id="preview-status" role="status">Carregando prévia…</small>
+</header>
+<main><div class="preview-canvas"><iframe id="preview" title="Tela de pontuação" width="844" height="390" src="/index.html?library=local&amp;review=score"></iframe></div></main>
+<script>
+  const previewFrame=document.getElementById('preview');
+  const viewportSelect=document.getElementById('preview-viewport');
+  const previewStatus=document.getElementById('preview-status');
+  let previewReady=false,selectedScenario='normal';
+  function renderPreviewScenario(){if(previewReady)previewFrame.contentWindow.showResultPreview(selectedScenario);}
+  viewportSelect.addEventListener('change',()=>{
+    const [width,height]=viewportSelect.value.split(',').map(Number);
+    previewFrame.width=width;previewFrame.height=height;
+    document.getElementById('preview-dimensions').textContent=width+' × '+height;
+    requestAnimationFrame(renderPreviewScenario);
+  });
+  for(const button of document.querySelectorAll('[data-scenario]'))button.addEventListener('click',()=>{
+    selectedScenario=button.dataset.scenario;renderPreviewScenario();
+  });
+  previewFrame.addEventListener('load',async()=>{
+    previewReady=false;
+    try{
+      const script=previewFrame.contentDocument.createElement('script');
+      script.src='/tests/fixtures/online-result-preview.js?v=0.8.152';
+      await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(new Error('Falha ao carregar a prévia.'));previewFrame.contentDocument.body.append(script);});
+      await previewFrame.contentWindow.initializeResultPreview();
+      previewReady=true;renderPreviewScenario();previewStatus.textContent='Pronto para conferir';
+    }catch(error){previewStatus.textContent=error.message;}
+  });
+</script>
+</html>
