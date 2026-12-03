@@ -23,6 +23,7 @@
     async find(band,player,offers,onStatus=()=>{}){
       try{
         let state=await this.request('session',{band,name:player.name,offers});this.token=state.token;
+        if(this.closed)throw new Error('Busca cancelada.');
         let sent=false,applied=false,pairedAt=null;
         while(!this.closed){
           if(state.status==='cancelled')throw new Error(state.reason);

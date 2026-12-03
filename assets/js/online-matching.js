@@ -4,6 +4,15 @@
   const {bands,delay}=PiuOnlineTransport;
   let dialog,connection=null,queue=null,generation=0,band=bands[0],searching=false,navigating=false,concealing=false,matchState=null,inviteRole=null,offers=null,gameFrame=null;
   const byId=id=>document.getElementById(id);
+  let searchTimer=null,leftShiftDisabled=null;
+  function stopSearchTimer(){clearTimeout(searchTimer);searchTimer=null;}
+  function syncShiftButtons(){
+    const locked=dialog.open&&['searching','matched','preparing'].includes(dialog.dataset.phase),left=byId('arrowSongLeft');
+    if(locked){if(leftShiftDisabled===null)leftShiftDisabled=left.disabled;left.disabled=true;}
+    else if(leftShiftDisabled!==null){left.disabled=leftShiftDisabled;leftShiftDisabled=null;}
+    byId('matching-cancel').disabled=locked;
+    document.body.classList.toggle('matching-shifts-locked',locked);
+  }
   const canAccess=()=>root.PiuProfiles.hasProgression()&&!root.PiuModes?.isBasic();
   function status(message,error=false){byId('matching-status').textContent=message;byId('matching-status').dataset.error=String(error);if(dialog?.dataset.phase==='invite')inviteStatus(message,error);}
   function renderBand(){
@@ -17,7 +26,7 @@
   function build(){
     if(dialog)return;
     dialog=document.createElement('dialog');dialog.id='online-matching';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','matching-title');
-    dialog.innerHTML='<header><h2 id="matching-title">ONLINE MATCHING</h2><button type="button" id="matching-close" aria-label="Fechar Online Matching">×</button></header>'+
+    dialog.innerHTML='<header><h2 id="matching-title">ONLINE MATCHING</h2><button type="button" id="matching-close" aria-label="Fechar Online Matching">×</button><button type="button" id="matching-close-right" aria-label="Voltar à seleção de níveis">×</button></header>'+
       '<div id="matching-invite"><h3>PARTIDA POR CONVITE</h3><p id="invite-help">Crie um convite ou cole o convite recebido do seu amigo.</p><div class="invite-actions"><button type="button" id="invite-create">CRIAR CONVITE</button><button type="button" id="invite-join">ENTRAR COM CONVITE</button></div><label id="invite-in-label" hidden><span id="invite-in-title">Código recebido</span><textarea id="invite-input" spellcheck="false" autocomplete="off"></textarea></label><button type="button" id="invite-apply" hidden>APLICAR CÓDIGO</button><label id="invite-out-label" hidden>Seu código para enviar<textarea id="invite-output" readonly spellcheck="false"></textarea></label><button type="button" id="invite-copy" hidden>COPIAR CÓDIGO</button><p id="invite-status" role="status" aria-live="polite"></p></div>'+
       '<div class="matching-versus"><article class="matching-player"><img id="matching-self-avatar" alt="Seu avatar"><strong id="matching-self-name"></strong></article><div class="matching-phase"><strong id="matching-phase-label">SEARCHING</strong><span class="matching-dots" aria-hidden="true">● ● ●</span><span id="matching-confirm-hint"></span></div><article class="matching-player matching-rival"><img id="matching-rival-avatar" alt="Avatar do oponente"><strong id="matching-rival-name">???</strong></article></div>'+
       '<div class="matching-preview"><img id="matching-banner" alt=""><div id="matching-random"><span id="matching-mode"></span><strong id="matching-level">??</strong></div></div><h3 id="matching-band"></h3>'+
@@ -25,6 +34,7 @@
       '<p id="matching-status" role="status" aria-live="polite">Confirme para buscar outro jogador nesta faixa.</p>'+
       '<footer><button type="button" id="matching-search" aria-label="Buscar jogador">BUSCAR JOGADOR</button><button type="button" id="matching-confirm" hidden>CONFIRMAR PARTIDA</button><button type="button" id="matching-invitation">JOGAR POR CONVITE</button><button type="button" id="matching-cancel">CANCELAR</button></footer>';
     document.body.append(dialog);
+    new MutationObserver(syncShiftButtons).observe(dialog,{attributes:true,attributeFilter:['open','data-phase']});
     byId('matching-search').onclick=search;
     byId('matching-invitation').onclick=manualSearch;
     byId('matching-confirm').onclick=confirmMatch;
@@ -36,16 +46,17 @@
       try{await navigator.clipboard.writeText(output.value);byId('invite-status').textContent='Código copiado.';}
       catch{byId('invite-status').textContent='Código selecionado. Copie e envie ao outro jogador.';}
     };
-    byId('matching-close').onclick=close;byId('matching-cancel').onclick=close;
+    byId('matching-close').onclick=close;byId('matching-close-right').onclick=close;byId('matching-cancel').onclick=close;
     dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
     dialog.addEventListener('keydown',event=>{
       if(event.ctrlKey||event.altKey||event.metaKey||event.target.closest('input,select,textarea'))return;
       const key=event.key.toLowerCase();
+      if(['searching','matched','preparing'].includes(dialog.dataset.phase)&&['z','c','arrowleft','arrowright'].includes(key)){event.preventDefault();event.stopImmediatePropagation();return;}
       if(['s','q','e'].includes(key)){event.preventDefault();event.stopPropagation();if(!event.repeat){if(key==='s'){if(matchState?.status==='matched')confirmMatch();else if(dialog.dataset.phase==='select')search();}else close();}}
     });
     dialog.addEventListener('close',()=>{if(!navigating)cancel();});
   }
-  async function cancel(){++generation;const previous=connection,previousQueue=queue;connection=null;queue=null;concealing=false;document.body.classList.remove('matching-concealing');if(!dialog.open){document.body.classList.remove('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='EVENT';}matchState=null;busy(false);await previousQueue?.cancel();if(previous){try{await previous.request('leave',{});}catch{}previous.disconnect('Partida cancelada.');} }
+  async function cancel(){stopSearchTimer();++generation;const previous=connection,previousQueue=queue;connection=null;queue=null;concealing=false;document.body.classList.remove('matching-concealing');if(!dialog.open){document.body.classList.remove('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='EVENT';}matchState=null;busy(false);await previousQueue?.cancel();if(previous){try{await previous.request('leave',{});}catch{}previous.disconnect('Partida cancelada.');} }
   function close(){document.body.classList.remove('matching-level-screen');dialog.close();}
   function open(bandId){
     if(!canAccess())return;
@@ -124,6 +135,11 @@
     if(!canAccess()||searching)return;
     const version=++generation;busy(true);matchState=null;
     dialog.dataset.phase='searching';byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
+    stopSearchTimer();searchTimer=setTimeout(()=>{
+      if(version!==generation||dialog.dataset.phase!=='searching')return;
+      void cancel();dialog.dataset.phase='select';byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;
+      status('Nenhum jogador encontrado em 60 segundos. Busca cancelada. Tente novamente.',true);byId('matching-search').focus();
+    },60000);
     byId('matching-phase-label').textContent='SEARCHING';
     const player=PiuProfiles.current();byId('matching-self-name').textContent=player.name;byId('matching-self-avatar').src=player.avatar;
     root.PiuFeaturePanels.paint(byId('matching-self-avatar').parentElement,player);
@@ -134,8 +150,9 @@
       const available=await offersFor(band,version);if(version!==generation)return;
       const peer=await activeQueue.find(band.id,player,available,message=>{if(version===generation)status(message);});
       if(version!==generation){peer.disconnect('Busca cancelada.');return;}
-      connection=peer;queue=null;showMatch(await peer.request('state'));await watchMatch(version);
+      stopSearchTimer();connection=peer;queue=null;showMatch(await peer.request('state'));await watchMatch(version);
     }catch(error){
+      if(version===generation)stopSearchTimer();
       await activeQueue?.cancel();
       if(version===generation){queue=null;connection=null;matchState=null;dialog.dataset.phase='select';busy(false);byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;status(error.message,true);byId('matching-search').focus();}
     }

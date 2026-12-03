@@ -953,9 +953,87 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.keyboard.press('q')
             expect(self.page.locator('#online-matching')).to_be_hidden()
             expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band','double:13')
-            self.page.evaluate('selectionBack()')
+            self.page.keyboard.press('Enter')
+            expect(self.page.locator('#desktop-channels-right')).to_be_hidden()
+            self.page.locator('#matching-close-right').click()
+            expect(self.page.locator('#online-matching')).to_be_hidden()
+            expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-matching-band','double:13')
+            self.page.locator('#desktop-channels-right').click()
             self.assertTrue(self.page.evaluate('PiuChannels.isRootPicker()'))
             expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-channel-id','online-matching')
+        self.assertFalse(self.errors)
+
+    def test_signaling_removes_a_session_that_arrives_after_cancellation(self):
+        self.load()
+        actual=self.page.evaluate("""async()=>{
+          const original=window.fetch,requests=[];
+          let deliver;
+          window.PIU_ONLINE_SIGNALING_URL=location.origin;
+          window.fetch=(url,options)=>{
+            requests.push({url,authorization:options.headers.Authorization});
+            if(url.endsWith('/session'))return new Promise(resolve=>deliver=resolve);
+            return Promise.resolve(new Response('{}',{status:200}));
+          };
+          try{
+            const queue=new PiuSignaling.Queue();
+            const result=queue.find('single:10',{name:'Late player'},[]).catch(error=>error.message);
+            await queue.cancel();
+            deliver(new Response(JSON.stringify({token:'late-session'}),{status:200}));
+            return {message:await result,leave:requests.filter(r=>r.url.endsWith('/leave'))};
+          }finally{window.fetch=original;}
+        }""")
+        self.assertEqual(actual['message'],'Busca cancelada.')
+        self.assertEqual(len(actual['leave']),1)
+        self.assertEqual(actual['leave'][0]['authorization'],'Bearer late-session')
+        self.assertFalse(self.errors)
+
+    def test_online_search_disables_both_shifts_and_cancels_after_sixty_seconds(self):
+        self.server.meter=10;self.load()
+        self.page.evaluate("""()=>{
+          PiuProfiles.select((PiuProfiles.list()[0]||PiuProfiles.create('Timed matching',PiuProfiles.avatars[0])).id);
+          window.testQueues=[];
+          PiuSignaling.Queue=class {
+            constructor(){this.cancelled=0;testQueues.push(this);}
+            find(){document.body.dataset.testQueueStarted=String(testQueues.length);return new Promise(resolve=>this.resolve=resolve);}
+            async cancel(){this.cancelled++;}
+          };
+          PiuOnline.open('single:10');
+        }""")
+        self.page.clock.install(time='2026-12-03T12:00:00')
+        self.page.clock.pause_at('2026-12-03T12:00:10')
+        self.page.locator('#matching-search').click()
+        expect(self.page.locator('body')).to_have_attribute('data-test-queue-started','1')
+        for selector in ['#arrowSongLeft','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
+        self.page.evaluate("document.getElementById('matching-cancel').click();document.getElementById('arrowSongLeft').click()")
+        for key in ['z','c','ArrowLeft','ArrowRight']:self.page.keyboard.press(key)
+        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
+        self.page.clock.fast_forward(59999)
+        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
+        self.page.clock.fast_forward(1)
+        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','select')
+        expect(self.page.locator('#matching-status')).to_contain_text('60 segundos')
+        self.assertEqual(self.page.evaluate('testQueues[0].cancelled'),1)
+        for selector in ['#arrowSongLeft','#matching-cancel','#matching-search']:expect(self.page.locator(selector)).to_be_enabled()
+        self.page.locator('#matching-search').click()
+        expect(self.page.locator('body')).to_have_attribute('data-test-queue-started','2')
+        self.page.clock.fast_forward(30000)
+        self.page.locator('#matching-close-right').click()
+        expect(self.page.locator('#online-matching')).to_be_hidden()
+        self.assertEqual(self.page.evaluate('testQueues[1].cancelled'),1)
+        self.page.clock.fast_forward(60000)
+        self.page.evaluate("PiuOnline.open('single:10')")
+        self.page.locator('#matching-search').click()
+        expect(self.page.locator('body')).to_have_attribute('data-test-queue-started','3')
+        self.page.evaluate("""()=>testQueues[2].resolve({
+          request:async()=>({status:'matched',confirmed:false,opponent:{name:'Rival',avatar:PiuProfiles.avatars[0]}}),disconnect:()=>{}
+        })""")
+        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','matched')
+        self.page.clock.fast_forward(60000)
+        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','matched')
+        self.assertEqual(self.page.evaluate('testQueues[2].cancelled'),0)
+        for selector in ['#arrowSongLeft','#matching-cancel']:expect(self.page.locator(selector)).to_be_disabled()
+        self.page.locator('#matching-close-right').click()
+        expect(self.page.locator('#arrowSongLeft')).to_be_enabled()
         self.assertFalse(self.errors)
 
     def test_mobile_online_matching_keeps_preview_cards_and_confirmation_separate(self):
@@ -1005,7 +1083,12 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertTrue(separated(player,box('#matching-orbs')),'player card overlaps the level row')
                     self.assertTrue(separated(player,box('#matching-random')),'player card overlaps READY')
                     self.assertTrue(separated(player,commands),'commands cover the player card')
-                    image=box('#matching-self-avatar');self.assertAlmostEqual(image['width'],image['height'],delta=1)
+                    image=box('#matching-self-avatar')
+                    if width<height:self.assertAlmostEqual(image['width'],image['height'],delta=1)
+                    else:self.assertGreater(image['width'],image['height']*1.15)
+                    for avatar in ['#matching-self-avatar','#matching-rival-avatar']:
+                        self.assertEqual(self.page.locator(avatar).evaluate('e=>getComputedStyle(e).objectFit'),'contain')
+                    if width>height:self.assertGreaterEqual(image['height'],height*.25)
                     self.assertTrue(separated(box('.matching-phase'),box('#matching-orbs')))
                 self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth>innerWidth'))
         self.assertFalse(self.errors)
