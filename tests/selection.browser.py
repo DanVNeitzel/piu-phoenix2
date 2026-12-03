@@ -958,6 +958,55 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#stage .channel-highlight')).to_have_attribute('data-channel-id','online-matching')
         self.assertFalse(self.errors)
 
+    def test_mobile_online_matching_keeps_preview_cards_and_confirmation_separate(self):
+        def box(selector):
+            return self.page.locator(selector).bounding_box()
+
+        def separated(a,b):
+            return a['x']+a['width']<=b['x']+1 or b['x']+b['width']<=a['x']+1 or a['y']+a['height']<=b['y']+1 or b['y']+b['height']<=a['y']+1
+
+        for width,height in [(320,568),(390,844),(568,320),(844,390),(768,1024)]:
+            with self.subTest(width=width,height=height):
+                self.page.set_viewport_size({'width':width,'height':height});self.load()
+                self.page.evaluate("""()=>{
+                  PiuProfiles.select((PiuProfiles.list()[0]||PiuProfiles.create('Mobile matching',PiuProfiles.avatars[0])).id);
+                  selectChannel(true);PiuChannels.openMatching(songsJson.children.findIndex(c=>c.channelId==='online-matching'));
+                }""")
+                self.page.wait_for_function("!document.getElementById('stage').classList.contains('channel-wheel-opening')")
+                banner,commands=box('#matching-featured'),box('#desktop-options')
+                self.assertTrue(separated(banner,commands),'commands cover the preview')
+                self.assertGreaterEqual(banner['y'],box('#playerLog')['y']+box('#playerLog')['height'])
+                self.assertLessEqual(banner['y']+banner['height'],box('#stage')['y']+1)
+                card=box('#stage .channel-highlight')
+                self.assertLessEqual(card['y']+card['height'],box('#matching-orbs')['y']+1)
+                proportion=self.page.locator('#stage .channel-highlight').evaluate("""node=>{
+                  const image=node.querySelector('img'),caption=node.querySelector('.matching-card-caption');
+                  return (node.clientHeight-caption.offsetHeight)/node.clientWidth;
+                }""")
+                self.assertAlmostEqual(proportion,9/16,delta=.03)
+                self.page.keyboard.press('Enter')
+                self.assertTrue(separated(box('#matching-random'),box('#matching-invitation')))
+                self.assertTrue(separated(box('#matching-random'),box('#matching-orbs')))
+                for phase in ['searching','matched']:
+                    self.page.evaluate("""phase=>{
+                      document.getElementById('online-matching').dataset.phase=phase;
+                      for(const who of ['self','rival']){
+                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.png';
+                        document.getElementById('matching-'+who+'-name').textContent='ABCDEFGHIJKLMNOPQRSTUVWX';
+                        PiuFeaturePanels.paint(document.getElementById('matching-'+who+'-avatar').parentElement,{title:'BEGINNER'});
+                      }
+                      document.getElementById('matching-phase-label').textContent=phase==='matched'?'COMPLETE!':'SEARCHING';
+                      document.getElementById('matching-confirm-hint').textContent='TOQUE EM READY PARA INICIAR';
+                    }""",phase)
+                    player=box('.matching-player:not(.matching-rival)')
+                    self.assertTrue(separated(player,box('#matching-orbs')),'player card overlaps the level row')
+                    self.assertTrue(separated(player,box('#matching-random')),'player card overlaps READY')
+                    self.assertTrue(separated(player,commands),'commands cover the player card')
+                    image=box('#matching-self-avatar');self.assertAlmostEqual(image['width'],image['height'],delta=1)
+                    self.assertTrue(separated(box('.matching-phase'),box('#matching-orbs')))
+                self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth>innerWidth'))
+        self.assertFalse(self.errors)
+
     def test_online_matching_stays_locked_for_piuweb_and_unlocks_for_a_profile(self):
         self.load();requests=[]
         self.page.on('request',lambda request:requests.append(request.url) if '/api/signaling/' in request.url or '/api/online/' in request.url else None)
@@ -1015,8 +1064,8 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#resultBestPerfect')).to_have_text('090')
             expect(self.page.locator('#resultBestMiss')).to_have_text('010')
             if width<height:
-                expect(self.page.locator('#resultRivalSummary')).to_contain_text('Rival Phoenix')
-                expect(self.page.locator('.result-best-heading')).to_be_hidden()
+                expect(self.page.locator('#resultRivalName')).to_have_text('Rival Phoenix')
+                expect(self.page.locator('.result-best-heading')).to_be_visible()
                 self.page.locator('#performance').evaluate('node=>{node.scrollTop=node.scrollHeight}')
                 self.assertTrue(self.page.evaluate("""()=>{const grade=document.querySelector('#resultBestGrade').getBoundingClientRect(),footer=document.querySelector('.result-controls').getBoundingClientRect();return grade.top>=0&&grade.bottom<=footer.top;}"""))
         self.page.evaluate('PiuResults.show(normalResultFixture);PiuResults.finishCount()')
@@ -1024,6 +1073,219 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('.result-best-heading>strong')).to_have_text('PERSONAL BEST')
         expect(self.page.locator('#resultRivalAvatar,#resultRivalSummary,#online-battle-result')).to_have_count(0)
         expect(self.page.locator('#resultRetry')).to_be_visible()
+        self.assertFalse(self.errors)
+
+    def test_results_preview_switches_all_viewport_presets(self):
+        self.page.goto(self.origin+'/tests/fixtures/results-preview.html')
+        expect(self.page.locator('#preview-status')).to_have_text('Pronto para conferir',timeout=25000)
+        preview=self.page.frame(url=re.compile(r'/index\.html'))
+        self.assertIsNotNone(preview)
+        for width,height in [(844,390),(390,844),(1280,800),(1054,450)]:
+            with self.subTest(width=width,height=height):
+                self.page.get_by_role('combobox',name='Tamanho da tela').select_option(f'{width},{height}')
+                preview.wait_for_function('size=>innerWidth===size[0]&&innerHeight===size[1]',arg=[width,height])
+                expect(self.page.locator('#preview-dimensions')).to_have_text(f'{width} × {height}')
+                self.assertEqual(preview.evaluate("matchMedia('(orientation:portrait)').matches"),width<height)
+                expect(preview.locator('#performance')).to_be_visible()
+        self.page.get_by_role('button',name='Derrota',exact=True).click()
+        expect(preview.locator('#online-match-result')).to_have_text('DERROTA')
+        self.page.get_by_role('button',name='Vitória',exact=True).click()
+        expect(preview.locator('#online-match-result')).to_have_text('VIT\u00d3RIA')
+        self.page.get_by_role('button',name='Resultado normal',exact=True).click()
+        expect(preview.locator('#online-rematch')).to_have_count(0)
+        expect(preview.locator('#resultRetry')).to_be_visible()
+        self.assertFalse(self.errors)
+
+    def test_wide_results_follow_reference_with_side_commands_and_local_ability(self):
+        self.load();self.page.emulate_media(reduced_motion='reduce')
+        self.page.add_script_tag(path=str(ROOT/'tests/fixtures/online-result-preview.js'))
+        for width,height in [(1054,450),(1280,500),(1440,580)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for outcome,timing in [('win',False),('loss',False),('normal',False),('win',True)]:
+                with self.subTest(width=width,height=height,outcome=outcome,timing=timing):
+                    self.page.evaluate('([s,t])=>showResultPreview(s,t)',[outcome,timing])
+                    self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+                    actual=self.page.evaluate("""()=>{
+                      const r=s=>document.querySelector(s).getBoundingClientRect();
+                      const own=r('.result-player-heading'),song=r('.result-titlebar'),other=r('.result-best-heading');
+                      const current=r('.result-current'),table=r('.result-judgments'),best=r('.result-best'),mods=r('.result-modifiers');
+                      const footer=r('.result-controls'),online=document.getElementById('performance').classList.contains('online-match-results');
+                      const targets=['#score','#gradeResult','#resultLevelBadge','#resultAbility','#resultNoteTiming'];
+                      return {
+                        headerStrip:Math.abs(own.y-song.y)<1&&Math.abs(song.y-other.y)<1&&Math.abs(own.right-song.left)<1&&Math.abs(song.right-other.left)<1,
+                        columns:mods.right<=current.left&&current.right<=table.left&&table.right<=best.left,
+                        ownAbility:!online||document.querySelector('.result-current').contains(document.getElementById('resultAbility')),
+                        clear:targets.every(s=>{const e=document.querySelector(s);if(e.hidden)return true;const b=r(s);return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=footer.top+1;}),
+                        noOverflow:document.getElementById('performance').scrollWidth<=innerWidth+1&&document.getElementById('performance').scrollHeight<=innerHeight+1
+                      };
+                    }""")
+                    for key,value in actual.items():self.assertTrue(value,(key,actual))
+        self.assertFalse(self.errors)
+
+    def test_portrait_results_follow_reference_and_allow_smaller_screen_scrolling(self):
+        self.load();self.page.emulate_media(reduced_motion='reduce')
+        self.page.add_script_tag(path=str(ROOT/'tests/fixtures/online-result-preview.js'))
+        for width,height in [(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for outcome in ['normal','win','loss']:
+                with self.subTest(width=width,height=height,outcome=outcome):
+                    self.page.evaluate('s=>showResultPreview(s)',outcome)
+                    self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+                    actual=self.page.evaluate("""()=>{
+                      const r=s=>document.querySelector(s).getBoundingClientRect();
+                      const root=document.getElementById('performance'),own=r('.result-current'),other=r('.result-best'),table=r('.result-comparison');
+                      const online=root.classList.contains('online-match-results');
+                      const primary=r(online?'#online-rematch':'#resultNext'),secondary=r(online?'#resultNext':'#resultRetry'),share=r('#resultExport');
+                      return {
+                        primaryAbove:primary.bottom<=secondary.top&&Math.abs(secondary.y-share.y)<1&&secondary.right<=share.left,
+                        tableBelow:table.top>=own.bottom&&(online?table.top>=other.bottom&&Math.abs(own.y-other.y)<1&&own.right<=other.left:true),
+                        fitsWidth:root.scrollWidth<=innerWidth,
+                        scroll:root.scrollHeight-root.clientHeight,
+                        canScroll:['auto','scroll'].includes(getComputedStyle(root).overflowY),
+                        extraOutsideRival:!online||document.querySelector('.result-evaluation').contains(document.getElementById('resultAbility'))
+                      };
+                    }""")
+                    for key in ['primaryAbove','tableBelow','fitsWidth','canScroll','extraOutsideRival']:self.assertTrue(actual[key],(key,actual))
+                    if height==844:self.assertLessEqual(actual['scroll'],1,actual)
+                    self.page.locator('#resultExport').scroll_into_view_if_needed()
+                    expect(self.page.locator('#resultExport')).to_be_in_viewport()
+        self.assertFalse(self.errors)
+
+    def test_phone_landscape_results_follow_reference_and_keep_extra_fields_visible(self):
+        self.load();self.page.emulate_media(reduced_motion='reduce')
+        self.page.add_script_tag(path=str(ROOT/'tests/fixtures/online-result-preview.js'))
+        for width,height in [(844,390),(568,320),(915,412)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for outcome,timing in [('win',False),('loss',False),('normal',False),('win',True)]:
+                with self.subTest(width=width,height=height,outcome=outcome,timing=timing):
+                    self.page.evaluate('([s,t])=>showResultPreview(s,t)',[outcome,timing])
+                    self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+                    actual=self.page.evaluate("""()=>{
+                      const r=s=>document.querySelector(s).getBoundingClientRect();
+                      const own=r('.result-player-heading'),song=r('.result-titlebar'),other=r('.result-best-heading');
+                      const table=r('.result-judgments'),mods=r('.result-modifiers'),actions=r('.result-actions');
+                      const fields=['#score','#gradeResult','#resultLevelBadge','#resultAbility','#resultNoteTiming'];
+                      const outside=fields.filter(s=>{const e=document.querySelector(s);if(e.hidden)return false;const b=r(s);return b.left<0||b.right>innerWidth+1||b.top<0||b.bottom>actions.top;});
+                      return {
+                        headerRow:Math.abs(own.y-song.y)<1&&Math.abs(song.y-other.y)<1&&own.right<song.left&&song.right<other.left,
+                        centerStack:table.bottom<=mods.top&&mods.bottom<=actions.top,
+                        precisionUnderScore:document.querySelector('.result-current').contains(document.querySelector('.result-accuracy'))&&r('.result-accuracy').top>=r('#score').bottom-1,
+                        outside
+                      };
+                    }""")
+                    for key in ['headerRow','centerStack','precisionUnderScore']:self.assertTrue(actual[key],(key,actual))
+                    self.assertEqual(actual['outside'],[],actual)
+                    if outcome=='normal':
+                        expect(self.page.locator('#resultRivalAccuracy')).to_have_count(0)
+                    else:
+                        expect(self.page.locator('#resultRivalAccuracy')).to_be_visible()
+                        expect(self.page.locator('#resultRivalAccuracy strong')).to_have_text('93,55%' if outcome=='loss' else '0,00%')
+        self.assertFalse(self.errors)
+
+    def test_desktop_results_follow_the_three_reference_compositions(self):
+        self.load();self.page.emulate_media(reduced_motion='reduce')
+        self.page.add_script_tag(path=str(ROOT/'tests/fixtures/online-result-preview.js'))
+        for width,height in [(1280,800),(1600,720),(1920,1080)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for outcome in ['normal','win','loss']:
+                with self.subTest(width=width,height=height,outcome=outcome):
+                    self.page.evaluate('outcome=>showResultPreview(outcome)',outcome)
+                    self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+                    actual=self.page.evaluate("""()=>{
+                      const r=s=>document.querySelector(s).getBoundingClientRect();
+                      const own=r('.result-player-heading'),song=r('.result-titlebar'),other=r('.result-best-heading');
+                      const current=r('.result-current'),table=r('.result-judgments'),best=r('.result-best');
+                      const controls=r('.result-controls'),badge=r('#resultLevelBadge'),grade=r('#gradeResult');
+                      const online=document.getElementById('performance').classList.contains('online-match-results');
+                      return {
+                        headerRow:Math.abs(own.y-song.y)<1&&Math.abs(song.y-other.y)<1&&own.right<song.left&&song.right<other.left,
+                        badgeInSong:badge.left>=song.left&&badge.right<=song.right&&badge.top>=song.top&&badge.bottom<=song.bottom,
+                        largeGrade:grade.height>=150,
+                        normalColumns:table.left>=current.right&&best.top>=table.bottom&&best.left>=current.right,
+                        onlineColumns:current.right<=table.left&&table.right<=best.left,
+                        abilityCentered:!online||document.getElementById('resultAbility').hidden||document.querySelector('.result-comparison').contains(document.getElementById('resultAbility')),
+                        footerClear:Math.max(current.bottom,table.bottom,best.bottom)<=controls.top+1,
+                        noOverflow:document.getElementById('performance').scrollWidth<=innerWidth+1&&document.getElementById('performance').scrollHeight<=innerHeight+1
+                      };
+                    }""")
+                    for key in ['headerRow','badgeInSong','largeGrade','abilityCentered','footerClear','noOverflow',
+                                'normalColumns' if outcome=='normal' else 'onlineColumns']:
+                        self.assertTrue(actual[key],(key,actual))
+        self.assertFalse(self.errors)
+
+    def test_online_result_layout_mirrors_players_and_places_verdict_below_grade(self):
+        self.load();self.page.emulate_media(reduced_motion='reduce')
+        self.page.add_script_tag(path=str(ROOT/'tests/fixtures/online-result-preview.js'))
+        for width,height in [(568,320),(844,390),(1054,450),(1280,800),(390,844)]:
+            for outcome in ['win','loss']:
+                with self.subTest(width=width,height=height,outcome=outcome):
+                    self.page.set_viewport_size({'width':width,'height':height})
+                    self.page.evaluate('outcome=>showResultPreview(outcome)',outcome)
+                    expect(self.page.locator('#online-match-result')).to_have_text('VIT\u00d3RIA' if outcome=='win' else 'DERROTA')
+                    self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+                    actual=self.page.evaluate("""()=>{
+                      const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+                      const own=rect('.result-player-heading'),rival=rect('.result-best-heading');
+                      const style=selector=>getComputedStyle(document.querySelector(selector));
+                      const verdict=rect('#online-match-result'),grade=rect('#gradeResult');
+                      const table=rect('.result-judgments'),comparison=rect('.result-comparison');
+                      const next=rect('#resultNext'),rematch=rect('#online-rematch'),share=rect('#resultExport');
+                      const labels=['#songSpeed','.result-stage-break'].map(selector=>{
+                        const label=document.querySelector(selector).closest('.result-modifier').querySelector('.command-icon-label');
+                        return {border:getComputedStyle(label).borderTopWidth,background:getComputedStyle(label).backgroundColor,clipped:label.scrollHeight>label.clientHeight+1};
+                      });
+                      const plate=rect('.result-current .result-plate-slot'),pass=rect('#resultOutcome'),record=rect('#resultNewRecord');
+                      return {own:{w:own.width,h:own.height},rival:{w:rival.width,h:rival.height},
+                        names:[style('#resultPlayerName').font,style('#resultRivalName').font],
+                        avatars:[rect('#resultAvatar').width,rect('#resultRivalAvatar').width],
+                        mirrored:rect('#resultRivalAvatar').x>rect('#resultRivalName').x,
+                        underGrade:verdict.y>=grade.bottom-1&&verdict.bottom<=rect('.result-current .result-plate-slot').y+1,
+                        tableCenter:(table.y+table.height/2)-(comparison.y+comparison.height/2),
+                        buttonsOrdered:innerWidth<innerHeight
+                          ?rematch.bottom<=next.top&&next.right<=share.left&&Math.abs(next.y-share.y)<1
+                          :next.right<=rematch.left&&rematch.right<=share.left&&Math.abs(next.y-rematch.y)<1,
+                        orange:style('#online-rematch').backgroundImage.includes('237, 139, 46'),labels,
+                        statusesSeparate:record.y>=pass.bottom-1&&[pass,record].every(r=>r.right<=plate.left+1||r.left>=plate.right-1||r.y>=plate.bottom-1||r.bottom<=plate.y+1)};
+                    }""")
+                    for key in ['w','h']:self.assertAlmostEqual(actual['own'][key],actual['rival'][key],delta=1)
+                    self.assertEqual(actual['names'][0],actual['names'][1])
+                    self.assertEqual(actual['avatars'][0],actual['avatars'][1])
+                    for key in ['mirrored','underGrade','buttonsOrdered','orange']:self.assertTrue(actual[key],(key,actual))
+                    if width>=1024 and width>height and height<600:
+                        self.assertAlmostEqual(actual['tableCenter'],0,delta=1)
+                        badge=self.page.locator('#resultLevelBadge').bounding_box();table=self.page.locator('.result-judgments').bounding_box()
+                        self.assertLessEqual(badge['y']+badge['height'],table['y'])
+                        self.assertTrue(self.page.locator('.result-titlebar').evaluate("e=>e.contains(document.getElementById('resultLevelBadge'))"))
+                    if width>height:
+                        aligned=self.page.evaluate("""()=>{
+                          const a=document.getElementById('score').getBoundingClientRect(),b=document.getElementById('resultBestScore').getBoundingClientRect();
+                          const g=document.getElementById('gradeResult').getBoundingClientRect(),r=document.getElementById('resultBestGrade').getBoundingClientRect();
+                          return {scoreY:a.y-b.y,gradeY:g.y-r.y,gradeSize:g.height-r.height,height:g.height};
+                        }""")
+                        for key in ['scoreY','gradeY','gradeSize']:self.assertAlmostEqual(aligned[key],0,delta=1)
+                        self.assertGreaterEqual(aligned['height'],min(48,height*.14))
+                    for label in actual['labels']:
+                        self.assertEqual(label['border'],'0px');self.assertEqual(label['background'],'rgba(0, 0, 0, 0)');self.assertFalse(label['clipped'])
+                    if outcome=='win':self.assertTrue(actual['statusesSeparate'])
+                    else:expect(self.page.locator('#resultOutcome')).to_be_hidden()
+                    expect(self.page.locator('#resultBreakExplanation')).to_be_hidden()
+                    expect(self.page.locator('#resultKcal,#resultBestKcal')).to_have_count(0)
+                    expect(self.page.locator('.result-judgments')).not_to_contain_text('KCAL')
+        self.page.set_viewport_size({'width':568,'height':320})
+        self.page.evaluate("showResultPreview('win',true)")
+        expect(self.page.locator('#online-rematch')).to_be_enabled()
+        self.page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
+        self.assertTrue(self.page.evaluate("""()=>{
+          const fields=document.querySelector('.result-best'),own=document.getElementById('gradeResult').getBoundingClientRect(),rival=document.getElementById('resultBestGrade').getBoundingClientRect();
+          return fields.contains(document.getElementById('resultAbility'))&&fields.contains(document.getElementById('resultNoteTiming'))&&own.height>=44&&Math.abs(own.y-rival.y)<1;
+        }"""))
+        self.page.locator('#online-rematch').click()
+        expect(self.page.locator('#online-rematch')).to_be_disabled()
+        expect(self.page.locator('#online-rematch-status')).to_contain_text('Revanche solicitada')
+        self.page.evaluate("showResultPreview('normal')")
+        expect(self.page.locator('.result-judgments')).not_to_contain_text('KCAL')
+        expect(self.page.locator('#online-rematch,#online-match-result,#resultRivalIdentity')).to_have_count(0)
+        expect(self.page.locator('.result-best-heading>strong')).to_have_text('PERSONAL BEST')
         self.assertFalse(self.errors)
 
     def test_online_result_counters_and_sounds_match_standard_including_late_rival(self):
@@ -1065,7 +1327,7 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#resultBestGrade')).to_be_hidden()
             expect(self.page.locator('#score')).to_have_text('0985000',timeout=3500)
             expect(self.page.locator('#resultBestPerfect')).to_have_text('4500',timeout=3500)
-            for id,value in [('perfect','5000'),('great','400'),('good','300'),('bad','100'),('miss','050'),('maxCombo','4000'),('resultKcal','12.345'),('resultBestGreat','500'),('resultBestGood','200'),('resultBestBad','100'),('resultBestMiss','200'),('resultBestCombo','3500'),('resultBestKcal','11.234')]:
+            for id,value in [('perfect','5000'),('great','400'),('good','300'),('bad','100'),('miss','050'),('maxCombo','4000'),('resultBestGreat','500'),('resultBestGood','200'),('resultBestBad','100'),('resultBestMiss','200'),('resultBestCombo','3500')]:
                 expect(self.page.locator('#'+id)).to_have_text(value)
             expect(self.page.locator('#resultBestGrade')).to_be_visible()
             expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-ready\b'))
@@ -2060,8 +2322,8 @@ class SelectionBrowserTests(unittest.TestCase):
             expect(self.page.locator('#resultMissDelta')).to_have_text('−3 misses')
             expect(self.page.locator('#resultComboDelta')).to_have_text('+20 max combo')
             expect(self.page.locator('#resultProgress .is-improved')).to_have_count(2)
-            expect(self.page.locator('#resultOutcome')).to_have_text('VIDA ESGOTADA')
-            expect(self.page.locator('#resultBreakExplanation')).to_be_visible()
+            expect(self.page.locator('#resultOutcome')).to_be_hidden()
+            expect(self.page.locator('#resultBreakExplanation')).to_be_hidden()
             expect(self.page.locator('.result-stage-break')).to_have_text(re.compile('STAGE BREAK.*OFF'))
             expect(self.page.locator('#resultScoreLabel')).to_have_text('PONTUAÇÃO DA EQUIPE')
             self.page.evaluate("""()=>{const config=createSingleConfig();
@@ -2095,8 +2357,9 @@ class SelectionBrowserTests(unittest.TestCase):
               PiuResults.finishCount();}""",autoplay)
             for width,height,mobile in [(844,390,True),(1280,800,False),(915,412,True),(390,844,False),(1600,720,False)]:
                 self.page.set_viewport_size({'width':width,'height':height})
-                self.page.wait_for_function("""mobile=>document.querySelector('.result-accuracy').classList.contains('result-modifier')===mobile""",arg=mobile)
-                badge_parent='.result-current' if mobile else '.result-comparison' if width>height else '.result-titlebar'
+                self.page.wait_for_function("""()=>document.querySelector('.result-current').contains(document.querySelector('.result-accuracy'))""")
+                desktop=width>=1024 and height>=600 and width>height
+                badge_parent='.result-titlebar' if mobile or width<height or desktop else '.result-comparison'
                 self.page.wait_for_function("""parent=>document.querySelector(parent).contains(document.querySelector('#resultLevelBadge'))""",arg=badge_parent)
                 actual=self.page.evaluate("""()=>{
                   const current=document.querySelector('.result-current'),fields=document.querySelector('.result-modifiers');
@@ -2107,14 +2370,14 @@ class SelectionBrowserTests(unittest.TestCase):
                     fieldHidden:document.querySelector('#resultAutoplayModifier').hidden,
                     plateHeight:current.querySelector('.result-plate-slot').getBoundingClientRect().height};
                 }""")
-                self.assertEqual(actual['precisionInFields'],mobile)
-                self.assertEqual(actual['precisionInCurrent'],not mobile)
+                self.assertFalse(actual['precisionInFields'])
+                self.assertTrue(actual['precisionInCurrent'])
                 self.assertEqual(actual['outcomeInFields'],mobile and autoplay)
                 self.assertEqual(actual['outcomeInCurrent'],not (mobile and autoplay))
                 self.assertEqual(actual['fieldHidden'],not (mobile and autoplay))
                 if width>height:
-                    self.assertEqual(actual['badgePosition'],'relative' if mobile else 'static')
-                    expected=min(60,max(22,height*.075)) if mobile else min(80,max(44,height*.09))
+                    self.assertEqual(actual['badgePosition'],'absolute' if mobile or desktop else 'static')
+                    expected=min(60,max(22,height*.075)) if mobile else min(70,max(38,height*.08)) if desktop else min(80,max(44,height*.09))
                     self.assertAlmostEqual(actual['plateHeight'],expected,delta=.1)
         self.assertFalse(self.errors)
 
@@ -2306,9 +2569,9 @@ class SelectionBrowserTests(unittest.TestCase):
                     noteTiming:mode==='best'?{fast:400,onTime:703,late:200,averageMs:-4}:null,
                     previousBest:mode==='first'?null:{score:920000,combo:1000,plate:'MG',performance:{p:1200,m:8,maxCombo:1000},date:'2026-11-26'}});
                   PiuResults.finishCount();
-                  const root=document.getElementById('performance'),footer=document.querySelector('.result-controls').getBoundingClientRect();
+                  const root=document.getElementById('performance'),footer=document.querySelector(innerWidth<1024?'.result-actions':'.result-controls').getBoundingClientRect();
                   const targets=['#score','#gradeResult','#plateResult','#resultAccuracy','#resultOutcome','#resultLevelBadge',
-                    '#perfect','#great','#good','#bad','#miss','#maxCombo','#resultKcal','#resultRetry','#resultNext','#resultExport'];
+                    '#perfect','#great','#good','#bad','#miss','#maxCombo','#resultRetry','#resultNext','#resultExport'];
                   if(mode==='first')targets.push('#resultBestEmpty');else targets.push('#resultBestScore','#resultBestGrade','#resultProgress');
                   if(mode==='best')targets.push('#resultAbility','#resultNoteTiming','#resultBestPlate');
                   const outside=targets.filter(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();
@@ -2316,10 +2579,11 @@ class SelectionBrowserTests(unittest.TestCase):
                   const table=document.querySelector('.result-judgments').getBoundingClientRect();
                   const current=document.querySelector('.result-current').getBoundingClientRect();
                   const extraBottom=mode==='best'?document.getElementById('resultAbility').getBoundingClientRect().bottom:0;
-                  return {outside,scroll:root.scrollHeight-root.clientHeight,wide:root.scrollWidth-root.clientWidth,
+                  return {outside,gradeHeight:document.getElementById('gradeResult').getBoundingClientRect().height,scroll:root.scrollHeight-root.clientHeight,wide:root.scrollWidth-root.clientWidth,
                     footerOverlap:Math.max(table.bottom,current.bottom,extraBottom)-footer.top};
                 }""",mode)
                 self.assertEqual(actual['outside'],[],(width,height,mode,actual))
+                self.assertGreaterEqual(actual['gradeHeight'],44,(width,height,mode,actual))
                 self.assertLessEqual(actual['scroll'],1,(width,height,mode,actual))
                 self.assertLessEqual(actual['wide'],1,(width,height,mode,actual))
                 self.assertLessEqual(actual['footerOverlap'],0,(width,height,mode,actual))

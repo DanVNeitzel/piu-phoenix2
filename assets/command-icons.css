@@ -31,6 +31,10 @@
   #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=long]{font-size:11px!important}
 }
 
+/* The command artwork already contains its frame; the overlaid label needs none. */
+#performance.phoenix-results .result-modifier.has-command-icon>.command-icon-label{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#performance.phoenix-results #resultStageBreak.result-stage-break.has-command-icon>.command-icon-label{white-space:pre-line!important;font:italic 900 9px/1.05 PhoenixCommandLabel,Arial,sans-serif!important;overflow-wrap:normal;text-wrap:nowrap}
+
 /* Keep the noteskin logo inside the blank frame when no dedicated command art exists. */
 :is(#desktop-options button,#performance .result-modifier,.options-block-r p,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-cover{
   position:absolute!important;inset:15% 10%!important;z-index:1;display:block!important;

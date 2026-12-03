@@ -17,7 +17,7 @@
     for(const image of node.querySelectorAll(':scope>img,#profileUserGame'))image.classList.add('cosmetic-avatar');
     if(node.matches('.matching-player,.result-best-heading,#resultRivalSummary')){
       node.querySelector('.cosmetic-title')?.remove();
-      if(profile?.title){const title=make('small','cosmetic-title',profile.title);node.querySelector('strong')?.append(title);}
+      if(profile?.title&&!node.querySelector('#resultRivalTitle')){const title=make('small','cosmetic-title',profile.title);node.querySelector('strong')?.append(title);}
     }
   }
   function apply(){

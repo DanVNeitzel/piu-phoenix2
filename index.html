@@ -61,7 +61,7 @@
 <link rel="stylesheet" href="assets/selection-background.css">
 <link rel="stylesheet" href="assets/arcade-typography.css?v=0.8.105">
 <link rel="stylesheet" href="assets/arcade-modifiers.css?v=0.8.95">
-<link rel="stylesheet" href="assets/command-icons.css?v=0.8.130">
+<link rel="stylesheet" href="assets/command-icons.css?v=0.8.149">
 <link rel="stylesheet" href="assets/channel-label.css">
 <link rel="stylesheet" href="assets/arcade-arrows.css">
 <link rel="stylesheet" href="assets/phoenix-levels.css?v=0.8.125">
@@ -75,14 +75,14 @@
 <link rel="stylesheet" href="assets/channel-carousel.css?v=0.8.95">
 <link rel="stylesheet" href="assets/channel-library.css">
 <link rel="stylesheet" href="assets/app-update-notice.css">
-<link rel="stylesheet" href="assets/results-details.css?v=0.8.106">
+<link rel="stylesheet" href="assets/results-details.css?v=0.8.155">
 <link rel="stylesheet" href="assets/basic-mode.css?v=0.8.118">
 </head>
 
 <body id="activeScreen">
 
   <section class="black_screen arcade-opening" aria-label="Abertura arcade">
-    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.147</span><br>Developed by Daniel Neitzel</p>
+    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.159</span><br>Developed by Daniel Neitzel</p>
     <img class="arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
     <button type="button" id="arcade-insert" class="arcade-start-pad"><img class="arcade-prompt" src="assets/img/phx2/press_center_step.png" alt="Press Center Step"><img class="arcade-pad" src="assets/img/phx2/step.png" alt=""><strong>TOQUE PARA ATIVAR</strong><span>ou pressione ENTER</span></button>
     <p class="arcade-opening-footer">FREE PLAY · RECORDES LOCAIS</p>
@@ -233,7 +233,7 @@
 
     <div class="col-12 d-grid my-4 gap-3">
       <div class="col-12 startGameTitle">
-        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.147</span><br>Developed by Daniel Neitzel</p>
+        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.159</span><br>Developed by Daniel Neitzel</p>
         <img class="logoTitle arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
         <button id="btnModalLogin"
           class="arcade-start-pad" type="button" onclick="PiuOpening.start()">
@@ -432,7 +432,6 @@
                 <tr class="result-bad"><td id="bad">000</td><th scope="row">BAD</th><td id="resultBestBad">—</td></tr>
                 <tr class="result-miss"><td id="miss">000</td><th scope="row">MISS</th><td id="resultBestMiss">—</td></tr>
                 <tr><td id="maxCombo">000</td><th scope="row">MAX COMBO</th><td id="resultBestCombo">—</td></tr>
-                <tr><td id="resultKcal" title="Consumo calórico não medido">—</td><th scope="row">KCAL</th><td id="resultBestKcal">—</td></tr>
               </tbody>
             </table>
 </div>            <section class="result-player result-best" aria-label="Recorde anterior e indicadores da partida">
@@ -457,7 +456,7 @@
               </aside>
             </section>
 </div>
-<div class="result-controls">            <aside class="result-modifiers" aria-label="Configurações usadas"><div id="resultAutoplayModifier" class="result-modifier" hidden><small>MODO</small></div><div class="result-modifier"><small id="resultSpeedKind">SPEED</small><strong id="songSpeed">X1</strong></div><div class="result-modifier"><small>BGA</small><strong id="bgaStatus">ON</strong></div><div class="result-modifier"><img id="resultNoteskin" alt="Noteskin usada"></div><div class="result-modifier"><small>RUSH</small><strong id="songRush">100%</strong></div><div id="resultControlMode" class="result-modifier"></div><div class="result-modifier result-stage-break" title="A partida continua mesmo se a barra de vida chegar a zero."><small>STAGE BREAK</small><strong>OFF</strong></div></aside>
+<div class="result-controls">            <aside class="result-modifiers" aria-label="Configurações usadas"><div id="resultAutoplayModifier" class="result-modifier" hidden><small>MODO</small></div><div class="result-modifier"><small id="resultSpeedKind">SPEED</small><strong id="songSpeed">X1</strong></div><div class="result-modifier"><small>BGA</small><strong id="bgaStatus">ON</strong></div><div class="result-modifier"><img id="resultNoteskin" alt="Noteskin usada"></div><div class="result-modifier"><small>RUSH</small><strong id="songRush">100%</strong></div><div id="resultControlMode" class="result-modifier"></div><div id="resultStageBreak" class="result-modifier result-stage-break"><small>STAGE BREAK</small><strong>OFF</strong></div></aside>
             <footer class="result-actions"><button type="button" id="resultRetry" class="result-action" onclick="PiuResults.retry()">JOGAR NOVAMENTE</button><button type="button" id="resultNext" class="result-action" onclick="nextStage()">PRÓXIMA MÚSICA <kbd>↵</kbd></button><span>SINGLE PLAYER · RECORDES LOCAIS</span><button type="button" id="resultExport" class="result-action" onclick="captureAndShare()">COMPARTILHAR PONTUAÇÃO</button><p id="resultSaveError" role="alert" hidden></p></footer></div>
           </div>
           <div id="resultAbilityPromotion" role="status" aria-live="polite" data-html2canvas-ignore hidden>
@@ -1301,12 +1300,12 @@
   <script src="assets/js/local-records.js?v=0.8.116"></script>
   <script src="assets/js/ability-goals.js?v=0.8.144"></script>
   <script src="assets/js/game-shop.js?v=0.8.147"></script>
-  <script src="assets/js/feature-panels.js?v=0.8.147"></script>
+  <script src="assets/js/feature-panels.js?v=0.8.149"></script>
   <script src="assets/js/player-titles.js?v=0.8.116"></script>
   <script src="assets/js/touch-layout-settings.js?v=0.8.43"></script>
   <script src="assets/js/exp-config.js"></script>
   <script src="assets/js/scroll-settings.js?v=0.8.103"></script>
-  <script src="assets/js/results-view.js?v=0.8.144"></script>
+  <script src="assets/js/results-view.js?v=0.8.159"></script>
   <script src="Demo/DemoLogic.js?v=0.8.147"></script>
   <script src="assets/js/offline-service.js?v=changelog-080"></script>
   <dialog id="full-mode-dialog" aria-labelledby="full-mode-title">
@@ -1335,7 +1334,7 @@
 <script src="assets/js/offline-ui.js?v=0.8.116"></script>
 <script src="assets/js/game-settings.js?v=0.8.96"></script>
 <script src="assets/js/control-mode.js"></script>
-<script src="assets/js/command-icons.js?v=0.8.131"></script>
+<script src="assets/js/command-icons.js?v=0.8.149"></script>
 <script src="assets/js/active-modifiers.js?v=0.8.126"></script>
 <script src="assets/js/arrow-feedback.js"></script>
 <script src="assets/js/desktop.js?v=0.8.132"></script>
@@ -1356,13 +1355,17 @@
 <script src="assets/js/channel-carousel.js?v=0.8.143"></script>
 <script src="assets/js/score-share.js?v=0.8.34"></script>
 <script src="assets/js/app-update-notice.js"></script>
-<link rel="stylesheet" href="assets/online-matching.css?v=0.8.140">
+<link rel="stylesheet" href="assets/online-matching.css?v=0.8.155">
 <script src="assets/js/online-connection.js?v=0.8.144"></script>
 <script src="assets/js/online-peer.js?v=0.8.147"></script>
 <script src="assets/js/online-config.js?v=0.8.141"></script>
 <script src="assets/js/online-signaling.js?v=0.8.140"></script>
 <script src="assets/js/online-matching.js?v=0.8.147"></script>
-<script src="assets/js/online-results.js?v=0.8.147"></script>
+<script src="assets/js/online-results.js?v=0.8.157"></script>
+<link rel="stylesheet" href="assets/results-desktop.css?v=0.8.159">
+<link rel="stylesheet" href="assets/results-landscape.css?v=0.8.157">
+<link rel="stylesheet" href="assets/results-portrait.css?v=0.8.158">
+<link rel="stylesheet" href="assets/results-wide.css?v=0.8.159">
 </body>
 
 </html>

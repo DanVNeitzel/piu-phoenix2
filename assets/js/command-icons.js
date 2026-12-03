@@ -51,6 +51,7 @@
       const parts=[...element.childNodes].filter(node=>node!==label&&node!==image)
         .map(node=>node.textContent.trim()).filter(text=>text && !(category==='speed' && text.toUpperCase()==='SPEED'));
       label.textContent=(parts.join(' ') || String(value ?? category)).replace(/[-_]/g,' ').toUpperCase();
+      if(category==='stageBreak')label.textContent='STAGE\nBREAK\n'+String(value).toUpperCase();
       label.dataset.length=label.textContent.length>12?'long':label.textContent.length>7?'medium':'short';
     }else label?.remove();
     if(element.dataset.commandIcon===path&&image)return;

@@ -1,7 +1,97 @@
 {
-  "version": "0.8.147",
-  "date": "2026-12-02",
+  "version": "0.8.159",
+  "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Pontuação no horizontal amplo",
+      "items": [
+        "Composições de vitória, derrota e resultado normal adaptadas à referência de 1054 × 450.",
+        "Cabeçalho em faixa única com música e nível, configurações na lateral esquerda e julgamentos centrais.",
+        "Habilidade local abaixo do resultado do jogador no online; grades alinhados e botões em uma linha, mantendo os outros formatos de tela."
+      ]
+    },
+    {
+      "category": "Pontuação no celular vertical",
+      "items": [
+        "Resultado normal reorganizado com grade ao lado do score, julgamentos abaixo e próxima música em destaque.",
+        "Resultados online com perfis e scores lado a lado, grades alinhados, julgamentos comparativos e revanche em largura total.",
+        "Composições validadas em 390 × 844 e rolagem habilitada em telas menores, preservando desktop e celular horizontal."
+      ]
+    },
+    {
+      "category": "Pontuação no celular horizontal",
+      "items": [
+        "Layouts de vitória, derrota e resultado normal reorganizados com base em 844 × 390, com cabeçalho em três blocos e grades maiores.",
+        "Precisão junto ao score, julgamentos centrais, habilidade local à direita e configurações acima dos botões.",
+        "Precisão do rival exibida no resultado online horizontal; ajustes para telas menores e dados extras sem cortar os controles."
+      ]
+    },
+    {
+      "category": "Novo layout desktop da pontuação",
+      "items": [
+        "Cabeçalho em três cartões para jogador, música com nível e rival ou recorde pessoal.",
+        "Resultado normal com score, precisão e grade em destaque à esquerda e julgamentos e habilidade local à direita.",
+        "Vitória e derrota com jogadores alinhados, julgamentos ao centro, aviso abaixo do grade e botão de revanche laranja entre confirmar e compartilhar.",
+        "Composições mobile preservadas e prévia validada nos três cenários."
+      ]
+    },
+    {
+      "category": "Nível na tela de pontuação desktop",
+      "items": [
+        "Indicador de nível centralizado acima da tabela de julgamentos no desktop, mantendo a tabela centralizada e preservando o layout mobile."
+      ]
+    },
+    {
+      "category": "Posicionamento do resultado online",
+      "items": [
+        "Bloco de julgamentos centralizado verticalmente no desktop.",
+        "Vitória, derrota e demais avisos da batalha movidos para abaixo do grade do jogador, antes do plate."
+      ]
+    },
+    {
+      "category": "Tela de pontuação",
+      "items": [
+        "Linha KCAL removida dos resultados normal e online, incluindo vitória, derrota e espera pelo rival."
+      ]
+    },
+    {
+      "category": "Correção do seletor da prévia",
+      "items": [
+        "Troca de tamanho da prévia corrigida para celular vertical, celular horizontal, desktop e horizontal amplo.",
+        "Prévia reproduzível com dimensões visíveis e teste automatizado das quatro opções."
+      ]
+    },
+    {
+      "category": "Grade em destaque no resultado normal",
+      "items": [
+        "Grade ampliado no resultado normal em celulares, nas orientações horizontal e vertical.",
+        "Nível reposicionado junto ao título no mobile horizontal para liberar espaço para o grade, sem sobrepor score, plate ou recordes."
+      ]
+    },
+    {
+      "category": "Grades em destaque no resultado online",
+      "items": [
+        "Grades ampliados nos dois lados, com score, grade e plate alinhados nas mesmas linhas.",
+        "Nível junto ao título da música e indicadores pessoais no rodapé do mobile horizontal para preservar espaço para os grades."
+      ]
+    },
+    {
+      "category": "Ajustes na tela de pontuação",
+      "items": [
+        "Stage Pass e Novo recorde separados e remoção dos avisos de vida esgotada e suas explicações.",
+        "Rótulos AV e Stage Break OFF sem bordas extras e com texto completo.",
+        "Identificação do rival espelhada, com avatar, nome e título nas mesmas dimensões do jogador.",
+        "Vitória e derrota no centro dos julgamentos, e botão de revanche laranja entre confirmar e compartilhar."
+      ]
+    },
+    {
+      "category": "Online Matching no mobile",
+      "items": [
+        "Layout reorganizado nas orientações vertical e horizontal, com espaço separado para comandos, banner, carrossel e indicadores.",
+        "Cartões proporcionais ao banner, sem faixas vazias, e avatares quadrados na busca e confirmação.",
+        "READY, convite, nomes dos jogadores e círculos reposicionados para evitar sobreposições em celulares e tablets."
+      ]
+    },
     {
       "category": "Game Shop e personagens PHOENIX",
       "items": [
