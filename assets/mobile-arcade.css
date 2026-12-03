@@ -1,4 +1,4 @@
-﻿/* Touch layout uses the desktop arcade composition and reserves control space. */
+/* Touch layout uses the desktop arcade composition and reserves control space. */
 .mobile-only{display:none!important}
 @media(max-width:1023px),(orientation:portrait){
  body.arcade-mobile{--safe-l:max(4px,env(safe-area-inset-left));--safe-r:max(4px,env(safe-area-inset-right));--safe-b:max(4px,env(safe-area-inset-bottom));--arrow:clamp(44px,12svh,64px);--cover-h:clamp(84px,25svh,180px);--bottom-zone:94px;--mobile-card:17vw;overflow-x:hidden}
@@ -31,7 +31,7 @@
  body.arcade-mobile #btnAllChannels .arrow-icon:last-child{display:none}
  body.arcade-mobile #desktop-channels-right span,body.arcade-mobile #desktop-return span,body.arcade-mobile #btnAllChannels:after{position:absolute;bottom:3px;font:italic 7px numberLevelV2,system-ui;color:#ffe277;text-shadow:1px 1px #813009}
  body.arcade-mobile #desktop-channels-right span{right:2px}body.arcade-mobile #desktop-return span,body.arcade-mobile #btnAllChannels:after{left:4px}
- body.arcade-mobile #btnAllChannels:after{content:'CANAIS'}
+ body.arcade-mobile #btnAllChannels:after{content:var(--i18n-channels,'CANAIS')}
  body.arcade-mobile #desktop-channel{position:fixed;top:58px;left:calc(var(--safe-l) + var(--arrow) + 10px);max-width:65%;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c6e8b0;font:8px numberLevel,system-ui;z-index:14}
  body.arcade-mobile.desktop-song-select .blockSelectSong{position:fixed;inset:0;pointer-events:none;z-index:7}
  body.arcade-mobile .blockSelectSong :is(.card-mob,.card-body){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important}

@@ -1224,7 +1224,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.assertTrue(self.page.evaluate("""()=>{const grade=document.querySelector('#resultBestGrade').getBoundingClientRect(),footer=document.querySelector('.result-controls').getBoundingClientRect();return grade.top>=0&&grade.bottom<=footer.top;}"""))
         self.page.evaluate('PiuResults.show(normalResultFixture);PiuResults.finishCount()')
         self.assertFalse(self.page.evaluate('PiuOnlineResults.isActive()'))
-        expect(self.page.locator('.result-best-heading>strong')).to_have_text('PERSONAL BEST')
+        expect(self.page.locator('.result-best-heading>strong')).to_have_text('RECORDE PESSOAL')
         expect(self.page.locator('#resultRivalAvatar,#resultRivalSummary,#online-battle-result')).to_have_count(0)
         expect(self.page.locator('#resultRetry')).to_be_visible()
         self.assertFalse(self.errors)
@@ -1439,7 +1439,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("showResultPreview('normal')")
         expect(self.page.locator('.result-judgments')).not_to_contain_text('KCAL')
         expect(self.page.locator('#online-rematch,#online-match-result,#resultRivalIdentity')).to_have_count(0)
-        expect(self.page.locator('.result-best-heading>strong')).to_have_text('PERSONAL BEST')
+        expect(self.page.locator('.result-best-heading>strong')).to_have_text('RECORDE PESSOAL')
         self.assertFalse(self.errors)
 
     def test_online_result_counters_and_sounds_match_standard_including_late_rival(self):
@@ -1562,7 +1562,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.page.locator('#matching-search').click()
             token=joined.value.json()['token']
             expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','searching')
-            expect(self.page.locator('#matching-phase-label')).to_have_text('SEARCHING')
+            expect(self.page.locator('#matching-phase-label')).to_have_text('BUSCANDO')
             with self.page.expect_response(lambda response:response.url.endswith('/api/signaling/leave')):
                 self.page.evaluate("PiuProfiles.select('guest')")
             expect(self.page.locator('#online-matching')).to_be_hidden()
@@ -1645,7 +1645,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.page.locator('#invite-input').fill(answer);self.page.locator('#invite-apply').click()
                 for page in [self.page,other]:
                     expect(page.locator('#online-matching')).to_have_attribute('data-phase','matched',timeout=30000)
-                    expect(page.locator('#matching-phase-label')).to_have_text('COMPLETE!')
+                    expect(page.locator('#matching-phase-label')).to_have_text('CONCLUÍDO!')
                     expect(page.locator('#matching-confirm-hint')).to_be_visible()
                     expect(page.locator('#matching-confirm-hint')).to_contain_text('TOQUE EM READY PARA INICIAR')
                     self.assertTrue(page.evaluate("document.querySelector('.matching-player').getBoundingClientRect().bottom < document.querySelector('#matching-random').getBoundingClientRect().top"))

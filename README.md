@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.144 · Atualizado em 02/12/2026**
+**Versão 0.8.169 · Atualizado em 03/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -62,6 +62,7 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 
 ## Recursos
 
+- Idioma da interface nas Configurações: **Português (Brasil)** por padrão, **English** e **Español**, com troca imediata e escolha salva no navegador.
 - Abertura arcade com tela Ready, efeitos sonoros e seleção de jogadores.
 - Perfis locais com nome e 40 avatares; criação em uma modal separada da seleção. Cada jogador mantém seus recordes, histórico, contador e conquistas.
 - **PIUWeb** inicia em **Basic Mode**, com catálogo inicial PHOENIX 2 e até três dificuldades Single: **EASY**, **NORMAL** e **HARD**. Os orbs identificam as dificuldades por cor e o ajuste de velocidade começa em X2.
@@ -86,6 +87,14 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Histórico com filtros e paginação, limitado ao perfil selecionado, e opção de compartilhar a pontuação como imagem.
 - Manifest e ícones para adicionar o aplicativo à tela inicial.
 - Aviso de nova versão nos menus de canais, músicas e níveis, com atualização que preserva os dados locais.
+
+## Traduções da interface
+
+O arquivo `assets/js/i18n-dictionary.js` reúne português do Brasil, inglês e espanhol, incluindo mensagens, rótulos acessíveis e novidades. Os três idiomas são carregados juntos; trocar o idioma não faz novas requisições. `assets/js/i18n.js` mantém um cache das traduções, observa apenas os trechos alterados do DOM e compartilha a preferência `piu_language` com a gameplay.
+
+Para novos textos, adicione uma linha `português|inglês|espanhol` no bloco `rows` do dicionário. Use `{0}`, `{1}` etc. para valores variáveis, mantendo os mesmos marcadores nos três idiomas. O bloco de novidades usa entradas explícitas com `pt-BR`, `en` e `es`. Nomes de jogadores, músicas, artistas e identificadores do jogo permanecem originais; marque conteúdo novo desse tipo com `translate="no"`. Artes que já contêm inscrições preservam os arquivos originais.
+
+Validação dos idiomas: `python tests/i18n.browser.py` (requer Playwright com Chromium). O teste cobre troca sem download, persistência, mensagens dinâmicas, gameplay, novidades, celular e indisponibilidade do armazenamento.
 
 ## Revanche, metas e Game Shop
 

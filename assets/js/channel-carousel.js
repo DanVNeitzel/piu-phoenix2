@@ -12,7 +12,7 @@
   let availabilityVersion=0;
   const cards=()=>[...wheel.querySelectorAll('.listSong')];
   const visible=()=>!blockSelectChannel.classList.contains('hide');
-  function title(card){return card.title || card.querySelector('.song-card-caption')?.textContent || 'FAVORITES';}
+  function title(card){return (root.PiuI18n?.source(card,'title') ?? card.title) || card.querySelector('.song-card-caption')?.textContent || 'FAVORITES';}
   function artwork(card){
     if(card.dataset.level || card.dataset.matchingBand)return;
     const name=title(card).toUpperCase();

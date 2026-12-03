@@ -1,7 +1,15 @@
 {
-  "version": "0.8.168",
+  "version": "0.8.169",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Idioma da interface",
+      "items": [
+        "Seleção de português do Brasil, inglês e espanhol nas configurações, com português como padrão.",
+        "Dicionário central carregado uma vez, troca imediata dos textos e preferência salva neste navegador.",
+        "Traduções da interface, mensagens e controles acessíveis compartilhadas entre a seleção e a gameplay."
+      ]
+    },
     {
       "category": "Contagem consistente dos julgamentos",
       "items": [

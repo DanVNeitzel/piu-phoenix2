@@ -50,7 +50,7 @@
 #confirmPlayModal .ps-large-level.ps-half{background-image:url('img/phx2/bg_hdouble.png')}
 #confirmPlayModal .ps-large-level span{font:italic 700 clamp(8px,1.6svh,15px) numberLevel;line-height:1}
 #confirmPlayModal .ps-large-level strong{font:clamp(24px,6svh,48px)/1.2 numberLevelV2}
-#confirmPlayModal .ps-focus:after{content:'DIFICULDADE SELECIONADA';font-size:6px;color:#b4ceb4;letter-spacing:.6px;white-space:nowrap;margin-top:4px}
+#confirmPlayModal .ps-focus:after{content:var(--i18n-selected-difficulty,'DIFICULDADE SELECIONADA');font-size:6px;color:#b4ceb4;letter-spacing:.6px;white-space:nowrap;margin-top:4px}
 #confirmPlayModal .ps-footer{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;padding-bottom:var(--safe-b)}
 #confirmPlayModal .ps-blue{position:absolute;left:var(--safe-l);bottom:var(--safe-b);width:clamp(44px,9svh,76px);height:clamp(44px,9svh,76px);min-width:44px;min-height:44px;border:0;background:none;padding:0}
 #confirmPlayModal .ps-blue.ps-next{left:auto;right:var(--safe-r)}

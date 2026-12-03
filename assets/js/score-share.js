@@ -18,7 +18,7 @@
   const send=preview.querySelector('#result-share-send');
   const save=preview.querySelector('#result-share-download');
   let busy=false,sharing=false,cached=null;
-  function key(){return document.getElementById('performance').dataset.resultVersion;}
+  function key(){return document.getElementById('performance').dataset.resultVersion+'|'+(root.PiuI18n?.language||'pt-BR');}
   function canShare(file){
     if(!navigator.share)return false;
     try{return !navigator.canShare||navigator.canShare({files:[file]});}catch(_){return false;}
@@ -38,7 +38,7 @@
     sharing=true;send.disabled=true;save.disabled=true;
     send.setAttribute('aria-busy','true');
     try{
-      await navigator.share({files:[cached.file],title:'Pontuação PIUWEB',text:cached.text});
+      await navigator.share({files:[cached.file],title:root.PiuI18n?.t('Pontuação PIUWEB')||'Pontuação PIUWEB',text:cached.text});
       status.textContent='Imagem compartilhada.';
     }catch(error){
       if(error.name==='AbortError')return;
@@ -89,7 +89,8 @@
       const filename=title.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim()||'PIUWEB';
       const file=new File([blob],filename+'_pontuacao.png',{type:'image/png'});
       if(cached)URL.revokeObjectURL(cached.url);
-      cached={key:version,file,url:URL.createObjectURL(file),text:title+' · '+document.getElementById('score').textContent+' pontos · '+document.getElementById('gradeResult').alt};
+      const points=document.getElementById('score').textContent+' pontos';
+      cached={key:version,file,url:URL.createObjectURL(file),text:title+' · '+(root.PiuI18n?.t(points)||points)+' · '+document.getElementById('gradeResult').alt};
       loading.hidden=true;result.removeAttribute('aria-busy');showPreview(cached);
     }catch(error){
       console.error('Falha ao gerar imagem da pontuação:',error);

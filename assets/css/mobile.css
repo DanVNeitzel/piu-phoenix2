@@ -4665,7 +4665,7 @@ body {
   }
 
   #commandWindow .command-panel-speed .command-panel-title::before {
-    content: 'AUTO\A VELOCITY';
+    content: var(--i18n-auto-velocity,'AUTO\A VELOCITY');
     white-space: pre;
     color: #ff6d6d;
     font-size: 13px;
@@ -4684,7 +4684,7 @@ body {
   }
 
   #commandWindow .command-panel-timing .command-panel-title::before {
-    content: 'NOTE\A TIMING';
+    content: var(--i18n-note-timing,'NOTE\A TIMING');
     white-space: pre;
     color: #8deaff;
     font-size: 13px;

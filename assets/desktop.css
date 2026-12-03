@@ -18,7 +18,7 @@
   #desktop-channels-right img{transform:none;margin-left:auto}
   #btnAllChannels .arrow-icon:last-child{display:none}
   #desktop-return span,#desktop-channels-right span,#btnAllChannels:after{position:absolute;display:block;bottom:0;font:bold clamp(9px,1.2vw,16px) numberLevel,system-ui;color:#ffe85c;text-shadow:0 2px #47180a,0 0 5px #ff3600}
-  #btnAllChannels:after{content:'CANAIS';left:1.1vw}
+  #btnAllChannels:after{content:var(--i18n-channels,'CANAIS');left:1.1vw}
   #desktop-channels-right span{right:1.1vw}
   body.desktop-song-select #playerLog,body.desktop-channel-select #playerLog{position:fixed;top:.8vh;left:12vw;width:43vw;max-width:700px;height:8.5vh;min-height:52px;border:2px solid #a8ef4c!important;border-radius:0 0 13px 4px!important;background:linear-gradient(180deg,#efffd5 0%,#546a49 16%,#080e11 20%,#173325 80%,#08150d 100%);box-shadow:0 0 0 2px #142b0a,0 0 10px #4bff13;z-index:18}
   body.desktop-song-select #playerLog .card-player,body.desktop-channel-select #playerLog .card-player{height:100%;min-height:0;padding:.3vh .5vw}

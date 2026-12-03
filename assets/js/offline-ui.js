@@ -6,7 +6,7 @@ function renderPlayerAbility(records) {
   if(playerBadge.hidden)return;
   const {total} = LocalRecords.ability(records);
   const rank = LocalRecords.abilityRank(total);
-  const points = total.toLocaleString('pt-BR');
+  const points = total.toLocaleString((window.PiuI18n?.language || 'pt-BR'));
   const badge = document.getElementById('playerAbilityBadge');
   const icon = document.getElementById('playerAbilityRank');
   document.getElementById('playerAbilityPoints').textContent = points;

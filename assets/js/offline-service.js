@@ -1,9 +1,9 @@
 // Local edition: no account or authentication requests.
-function formatMilhar(value) {return Number(value || 0).toLocaleString('pt-BR');}
+function formatMilhar(value) {return Number(value || 0).toLocaleString((window.PiuI18n?.language || 'pt-BR'));}
 function formatDate(value) {
   const [year,month,day] = String(value).split('-').map(Number);
   const date = new Date(year,month - 1,day);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('pt-BR',{year:'numeric',month:'long',day:'numeric'});
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString((window.PiuI18n?.language || 'pt-BR'),{year:'numeric',month:'long',day:'numeric'});
 }
 function renderChangelog(data) {
   const content = document.getElementById('changelogContent');

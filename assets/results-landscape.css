@@ -97,6 +97,9 @@
   #performance.phoenix-results #resultNoteTiming header span{display:inline;margin-left:3px}
   #performance.phoenix-results #resultNoteTiming dl{gap:2px;font-size:8px;line-height:1.1}
   @media(max-width:650px){
+    /* Leave room for two-line translated timing labels above the action row. */
+    #performance.phoenix-results #resultNoteTiming,
+    #performance.phoenix-results.online-match-results #resultNoteTiming{padding-block:1px;margin-top:1px}
     #performance.phoenix-results .result-stage{--land-grade:clamp(64px,22dvh,90px)}
     #performance.phoenix-results .result-stage:has(#resultNoteTiming:not([hidden])){--land-grade:44px}
     #performance.phoenix-results .result-judgments tbody :is(td,th){font-size:10px;padding-inline:2px;white-space:nowrap}
