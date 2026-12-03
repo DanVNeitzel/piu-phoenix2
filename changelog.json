@@ -1,7 +1,32 @@
 {
-  "version": "0.8.155",
+  "version": "0.8.158",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Pontuação no celular vertical",
+      "items": [
+        "Resultado normal reorganizado com grade ao lado do score, julgamentos abaixo e próxima música em destaque.",
+        "Resultados online com perfis e scores lado a lado, grades alinhados, julgamentos comparativos e revanche em largura total.",
+        "Composições validadas em 390 × 844 e rolagem habilitada em telas menores, preservando desktop e celular horizontal."
+      ]
+    },
+    {
+      "category": "Pontuação no celular horizontal",
+      "items": [
+        "Layouts de vitória, derrota e resultado normal reorganizados com base em 844 × 390, com cabeçalho em três blocos e grades maiores.",
+        "Precisão junto ao score, julgamentos centrais, habilidade local à direita e configurações acima dos botões.",
+        "Precisão do rival exibida no resultado online horizontal; ajustes para telas menores e dados extras sem cortar os controles."
+      ]
+    },
+    {
+      "category": "Novo layout desktop da pontuação",
+      "items": [
+        "Cabeçalho em três cartões para jogador, música com nível e rival ou recorde pessoal.",
+        "Resultado normal com score, precisão e grade em destaque à esquerda e julgamentos e habilidade local à direita.",
+        "Vitória e derrota com jogadores alinhados, julgamentos ao centro, aviso abaixo do grade e botão de revanche laranja entre confirmar e compartilhar.",
+        "Composições mobile preservadas e prévia validada nos três cenários."
+      ]
+    },
     {
       "category": "Nível na tela de pontuação desktop",
       "items": [

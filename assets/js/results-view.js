@@ -23,9 +23,10 @@
   const grayExports = new Map();
   const portrait = matchMedia('(orientation:portrait)');
   const mobileLandscape = matchMedia('(max-width:1023px) and (orientation:landscape)');
+  const desktopResults = matchMedia('(min-width:1024px) and (min-height:600px) and (orientation:landscape)');
   function placeLevelBadge() {
     const badge=byId('resultLevelBadge');
-    if(portrait.matches||mobileLandscape.matches) view.querySelector('.result-titlebar').append(badge);
+    if(portrait.matches||mobileLandscape.matches||desktopResults.matches) view.querySelector('.result-titlebar').append(badge);
     else view.querySelector('.result-comparison').prepend(badge);
     placeResultDetails();
   }
@@ -34,17 +35,19 @@
     const precision=view.querySelector('.result-accuracy');
     const field=byId('resultAutoplayModifier');
     const inField=mobileLandscape.matches && view.dataset.autoplay==='true';
-    precision.classList.toggle('result-modifier',mobileLandscape.matches);
-    if(mobileLandscape.matches) view.querySelector('.result-modifiers').prepend(precision);
-    else current.insertBefore(precision,byId('gradeResult'));
+    precision.classList.remove('result-modifier');
+    current.insertBefore(precision,byId('gradeResult'));
     field.hidden=!inField;
     if(inField) field.append(byId('resultOutcome'));
     else current.querySelector('.result-plate-slot').after(byId('resultOutcome'));
-    const extraParent=view.dataset.onlineMatch==='true'&&mobileLandscape.matches?view.querySelector('.result-modifiers'):view.querySelector('.result-best');
+    const extraParent=view.dataset.onlineMatch==='true'
+      ?desktopResults.matches?view.querySelector('.result-comparison'):portrait.matches?view.querySelector('.result-evaluation'):view.querySelector('.result-best')
+      :view.querySelector('.result-best');
     for(const id of ['resultNoteTiming','resultAbility'])extraParent.append(byId(id));
   }
   portrait.addEventListener('change',placeLevelBadge);
   mobileLandscape.addEventListener('change',placeLevelBadge);
+  desktopResults.addEventListener('change',placeLevelBadge);
   placeLevelBadge();
   async function exportGrade(image,size={}) {
     const source = image.currentSrc || image.src;
@@ -365,7 +368,7 @@
     if (best) rank(byId('resultBestGrade'),LocalRecords.grade(best.score),LocalRecords.isBroken(best));
     plate(byId('resultBestPlate'),best?.plate,LocalRecords.isBroken(best));
     byId('resultBestOutcome').textContent = best ? 'RECORDE PESSOAL' : 'AINDA SEM RECORDE';
-    byId('resultBestDate').textContent = best?.date && Number.isFinite(Date.parse(best.date)) ? new Date(best.date).toLocaleDateString('pt-BR') : 'Antes desta partida';
+    byId('resultBestDate').textContent = best?.date && Number.isFinite(Date.parse(best.date)) ? new Date(best.date).toLocaleDateString('pt-BR') : best ? 'Antes desta partida' : 'Sem recorde anterior';
     const previous = best?.performance || {};
     progress(byId('resultMissDelta'),perf.m,previous.m,'misses',true);
     progress(byId('resultComboDelta'),perf.maxCombo,best?.combo ?? previous.maxCombo,'max combo');
@@ -427,7 +430,7 @@
       event.preventDefault(); event.stopImmediatePropagation(); if (!event.repeat) byId('resultNext').click();
     }
   },true);
-  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,animateRival,playTheme,stopTheme};
+  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,accuracy,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,animateRival,playTheme,stopTheme};
   root.addEventListener('pagehide',stopCountSound);
   root.addEventListener('pagehide',stopPromotionSound);
   document.addEventListener('visibilitychange',()=>{

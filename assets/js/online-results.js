@@ -20,6 +20,8 @@
     root.PiuFeaturePanels.paint(byId('resultRivalSummary'),profile);
     byId('resultBestDate').textContent=performance?'RESULTADO DO RIVAL':'Aguardando o rival terminar...';
     byId('resultBestEmpty').hidden=true;
+    byId('resultRivalAccuracy').hidden=!performance;
+    byId('resultRivalAccuracy').querySelector('strong').textContent=performance?PiuResults.accuracy(performance):'—';
     if(performance){
       const result=LocalRecords.evaluate(performance);
       PiuResults.rank(byId('resultBestGrade'),result.grade,result.broken);
@@ -43,6 +45,7 @@
     const avatar=document.createElement('img');avatar.id='resultRivalAvatar';avatar.alt='Avatar do rival';view.querySelector('.result-best-heading').prepend(avatar);
     const identity=document.createElement('div');identity.id='resultRivalIdentity';identity.innerHTML='<strong id="resultRivalName"></strong><span id="resultRivalTitle"></span>';avatar.after(identity);
     const summary=document.createElement('div');summary.id='resultRivalSummary';summary.innerHTML='<img alt="Avatar do rival"><strong></strong>';view.querySelector('.result-best').prepend(summary);
+    const precision=document.createElement('p');precision.id='resultRivalAccuracy';precision.className='result-accuracy result-rival-accuracy';precision.innerHTML='PRECISÃO <strong></strong>';byId('resultBestScore').after(precision);
     text(view.querySelector('.result-best .result-panel-title'),'RIVAL');
     text(view.querySelector('.result-best-caption'),'OPONENTE');
     text(view.querySelector('.result-judgments caption'),'Julgamentos da sua jogada e do rival');
@@ -105,6 +108,6 @@
     const index=songsJson.children.findIndex(stage=>stage.channelId==='online-matching');
     PiuChannels.openMatching(index,band);
   }
-  function close(){++version;active=null;rivalSignature=null;view.classList.remove('online-match-results');view.querySelector('.result-best').setAttribute('aria-label',bestLabel);for(const id of ['online-battle-result','online-match-result','online-rematch','resultRivalAvatar','resultRivalIdentity','resultRivalSummary'])byId(id)?.remove();byId('resultBestOutcome').hidden=false;for(const [node,children]of originals)node.replaceChildren(...children);originals.clear();root.PiuFeaturePanels.paint(view.querySelector('.result-best-heading'),null);}
+  function close(){++version;active=null;rivalSignature=null;view.classList.remove('online-match-results');view.querySelector('.result-best').setAttribute('aria-label',bestLabel);for(const id of ['online-battle-result','online-match-result','online-rematch','resultRivalAvatar','resultRivalIdentity','resultRivalSummary','resultRivalAccuracy'])byId(id)?.remove();byId('resultBestOutcome').hidden=false;for(const [node,children]of originals)node.replaceChildren(...children);originals.clear();root.PiuFeaturePanels.paint(view.querySelector('.result-best-heading'),null);}
   root.PiuOnlineResults={show,close,returnToSelection,isActive:()=>!!active};
 })(globalThis);

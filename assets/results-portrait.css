@@ -1,0 +1,113 @@
+/* Portrait results reference: 390 x 844, with scrolling on smaller screens. */
+@media(orientation:portrait){
+  #performance.phoenix-results{height:100dvh;overflow-y:auto;overflow-x:hidden}
+  #performance.phoenix-results .result-stage{display:flex;flex-direction:column;gap:7px;min-height:100dvh;height:auto;padding:max(8px,env(safe-area-inset-top)) 7px max(8px,env(safe-area-inset-bottom));overflow:visible;background:#020c07}
+  #performance.phoenix-results .result-mobile-heading{display:flex;width:100%;height:52px;padding:0;gap:7px;flex-shrink:0}
+  #performance.phoenix-results.online-match-results .result-mobile-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:52px;gap:7px;--online-avatar:40px;--online-name:clamp(10px,3vw,13px);--online-title:clamp(9px,2.7vw,12px)}
+  #performance.phoenix-results :is(.result-player-heading,.result-best-heading){height:100%;width:100%;padding:4px 8px;gap:9px;box-sizing:border-box;border:1px solid #a8ec46;border-radius:2px;background:linear-gradient(#142f10,#020c07);box-shadow:none}
+  #performance.phoenix-results .result-player-heading{display:flex;align-items:center}
+  #performance.phoenix-results:not(.online-match-results) .result-best-heading{display:none}
+  #performance.phoenix-results .result-player-heading img{width:42px;height:42px;object-fit:cover}
+  #performance.phoenix-results #resultPlayerName{font:900 clamp(13px,4vw,18px)/1.1 numberLevelV2,system-ui}
+  #performance.phoenix-results #resultPlayerTitle{font:700 clamp(11px,3.5vw,15px)/1.1 numberLevel,system-ui}
+  #performance.phoenix-results.online-match-results :is(.result-player-heading,.result-best-heading){gap:5px;padding:4px 6px}
+  #performance.phoenix-results.online-match-results :is(#resultPlayerName,#resultRivalName){font:900 var(--online-name)/1.1 numberLevelV2,system-ui}
+  #performance.phoenix-results.online-match-results :is(#resultPlayerTitle,#resultRivalTitle){font:700 var(--online-title)/1.1 numberLevel,system-ui}
+  #performance.phoenix-results .result-titlebar{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:100%;height:76px;min-height:76px;box-sizing:border-box;margin:0;padding:8px 90px 8px 10px;border:1px solid #a8ec46;border-radius:2px;background:linear-gradient(110deg,#021009,#063016);box-shadow:none}
+  #performance.phoenix-results #performanceSong{font:800 clamp(17px,5vw,23px)/1.1 system-ui;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #performance.phoenix-results #resultArtist{font:700 clamp(13px,3.8vw,18px)/1.1 system-ui;color:#d5f377;margin:0}
+  #performance.phoenix-results .result-titlebar #resultLevelBadge{position:absolute;top:4px;right:5px;left:auto;transform:none;width:68px;height:68px;margin:0}
+  #performance.phoenix-results .result-titlebar #resultLevelBadge.coop{width:84px}
+  #performance.phoenix-results .result-evaluation{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:9px;padding:0;flex:none;width:100%}
+  #performance.phoenix-results :is(.result-current,.result-best,.result-comparison){border:1px solid #a8ec46;border-radius:3px;background:linear-gradient(110deg,#021009,#062619);box-sizing:border-box;margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-current{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:20px 42px 25px 24px 24px 24px;align-items:center;justify-items:start;gap:0;padding:8px 12px;height:176px;text-align:left}
+  #performance.phoenix-results:not(.online-match-results) .result-current>*{grid-column:1;grid-row:auto!important;min-width:0;margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-current>.result-score-label{grid-row:1!important;font:700 14px/1 system-ui}
+  #performance.phoenix-results:not(.online-match-results) .result-current #score{grid-row:2!important;position:relative;z-index:1;font-size:clamp(30px,8vw,38px);line-height:1;width:130%;max-width:none;white-space:nowrap}
+  #performance.phoenix-results:not(.online-match-results) .result-current>.result-accuracy{grid-row:3!important;font:12px/1.1 system-ui;white-space:nowrap}
+  #performance.phoenix-results .result-accuracy strong{font:700 16px/1 system-ui;margin-left:4px}
+  #performance.phoenix-results:not(.online-match-results) .result-current>.result-delta{grid-row:4!important;font:italic 700 12px/1.1 system-ui;color:#fff16b;white-space:nowrap}
+  #performance.phoenix-results:not(.online-match-results) .result-current #gradeResult{grid-column:2;grid-row:1/5!important;width:100%;height:88px;min-height:0;max-width:100%;margin:0;object-fit:contain;align-self:end}
+  #performance.phoenix-results:not(.online-match-results) .result-current>.result-plate-slot{grid-column:2;grid-row:5/7!important;height:36px;width:100%;margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-current #plateResult{width:100%;height:100%;object-fit:contain;margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-current>.result-outcome{grid-row:5!important;font:italic 700 13px/1 system-ui;min-height:0;margin:0}
+  #performance.phoenix-results:not(.online-match-results) .result-current #resultNewRecord{grid-row:6!important;font:italic 900 13px/1 system-ui;min-height:0;margin:0}
+  #performance.phoenix-results .result-current #resultProgress{display:none}
+  #performance.phoenix-results .result-comparison{grid-column:1;grid-row:2;display:block;width:100%;padding:6px 10px}
+  #performance.phoenix-results .result-judgments{width:100%;margin:0;table-layout:fixed}
+  #performance.phoenix-results .result-judgments tbody tr{height:31px;background:none}
+  #performance.phoenix-results .result-judgments tbody :is(td,th){font-size:clamp(15px,4.5vw,20px);line-height:1.1;padding:2px 4px}
+  #performance.phoenix-results .result-judgments tbody th{font-family:PhoenixCommandLabel,numberLevel,system-ui;font-style:italic}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments thead{display:none}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments tbody tr{display:flex;align-items:center}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments tbody th{order:0;flex:1;text-align:left;width:auto;transform:none}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments tbody td:first-child{order:1;flex:0 0 20%;text-align:right;width:auto}
+  #performance.phoenix-results:not(.online-match-results) .result-judgments tbody td:last-child{order:2;flex:0 0 20%;text-align:right;width:auto}
+  #performance.phoenix-results:not(.online-match-results).has-no-best .result-judgments tr>:last-child{display:none}
+  #performance.phoenix-results:not(.online-match-results) .result-best{grid-column:1;grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 10px;height:auto;min-height:38px}
+  #performance.phoenix-results:not(.online-match-results).has-no-best .result-best{border:1px solid #a8ec46;background:linear-gradient(110deg,#021009,#062619)}
+  #performance.phoenix-results:not(.online-match-results) #resultBestEmpty{height:auto;width:100%;padding:0;margin:0;font:italic 700 18px/1.2 system-ui}
+  #performance.phoenix-results .result-controls{position:static;display:flex;flex-direction:column;gap:10px;width:100%;padding:0;border:0;background:none;margin:0}
+  #performance.phoenix-results .result-coins{font:700 16px/1.1 system-ui;margin:0;color:#fff16b}
+  #performance.phoenix-results .result-modifiers{display:flex;justify-content:safe center;align-items:center;flex-wrap:nowrap;width:100%;gap:9px;padding:4px 0;overflow-x:auto}
+  #performance.phoenix-results .result-modifiers .result-modifier{width:58px;height:44px;min-width:0;flex:0 0 auto;padding:2px;border-radius:10px}
+  #performance.phoenix-results .result-modifiers .result-stage-break{min-width:0}
+  #performance.phoenix-results .result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px;width:100%}
+  #performance.phoenix-results .result-actions>button{min-width:0;min-height:50px;height:auto;margin:0;padding:7px;font:italic 700 clamp(12px,3.7vw,16px)/1.15 system-ui;border:1px solid #a8ec46;border-radius:5px;white-space:normal}
+  #performance.phoenix-results #resultNext{grid-column:1/-1;grid-row:1;background:linear-gradient(#388d0a,#164806);border-color:#a0f737;font-size:24px;font-weight:900}
+  #performance.phoenix-results #resultRetry{grid-column:1;grid-row:2}
+  #performance.phoenix-results #resultExport{grid-column:2;grid-row:2}
+  #performance.phoenix-results .result-actions>span{display:none}
+  #performance.phoenix-results #resultSkinVariant{font-size:10px;margin:0}
+  #performance.phoenix-results.online-match-results .result-evaluation{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:19px 33px 25px 94px 22px 32px 18px 20px;grid-row:1;grid-column:1;align-self:stretch;align-items:center;justify-items:center;gap:0;padding:6px;height:275px;text-align:center;min-width:0}
+  #performance.phoenix-results.online-match-results .result-best{grid-column:2}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>*{grid-column:1}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>.result-score-label{grid-row:1!important;display:block;justify-self:start;font:700 12px/1 system-ui;margin:0}
+  #performance.phoenix-results.online-match-results .result-current>.result-score-label{font-size:0}
+  #performance.phoenix-results.online-match-results .result-current>.result-score-label::after{content:'SUA JOGADA';font:700 12px/1 system-ui}
+  #performance.phoenix-results.online-match-results .result-best>.result-score-label{font-size:0}
+  #performance.phoenix-results.online-match-results .result-best>.result-score-label::after{content:'RIVAL';font:700 12px/1 system-ui}
+  #performance.phoenix-results.online-match-results :is(#score,#resultBestScore){grid-row:2!important;font-size:clamp(20px,6.6vw,32px);line-height:1;text-align:center;max-width:100%;margin:0}
+  #performance.phoenix-results.online-match-results .result-current>.result-accuracy{grid-row:3!important;font:10px/1 system-ui;margin:0;white-space:nowrap}
+  #performance.phoenix-results.online-match-results .result-current>.result-accuracy strong{font-size:14px;margin-left:3px}
+  #performance.phoenix-results.online-match-results :is(#gradeResult,#resultBestGrade){grid-column:1;grid-row:4!important;align-self:center;width:100%;height:94px;min-height:0;max-width:100%;object-fit:contain;margin:0}
+  #performance.phoenix-results.online-match-results #online-match-result{grid-column:1;grid-row:5!important;font:900 18px/1 system-ui;margin:0;min-height:0}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>.result-plate-slot{grid-column:1;grid-row:6!important;height:32px;width:100%;margin:0}
+  #performance.phoenix-results.online-match-results :is(#plateResult,#resultBestPlate){height:100%;width:100%;max-width:100%;object-fit:contain;margin:0}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>.result-outcome{grid-column:1;grid-row:7!important;font:italic 700 12px/1 system-ui;margin:0;min-height:0;text-align:center}
+  #performance.phoenix-results.online-match-results #resultNewRecord{grid-column:1;grid-row:8!important;font:italic 900 12px/1 system-ui;margin:0;min-height:0}
+  #performance.phoenix-results.online-match-results .result-comparison{grid-column:1/-1;grid-row:2;padding:6px 10px}
+  #performance.phoenix-results.online-match-results .result-judgments thead tr{height:20px}
+  #performance.phoenix-results.online-match-results .result-judgments thead th{font:10px/1 system-ui}
+  #performance.phoenix-results.online-match-results .result-judgments tbody tr{height:24px}
+  #performance.phoenix-results.online-match-results .result-judgments tbody :is(td,th){font-size:14px;padding:2px}
+  #performance.phoenix-results.online-match-results .result-controls{padding:8px 6px;border:1px solid #a8ec46;border-radius:3px;gap:10px}
+  #performance.phoenix-results.online-match-results #online-rematch-status{font:italic 700 13px/1.2 system-ui;margin:0}
+  #performance.phoenix-results.online-match-results .result-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #performance.phoenix-results.online-match-results .result-actions>#online-rematch{grid-column:1/-1;grid-row:1;min-height:54px;font:italic 900 30px/1 system-ui;border-radius:10px}
+  #performance.phoenix-results.online-match-results #resultNext{grid-column:1;grid-row:2;background:#303b0d;font:700 14px/1.2 system-ui;min-height:50px}
+  #performance.phoenix-results.online-match-results #resultExport{grid-column:2;grid-row:2;font:700 14px/1.2 system-ui}
+  #performance.phoenix-results.online-match-results #resultAbility,
+  #performance.phoenix-results.online-match-results #resultNoteTiming{grid-column:1/-1;grid-row:3;height:auto;width:100%;max-width:100%;margin:0}
+  #performance.phoenix-results.online-match-results #resultNoteTiming{grid-row:4}
+  #performance.phoenix-results .result-titlebar{height:72px;min-height:72px}
+  #performance.phoenix-results .result-evaluation{gap:7px}
+  #performance.phoenix-results .result-controls{gap:7px}
+  #performance.phoenix-results .result-modifiers{padding-block:2px}
+  #performance.phoenix-results .result-actions{gap:8px 7px}
+  #performance.phoenix-results:not(.online-match-results).has-no-best #resultBestOutcome{display:none}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best){grid-template-rows:16px 30px 21px 88px 20px 27px 16px 17px;height:247px}
+  #performance.phoenix-results.online-match-results :is(#gradeResult,#resultBestGrade){height:88px}
+  #performance.phoenix-results.online-match-results :is(.result-current,.result-best)>.result-plate-slot{height:27px}
+  #performance.phoenix-results.online-match-results .result-comparison{padding-block:4px}
+  #performance.phoenix-results.online-match-results .result-judgments tbody tr{height:23px}
+  #performance.phoenix-results.online-match-results .result-controls{padding:6px;gap:7px}
+  #performance.phoenix-results.online-match-results .result-controls>.result-coins{margin:0}
+  #performance.phoenix-results.online-match-results .result-actions:has(#online-rematch:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #performance.phoenix-results .result-stage{gap:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  #performance.phoenix-results.online-match-results .result-controls{gap:5px}
+  #performance.phoenix-results .result-actions>button{align-self:stretch}
+  #performance.phoenix-results.online-match-results #resultAbility{font:10px/1.1 system-ui;padding:3px}
+  #performance.phoenix-results.online-match-results #resultAbility strong{font-size:11px}
+}
