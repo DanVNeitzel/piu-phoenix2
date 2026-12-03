@@ -10,7 +10,9 @@
   const other=role=>role==='host'?'guest':'host';
   function profile(value){
     if(!value||typeof value.name!=='string'||!value.name.trim()||value.name.length>24)throw new Error('Perfil do convidado inválido.');
-    return {name:value.name.trim(),avatar:/^assets\/img\/phx2\/avatars\/(?:0[1-9]|[1-3][0-9]|40)\.png$/.test(value.avatar)?value.avatar:'assets/img/avatar/default.png'};
+    const avatar=/^assets\/img\/phx2\/avatars\/(?:(?:0[1-9]|[1-3][0-9]|40)|shop\/(?:freedom-dive|haraguro|rendezvous|nyan-turne|curiosity-rabbit|curiosity-cat|euphorianic|punishment))\.png$/.test(value.avatar)?value.avatar:'assets/img/avatar/default.png';
+    const cosmetics=root.PiuShop?.sanitizeAppearance(value.cosmetics)||{frame:null,card:null};
+    return {name:value.name.trim(),avatar,title:typeof value.title==='string'?value.title.slice(0,80):'',cosmetics};
   }
   function offersForBand(band,values){
     const selected=root.PiuOnlineTransport.bands.find(item=>item.id===band);
@@ -43,7 +45,7 @@
       this.common=common;this.choose();this.round=1;this.rematch=new Set();this.declined=new Set();this.rematchSupported=true;
       this.status='matched';this.accepted=new Set();this.ready=new Map();this.results={};this.progress={};this.startsAt=null;
     }
-    choose(){const choices=this.common.filter(c=>c.key!==this.choice?.key);const pool=choices.length?choices:this.common;const random=new Uint32Array(1);root.crypto.getRandomValues(random);this.choice=pool[random[0]%pool.length];}
+    choose(){const songs=this.common.filter(c=>c.songKey!==this.choice?.songKey),charts=this.common.filter(c=>c.key!==this.choice?.key);const pool=songs.length?songs:charts.length?charts:this.common;const random=new Uint32Array(1);root.crypto.getRandomValues(random);this.choice=pool[random[0]%pool.length];}
     cancel(reason,loser=null){if(this.status==='finished'||this.status==='cancelled')return;this.status='cancelled';this.reason=reason;this.loser=loser;}
     action(role,action,data={}){
       if(!['host','guest'].includes(role))throw new Error('Jogador inválido.');

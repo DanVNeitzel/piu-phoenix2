@@ -10,6 +10,7 @@
   document.body.append(dialog,creation);
   let selectedAvatar=PiuProfiles.avatars[0],returnToPicker=false;
   const grid=creation.querySelector('#local-profile-avatars');
+  grid.after(make('p','Mais avatares de PHOENIX e PHOENIX 2 estão disponíveis na Game Shop.'));
   for(const [i,path] of PiuProfiles.avatars.entries()){
     const label=make('label'),input=make('input'),image=make('img');
     input.type='radio';input.name='profile-avatar';input.value=path;input.defaultChecked=i===0;input.checked=i===0;input.setAttribute('aria-label','Avatar '+(i+1));
@@ -24,6 +25,7 @@
     for(const id of ['profileUserGame','arcade-entry-avatar']){const el=document.getElementById(id);if(el)el.src=player.avatar;}
     ready.replaceChildren();const img=make('img');img.src=player.avatar;img.alt='';
     const text=make('span');text.append(make('strong',player.name),make('small','Selecionar perfil'));ready.append(img,text);
+    root.PiuFeaturePanels?.paint(ready,player);
   }
   function render(){
     const holder=dialog.querySelector('#local-profile-list');holder.replaceChildren();
@@ -43,6 +45,7 @@
         const points=make('span');points.append(make('small','PUMBILITY'),make('b',total.toLocaleString('pt-BR')+' pts'),make('small',badge?.label||'Sem faixa'));rating.append(points);
       }catch(_){rating.append(make('small','Pumbility indisponível'));}
       button.append(image,info);
+      root.PiuFeaturePanels?.paint(button,player);
       if(PiuProfiles.hasProgression(player.id))button.append(rating);
       button.onclick=()=>{try{PiuProfiles.select(player.id);root.PiuModes.startForProfile();sound('select');dialog.close();}catch(error){dialog.querySelector('#profile-selection-error').textContent=error.message;}};
       holder.append(button);
@@ -67,5 +70,6 @@
     }catch(error){creation.querySelector('#local-profile-error').textContent=error.message;}
   };
   root.addEventListener('piu-profile-changed',()=>{identity();root.getInfoPlayer?.();});
+  root.addEventListener('piu-shop-changed',identity);
   identity();root.PiuProfilePicker={open,identity};
 })(globalThis);

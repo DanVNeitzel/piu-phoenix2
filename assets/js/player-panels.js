@@ -183,6 +183,7 @@
     try{rows=readHistory();}catch(_){error=true;}
     try{records=LocalRecords.read().filter(r=>!LocalRecords.isBroken(r)&&r.passed!==false);}catch(_){error=true;}
     const identity=make('section','pp-identity');const avatar=make('img');avatar.src=byId('profileUserGame').src;avatar.alt='Avatar do jogador';const name=make('div');name.append(make('h3','',byId('nameUserGame').textContent || 'PIUWEB'),make('p','','SINGLE PLAYER · '+(PiuProfiles.hasProgression()?'PERFIL LOCAL':'JOGADOR ORIGINAL')));const equipped=PiuTitles.equipped();if(equipped)name.append(make('p','pp-equipped-title',equipped.name));identity.append(avatar,name);body.append(identity);
+    root.PiuFeaturePanels?.paint(identity,PiuProfiles.current());
     if(error){const message=make('p','pp-error','Não foi possível ler todos os dados locais. Nenhum dado foi alterado.');message.setAttribute('role','alert');body.append(message);}
     if(records&&PiuProfiles.hasProgression())body.append(abilityCard(records));
     records ??= [];

@@ -882,6 +882,37 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(self.page.locator('#game-shop,#pumbility-goals')).to_have_count(0)
         self.assertFalse(self.errors)
 
+    def test_shop_character_avatars_cards_and_animated_frames_persist(self):
+        self.load()
+        self.page.evaluate("""async()=>{
+          const p=PiuProfiles.create('Colecionador',PiuProfiles.avatars[0]);
+          localStorage.setItem(PiuProfiles.storageKey('piu_game_shop_v1'),JSON.stringify({balance:1000,owned:[],equipped:{frame:null,theme:null},receipts:{}}));
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show();
+        }""")
+        self.page.locator('#playerDetailsWindow [data-view="shop"]').click()
+        self.page.locator('#shop-category').select_option('avatar')
+        expect(self.page.locator('.shop-item')).to_have_count(17)
+        for item in ['avatar-freedom-dive','avatar-nyan-turne']:
+            self.page.locator('[data-item="'+item+'"] button').click()
+            self.page.locator('[data-item="'+item+'"] button').click()
+        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/shop/nyan-turne.png')
+        self.page.locator('#shop-category').select_option('frame')
+        self.page.locator('[data-item="frame-electric"] button').click()
+        self.page.locator('[data-item="frame-electric"] button').click()
+        self.page.locator('#shop-category').select_option('card')
+        self.page.locator('[data-item="card-sakura"] button').click()
+        self.page.locator('[data-item="card-sakura"] button').click()
+        expect(self.page.locator('#playerLog')).to_have_attribute('data-cosmetic-card','card-sakura')
+        self.assertIn('cosmetic-electric',self.page.locator('#profileUserGame').evaluate('e=>getComputedStyle(e).animationName'))
+        self.page.emulate_media(reduced_motion='reduce')
+        self.assertEqual(self.page.locator('#profileUserGame').evaluate('e=>getComputedStyle(e).animationName'),'none')
+        self.page.locator('#playerDetailsWindow [data-view="profile"]').click()
+        expect(self.page.locator('.pp-identity')).to_have_attribute('data-cosmetic-card','card-sakura')
+        self.page.reload();self.page.wait_for_function('chart_level!==null')
+        self.assertTrue(self.page.evaluate("PiuProfiles.current().avatar.endsWith('/nyan-turne.png')"))
+        self.assertEqual(self.page.evaluate('PiuShop.read().balance'),440)
+        self.assertFalse(self.errors)
+
     def test_online_matching_carousel_confirmation_and_back_navigation(self):
         requests=[]
         self.page.on('request',lambda request:requests.append(request.url) if '/api/online/' in request.url else None)
@@ -1165,6 +1196,11 @@ class SelectionBrowserTests(unittest.TestCase):
                     page.goto(self.origin+'/index.html?library=local');page.wait_for_function('chart_level!==null')
                     page.locator('#arcade-insert').click()
                     page.evaluate("name=>{const profile=PiuProfiles.list().find(p=>p.name===name);if(profile)PiuProfiles.select(profile.id);else PiuProfiles.create(name,PiuProfiles.avatars[0]);loginContinue(false);}",name)
+                    if with_rematch:
+                        page.evaluate("""async()=>{
+                          localStorage.setItem(PiuProfiles.storageKey('piu_game_shop_v1'),JSON.stringify({balance:1000,owned:[],equipped:{frame:null,theme:null},receipts:{}}));
+                          for(const [kind,id]of [['avatar','avatar-freedom-dive'],['frame','frame-electric'],['card','card-circuit'],['skin','skin-glacial']]){await PiuShop.buy(id);await PiuShop.equip(kind,id);}
+                        }""")
                     page.evaluate('selectChannel(true)')
                     for _ in range(20):
                         if page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
@@ -1200,6 +1236,10 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertIsNone(page.evaluate("sessionStorage.getItem('piu_single_config')"))
                     self.assertTrue(page.evaluate('actualMusic.paused'))
                 self.page.locator('#matching-confirm').click();expect(self.page.locator('#matching-confirm')).to_be_disabled()
+                if with_rematch:
+                    for page in [self.page,other]:
+                        expect(page.locator('.matching-rival')).to_have_attribute('data-cosmetic-card','card-circuit')
+                        expect(page.locator('#matching-rival-avatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.png')
                 expect(self.page.locator('#matching-confirm-hint')).to_contain_text('AGUARDANDO O OUTRO JOGADOR')
                 other.locator('#matching-confirm').click()
                 games=[]
@@ -1216,6 +1256,9 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.assertFalse(game.evaluate('config.autoplay'))
                     self.assertEqual(game.evaluate('config.record.type'),style)
                     self.assertEqual(game.evaluate('config.online.transport'),'webrtc')
+                    if with_rematch:
+                        self.assertEqual(game.evaluate('config.noteskinVariant'),'skin-glacial')
+                        self.assertEqual(game.evaluate('engine.stage._resourceManager._materialsDict.NOTESKINS.PHOENIX2.SDL.material.userData.shopVariant'),'skin-glacial')
                 configs=[game.evaluate('({chart:config.chartLevel,path:config.sscpath,match:config.online.matchId})') for game in games]
                 self.assertEqual(configs[0],configs[1])
                 starts=[game.evaluate('Date.now()+(engine.song.startTime+engine.song.delay-engine.song.context.currentTime)*1000') for game in games]
@@ -1258,6 +1301,10 @@ class SelectionBrowserTests(unittest.TestCase):
                     expect(page.locator('#online-game-frame')).to_have_count(0,timeout=15000)
                     expect(page.locator('#online-match-result')).to_contain_text(verdict,timeout=15000)
                     expect(page.locator('#performance .result-stage')).to_be_visible()
+                    if with_rematch:
+                        expect(page.locator('#resultRivalAvatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.png')
+                        expect(page.locator('.result-best-heading')).to_have_attribute('data-cosmetic-card','card-circuit')
+                        expect(page.locator('#resultSkinVariant')).to_have_text('PHOENIX2 Glacial')
                     own=page==self.page
                     expect(page.locator('#score')).to_have_text('1000000' if own else '0900000')
                     expect(page.locator('#resultBestScore')).to_have_text('0900000' if own else '1000000')
