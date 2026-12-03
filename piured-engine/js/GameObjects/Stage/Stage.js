@@ -57,6 +57,13 @@ class Stage extends GameObject {
         return performances ;
     }
 
+    finishJudgments() {
+        for(const stage of this._playerStages){
+            stage.beatManager.update(0);
+            stage.stepQueue.finishAtSongEnd?.(stage.beatManager.currentAudioTime);
+        }
+    }
+
     configureNoteTextures(noteskin) {
         new StepNoteTexture(this._resourceManager, 'dl', this.animationRate, noteskin) ;
         new StepNoteTexture(this._resourceManager, 'ul', this.animationRate, noteskin) ;

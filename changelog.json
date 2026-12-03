@@ -1,7 +1,39 @@
 {
-  "version": "0.8.164",
+  "version": "0.8.168",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Contagem consistente dos julgamentos",
+      "items": [
+        "Holds julgados em uma linha do tempo calculada pelos beats e TICKCOUNTS do chart, sem depender do FPS ou do tempo acumulado entre frames.",
+        "Removido o miss extra do início de holds não pressionados; frames lentos agora processam todas as linhas vencidas.",
+        "Relógio de julgamentos acompanha o áudio e o fim natural da música conclui os julgamentos pendentes antes de enviar o resultado.",
+        "Lifestreaming S11 validada em nove taxas de quadros, com 443 julgamentos tanto errando tudo quanto no autoplay, usando o arquivo local analisado."
+      ]
+    },
+    {
+      "category": "BACK e SHIFT da janela online",
+      "items": [
+        "BACK superiores mantidos ativos e na cor vermelha original em todas as etapas, permitindo voltar quando necessário.",
+        "SHIFT inferiores permanecem cinza e desabilitados em toda a janela online, sem ação de voltar.",
+        "Dimensões e posicionamento dos SHIFT no desktop alinhados às setas padrão da seleção; tamanhos mobile preservados."
+      ]
+    },
+    {
+      "category": "Painel do Online Matching no desktop",
+      "items": [
+        "Imagens, nomes, títulos e mensagens de busca ou confirmação mantidos dentro do painel vermelho, seguindo a organização do mobile.",
+        "Dois controles SHIFT simétricos dentro da janela online, com desabilitação real durante busca, confirmação e preparação.",
+        "Setas do carrossel ocultadas enquanto a janela está aberta, eliminando controles duplicados no fundo."
+      ]
+    },
+    {
+      "category": "Encaixe dos avatares pela altura",
+      "items": [
+        "Imagens dos jogadores dimensionadas pela altura no mobile, com largura proporcional à arte original.",
+        "Bloco de cada jogador acompanha a largura da imagem, mantendo o nome abaixo e respeitando o espaço disponível na tela."
+      ]
+    },
     {
       "category": "Formato dos cartões de jogador",
       "items": [

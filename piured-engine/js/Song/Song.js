@@ -323,8 +323,8 @@ class Song {
 
 
     playBackEnded() {
+        engine.stop(true) ;
         this.context.close() ;
-        engine.stop( ) ;
     }
 
     // This method is called when the buffer with the song is ready.
