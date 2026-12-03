@@ -1,5 +1,5 @@
 /* Desktop references: three header cards, large awards and a dedicated data panel. */
-@media(min-width:1024px) and (min-height:600px) and (orientation:landscape){
+@media(min-width:1024px) and (orientation:landscape){
   #performance.phoenix-results .result-stage{
     --desktop-header:clamp(64px,10dvh,90px);
     --desktop-gap:clamp(10px,1.6dvh,18px);

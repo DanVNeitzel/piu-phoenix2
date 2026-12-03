@@ -23,7 +23,8 @@
   const grayExports = new Map();
   const portrait = matchMedia('(orientation:portrait)');
   const mobileLandscape = matchMedia('(max-width:1023px) and (orientation:landscape)');
-  const desktopResults = matchMedia('(min-width:1024px) and (min-height:600px) and (orientation:landscape)');
+  const desktopResults = matchMedia('(min-width:1024px) and (orientation:landscape)');
+  const wideResults = matchMedia('(min-width:1024px) and (max-height:599px) and (orientation:landscape)');
   function placeLevelBadge() {
     const badge=byId('resultLevelBadge');
     if(portrait.matches||mobileLandscape.matches||desktopResults.matches) view.querySelector('.result-titlebar').append(badge);
@@ -41,13 +42,14 @@
     if(inField) field.append(byId('resultOutcome'));
     else current.querySelector('.result-plate-slot').after(byId('resultOutcome'));
     const extraParent=view.dataset.onlineMatch==='true'
-      ?desktopResults.matches?view.querySelector('.result-comparison'):portrait.matches?view.querySelector('.result-evaluation'):view.querySelector('.result-best')
+      ?wideResults.matches?current:desktopResults.matches?view.querySelector('.result-comparison'):portrait.matches?view.querySelector('.result-evaluation'):view.querySelector('.result-best')
       :view.querySelector('.result-best');
     for(const id of ['resultNoteTiming','resultAbility'])extraParent.append(byId(id));
   }
   portrait.addEventListener('change',placeLevelBadge);
   mobileLandscape.addEventListener('change',placeLevelBadge);
   desktopResults.addEventListener('change',placeLevelBadge);
+  wideResults.addEventListener('change',placeLevelBadge);
   placeLevelBadge();
   async function exportGrade(image,size={}) {
     const source = image.currentSrc || image.src;

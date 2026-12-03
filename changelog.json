@@ -1,7 +1,15 @@
 {
-  "version": "0.8.158",
+  "version": "0.8.159",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Pontuação no horizontal amplo",
+      "items": [
+        "Composições de vitória, derrota e resultado normal adaptadas à referência de 1054 × 450.",
+        "Cabeçalho em faixa única com música e nível, configurações na lateral esquerda e julgamentos centrais.",
+        "Habilidade local abaixo do resultado do jogador no online; grades alinhados e botões em uma linha, mantendo os outros formatos de tela."
+      ]
+    },
     {
       "category": "Pontuação no celular vertical",
       "items": [
