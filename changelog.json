@@ -1,7 +1,21 @@
 {
-  "version": "0.8.169",
+  "version": "0.8.171",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Ícones completos no celular vertical",
+      "items": [
+        "Coluna de comandos dimensionada para acomodar os ícones e suas margens internas, evitando cortes nas molduras de velocidade e noteskin."
+      ]
+    },
+    {
+      "category": "Seleção de músicas no horizontal amplo",
+      "items": [
+        "Composição adaptada à referência de 1054 × 450, com cabeçalho proporcional, comandos em linha e título da música ampliado.",
+        "Sete capas visíveis, seleção central destacada, dificuldade circular e rodapé separados do carrossel.",
+        "Fundo e faixas neon ajustados para o formato amplo, preservando as outras telas e orientações."
+      ]
+    },
     {
       "category": "Idioma da interface",
       "items": [

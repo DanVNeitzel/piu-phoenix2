@@ -7,6 +7,12 @@
   'use strict';
   const rows=`
 Idioma|Language|Idioma
+Ícones completos no celular vertical|Unclipped icons on portrait phones|Iconos completos en móviles verticales
+Coluna de comandos dimensionada para acomodar os ícones e suas margens internas, evitando cortes nas molduras de velocidade e noteskin.|Command column sized to fit icons and its inner padding, preventing clipped speed and noteskin frames.|Columna de comandos dimensionada para alojar los iconos y sus márgenes internos, evitando recortes en los marcos de velocidad y noteskin.
+Seleção de músicas no horizontal amplo|Song selection on wide landscape screens|Selección de canciones en horizontal amplio
+Composição adaptada à referência de 1054 × 450, com cabeçalho proporcional, comandos em linha e título da música ampliado.|Layout adapted to the 1054 × 450 reference, with a proportional header, horizontal commands and a larger song title.|Diseño adaptado a la referencia de 1054 × 450, con cabecera proporcional, comandos en fila y título de canción ampliado.
+Sete capas visíveis, seleção central destacada, dificuldade circular e rodapé separados do carrossel.|Seven visible covers, highlighted center selection, circular difficulty and footer separated from the carousel.|Siete portadas visibles, selección central destacada, dificultad circular y pie separados del carrusel.
+Fundo e faixas neon ajustados para o formato amplo, preservando as outras telas e orientações.|Background and neon rails adjusted for the wide format, preserving other screens and orientations.|Fondo y franjas de neón ajustados al formato amplio, conservando otras pantallas y orientaciones.
 Escolha o idioma da interface. A alteração é aplicada imediatamente.|Choose the interface language. Changes apply immediately.|Elige el idioma de la interfaz. Los cambios se aplican al instante.
 Idioma salvo.|Language saved.|Idioma guardado.
 Não foi possível salvar o idioma neste navegador.|Unable to save the language in this browser.|No se pudo guardar el idioma en este navegador.
