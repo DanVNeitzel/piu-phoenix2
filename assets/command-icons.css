@@ -1,14 +1,15 @@
 @font-face{font-family:PhoenixCommandLabel;src:url('fonts/WorkSans-BlackItalic.woff') format('woff');font-weight:900;font-style:italic;font-display:swap}
+#arcade-command{--cw-icon-width:92px;--cw-icon-height:74px}
 /* Asset borders replace the old frame; original labels remain readable by assistive tools. */
 :is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 :is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon>:not(.command-icon-art){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 :is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon>.command-icon-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;pointer-events:none}
 #arcade-command #cw-choices .cw-item.has-command-icon{position:relative;padding:4px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-#arcade-command #cw-choices .cw-item.has-command-icon>.command-icon-art{display:block!important;width:92px!important;height:74px!important;max-width:100%;max-height:100%;object-fit:contain}
+#arcade-command #cw-choices .cw-item.has-command-icon>.command-icon-art{display:block!important;width:var(--cw-icon-width)!important;height:var(--cw-icon-height)!important;max-width:100%;max-height:100%;object-fit:contain}
 #arcade-command #cw-choices .cw-item.has-command-icon>:not(.command-icon-art){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
 #arcade-command #cw-choices .cw-item.is-current.has-command-icon{border-color:#f1f884!important;background:#37571e55!important;box-shadow:0 0 10px #b9f35b55!important}
 @media(min-width:1024px) and (orientation:landscape){#desktop-options button.has-command-icon,#performance .result-modifier.has-command-icon{width:61px!important;height:49px!important;min-height:49px!important}}
-@media(max-width:1023px),(orientation:portrait){#desktop-options button.has-command-icon,#performance .result-modifier.has-command-icon{width:48px!important;height:44px!important;min-height:44px!important}#arcade-command #cw-choices .cw-item.has-command-icon>.command-icon-art{width:75px!important;height:60px!important}}
+@media(max-width:1023px),(orientation:portrait){#desktop-options button.has-command-icon,#performance .result-modifier.has-command-icon{width:48px!important;height:44px!important;min-height:44px!important}}
 
 /* Editable labels use the original blank Phoenix frame and the local heavy italic font. */
 :is(#desktop-options button,#performance .result-modifier,.options-block-r p,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-label{
@@ -40,4 +41,26 @@
   position:absolute!important;inset:15% 10%!important;z-index:1;display:block!important;
   width:80%!important;height:70%!important;max-width:80%!important;max-height:70%!important;
   margin:0!important;padding:0!important;clip-path:none!important;object-fit:contain!important;pointer-events:none;
+}
+
+/* The label belongs to the artwork's grid cell, not the wider selection button. */
+#arcade-command #cw-choices .cw-item.has-generic-command-icon{
+  display:grid;container-type:inline-size;
+  grid-template-columns:min(var(--cw-icon-width),100%);grid-template-rows:auto;place-content:center;
+}
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-art{
+  grid-area:1/1/2/2;width:100%!important;height:auto!important;aspect-ratio:61/49;
+}
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label,
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-cover{grid-area:1/1/2/2}
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label{
+  inset:18% 10%!important;font-size:clamp(8px,calc(min(var(--cw-icon-width),100cqi)*.19),17px)!important;
+}
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=medium]{font-size:clamp(6px,calc(min(var(--cw-icon-width),100cqi)*.125),12px)!important}
+#arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=long]{font-size:clamp(8px,calc(min(var(--cw-icon-width),100cqi)*.125),12px)!important}
+@media(max-width:1023px),(orientation:portrait){
+  #arcade-command{--cw-icon-width:75px;--cw-icon-height:60px}
+}
+@media(max-width:1023px) and (orientation:landscape) and (max-height:300px){
+  #arcade-command{--cw-icon-width:64px;--cw-icon-height:52px}
 }

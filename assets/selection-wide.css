@@ -1,0 +1,94 @@
+/* Song-selection composition for short, wide screens (reference: 1054 x 450). */
+@media (min-width:1024px) and (max-height:500px) and (min-aspect-ratio:2/1) {
+  body.desktop-song-select { --wide-song-card:27svh }
+  body.desktop-song-select .bg-static { background:#02090a!important }
+  body.desktop-song-select.has-song-background .selection-song-background:not([hidden]) { opacity:.18 }
+  body.desktop-song-select .bg-static::after,
+  body.desktop-song-select.has-song-background .bg-static::after {
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(#02090a45,#02090a18 45%,#02090a80),url('selection-wide-stage.svg') center/100% 100% no-repeat;
+  }
+
+  body.desktop-song-select #selector #playerLog {
+    top:3.2svh;left:8.3vw;width:39.4vw;max-width:none;height:max(52px,10svh);min-height:0;
+    border:2px solid #a6ff48!important;border-radius:12px!important;
+    background:linear-gradient(110deg,#0b1b11e8,#020807f2)!important;
+    box-shadow:0 0 8px #58f827,inset 0 0 4px #80d63b;
+  }
+  body.desktop-song-select #selector #playerLog .card-player { padding:2px 6px }
+  body.desktop-song-select #selector #playerLog .cardUserDetails { gap:6px;min-width:0 }
+  body.desktop-song-select #selector #playerLog .profileUser { width:6.5svh;height:6.5svh;flex-basis:6.5svh }
+  body.desktop-song-select #selector #playerLog .userData { min-width:0;grid-template-columns:minmax(0,1fr);gap:0 }
+  body.desktop-song-select #selector #playerLog .nameUser { font-size:3svh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  body.desktop-song-select #selector #playerLog .levelUser { font-size:2.8svh;line-height:1.1;white-space:nowrap }
+  body.desktop-song-select #selector #playerLog .exp-line { display:none }
+  body.desktop-song-select #selector #playerLog .exp-text { margin:2px 0 0;font-size:2.2svh;line-height:1 }
+  body.desktop-song-select #selector #playerLog :is(#playerSettings,#playerHistory,#playerDetails) {
+    width:44px;height:44px;min-width:44px;min-height:44px;flex-shrink:0;border-radius:5px;
+  }
+  body.desktop-song-select #selector #playerLog :is(#playerSettings,#playerHistory,#playerDetails)>span { font-size:4.2svh }
+  body.desktop-song-select .desktop-arcade #desktop-channel {
+    font:italic 9svh/1.1 numberLevel,system-ui;letter-spacing:.02em;color:#eaffaa;
+    text-shadow:0 0 4px #8eb41e,0 0 13px #6b9b1d,0 2px 3px #000;
+  }
+  body.desktop-song-select :is(#btnAllChannels,#desktop-channels-right) { top:3svh!important }
+  body.desktop-song-select #btnAllChannels { left:1.5vw!important }
+  body.desktop-song-select #desktop-channels-right { right:1.5vw }
+  body.desktop-song-select #btnAllChannels::after { display:none }
+
+  body.desktop-song-select > .desktop-arcade #desktop-options {
+    top:17.5svh;left:2.3vw;bottom:auto;width:max-content;max-width:42vw;max-height:13svh;
+    display:flex;flex-direction:row;align-items:center;gap:1vw;padding:0;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;
+  }
+  body.desktop-song-select > .desktop-arcade #desktop-options button {
+    width:13svh!important;height:10svh!important;min-height:0!important;min-width:0!important;
+    flex:0 0 13svh!important;
+  }
+  body.desktop-song-select > .desktop-arcade #desktop-options .control-mode>img { width:75%;height:70% }
+  body.desktop-song-select > .desktop-arcade #desktop-options .has-generic-command-icon>.command-icon-label { font-size:4.2svh!important }
+  body.desktop-song-select > .desktop-arcade #desktop-options .has-generic-command-icon>.command-icon-label[data-length=medium] { font-size:3svh!important }
+  body.desktop-song-select > .desktop-arcade #desktop-options .has-generic-command-icon>.command-icon-label[data-length=long] { font-size:2.3svh!important }
+
+  body.desktop-song-select #selector .songDetails {
+    top:20svh;left:50%;width:70vw;height:14svh;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    background:none;line-height:1.15;
+  }
+  body.desktop-song-select #selector .songDetails #t {
+    max-width:70vw;margin:0;font-size:8svh;line-height:1.15;overflow:hidden;text-overflow:ellipsis;
+  }
+  body.desktop-song-select #selector .songDetails .song-credits { font-size:4.8svh;line-height:1.2 }
+  body.desktop-song-select #selector #online-song {
+    top:37svh;height:35svh;gap:1.3vw;padding:2svh calc(50vw - var(--wide-song-card)/2)!important;
+    scroll-padding-inline:calc(50vw - var(--wide-song-card)/2);perspective:none;clip-path:inset(0 5.4vw);
+  }
+  body.desktop-song-select #selector #online-song .listSong {
+    flex:0 0 var(--wide-song-card);width:var(--wide-song-card)!important;height:var(--wide-song-card);
+    transform:scale(.96);border:2px solid #a5ee4b!important;background:#021009!important;
+    box-shadow:0 0 5px #307a1e;
+  }
+  body.desktop-song-select #selector #online-song .listSong.active {
+    flex-basis:var(--wide-song-card);width:var(--wide-song-card)!important;height:var(--wide-song-card);
+    transform:scale(1.15);border:4px solid #e8ff47!important;box-shadow:0 0 13px #aaff18,inset 0 0 4px #c3ff30;
+  }
+  body.desktop-song-select #selector #online-song .listSong.active::before,
+  body.desktop-song-select #selector #online-song .listSong.active::after { display:none }
+  body.desktop-song-select #selector #online-song .song-card-caption { font-size:3.7svh;padding:12px 4px 5px;line-height:1.1 }
+  body.desktop-song-select #selector #online-song .active .song-card-caption { color:#f2f52c }
+
+  body.desktop-song-select #selector #level {
+    top:76svh;bottom:auto;height:14svh;max-width:76vw;align-items:center;padding:3px 6px!important;gap:8px;
+  }
+  body.desktop-song-select #selector #level .listStep {
+    flex:0 0 12svh;width:12svh!important;height:12svh;min-height:0;aspect-ratio:1;
+  }
+  body.desktop-song-select #selector #level .listStep.active { transform:none;outline:2px solid #15f2ec;outline-offset:0 }
+  body.desktop-song-select #selector #level .listStep>div { font-size:5.6svh }
+  body.desktop-song-select #selector :is(#arrowSongLeft,#arrowSongRight) { bottom:6.5svh;width:7vw;height:14svh }
+  body.desktop-song-select #selector #arrowSongLeft { left:1.5vw }
+  body.desktop-song-select #selector #arrowSongRight { right:1.5vw }
+  body.desktop-song-select .desktop-arcade #desktop-footer {
+    bottom:4.8svh;left:12vw;width:76vw;font-size:3.9svh;letter-spacing:0;line-height:1.1;white-space:nowrap;
+  }
+}

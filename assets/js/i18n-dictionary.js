@@ -7,6 +7,25 @@
   'use strict';
   const rows=`
 Idioma|Language|Idioma
+Command Window sem cortes|Command Window without clipping|Command Window sin recortes
+Textos dos comandos ajustados à moldura de cada ícone, com tamanho proporcional e atualização ao trocar o idioma.|Command text fitted to each icon frame, with proportional sizing and updates when switching languages.|Textos de comandos ajustados al marco de cada icono, con tamaño proporcional y actualización al cambiar el idioma.
+Offset sem controle deslizante, mantendo a entrada numérica, os botões de ajuste e o sinal dos valores negativos.|Offset without a slider, preserving numeric input, adjustment buttons and negative signs.|Offset sin control deslizante, conservando la entrada numérica, los botones de ajuste y el signo de los valores negativos.
+Ícones adaptados a telas horizontais baixas para manter as opções visíveis dentro da janela.|Icons adapted to short landscape screens to keep options visible inside the window.|Iconos adaptados a pantallas horizontales bajas para mantener las opciones visibles dentro de la ventana.
+Offset em segundos|Offset in seconds|Offset en segundos
+Touchpad até as bordas|Touchpad to the screen edges|Touchpad hasta los bordes
+Tamanho do pad ampliado até 300%, com encaixe na área disponível para manter os controles dentro da tela.|Pad size increased up to 300%, fitted to the available area to keep controls inside the screen.|Tamaño del pad ampliado hasta el 300%, ajustado al espacio disponible para mantener los controles dentro de la pantalla.
+Removidas as margens laterais fixas em retrato, com ajuste pela largura real do conjunto nos modos Double e Half Double.|Removed fixed portrait side margins, fitting the actual pad group width in Double and Half Double.|Eliminados los márgenes laterales fijos en vertical, ajustando el ancho real del conjunto en Double y Half Double.
+Diminuir|Decrease|Disminuir
+Aumentar|Increase|Aumentar
+Ajustes do touchpad com botões|Touchpad adjustments with buttons|Ajustes del touchpad con botones
+Controles deslizantes substituídos por botões de menos e mais, com valor percentual visível e ajuste de 1% por toque.|Sliders replaced with minus and plus buttons, with visible percentages and 1% adjustments per tap.|Controles deslizantes sustituidos por botones de menos y más, con porcentajes visibles y ajustes de 1% por toque.
+Pressionar e segurar repete o ajuste; os limites, a prévia, o salvamento e os perfis por modo e orientação foram preservados.|Press and hold repeats adjustments; limits, preview, saving and profiles per mode and orientation are preserved.|Mantener pulsado repite el ajuste; se conservan los límites, la vista previa, el guardado y los perfiles por modo y orientación.
+Ícones completos no celular vertical|Unclipped icons on portrait phones|Iconos completos en móviles verticales
+Coluna de comandos dimensionada para acomodar os ícones e suas margens internas, evitando cortes nas molduras de velocidade e noteskin.|Command column sized to fit icons and its inner padding, preventing clipped speed and noteskin frames.|Columna de comandos dimensionada para alojar los iconos y sus márgenes internos, evitando recortes en los marcos de velocidad y noteskin.
+Seleção de músicas no horizontal amplo|Song selection on wide landscape screens|Selección de canciones en horizontal amplio
+Composição adaptada à referência de 1054 × 450, com cabeçalho proporcional, comandos em linha e título da música ampliado.|Layout adapted to the 1054 × 450 reference, with a proportional header, horizontal commands and a larger song title.|Diseño adaptado a la referencia de 1054 × 450, con cabecera proporcional, comandos en fila y título de canción ampliado.
+Sete capas visíveis, seleção central destacada, dificuldade circular e rodapé separados do carrossel.|Seven visible covers, highlighted center selection, circular difficulty and footer separated from the carousel.|Siete portadas visibles, selección central destacada, dificultad circular y pie separados del carrusel.
+Fundo e faixas neon ajustados para o formato amplo, preservando as outras telas e orientações.|Background and neon rails adjusted for the wide format, preserving other screens and orientations.|Fondo y franjas de neón ajustados al formato amplio, conservando otras pantallas y orientaciones.
 Escolha o idioma da interface. A alteração é aplicada imediatamente.|Choose the interface language. Changes apply immediately.|Elige el idioma de la interfaz. Los cambios se aplican al instante.
 Idioma salvo.|Language saved.|Idioma guardado.
 Não foi possível salvar o idioma neste navegador.|Unable to save the language in this browser.|No se pudo guardar el idioma en este navegador.

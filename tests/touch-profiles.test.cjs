@@ -69,3 +69,15 @@ test('vertical offsets cover the full screen and survive saving in each orientat
         assert.equal(saved.landscape.right.y,1);
     }
 });
+
+test('enlarged pads survive storage while invalid sizes remain bounded', () => {
+    const {layout}=setup();
+    for(const style of ['pump-single','pump-double','pump-halfdouble']){
+        const value=layout.defaults();value.portrait.size=2.5;value.landscape.size=3;
+        layout.save(value,style);
+        assert.equal(layout.read(style).portrait.size,2.5);
+        assert.equal(layout.read(style).landscape.size,3);
+    }
+    assert.equal(layout.normalize({portrait:{size:100}}).portrait.size,layout.maxSize);
+    assert.equal(layout.normalize({portrait:{size:-1}}).portrait.size,.6);
+});

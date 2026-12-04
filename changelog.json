@@ -1,7 +1,52 @@
 {
-  "version": "0.8.169",
+  "version": "0.8.175",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Melhorias no layout responsivo",
+      "items": [
+        "Modificadores do resultado distribuídos em mais de uma linha no celular, mantendo todos os ícones visíveis.",
+        "Indicação de passo central separada da dificuldade na confirmação em telas horizontais baixas.",
+        "Botões do cabeçalho ampliados para toque no formato 1054 × 450, com identificação reorganizada.",
+        "Mais espaço para nome e classificação do jogador em celulares estreitos."
+      ]
+    },
+    {
+      "category": "Command Window sem cortes",
+      "items": [
+        "Textos dos comandos ajustados à moldura de cada ícone, com tamanho proporcional e atualização ao trocar o idioma.",
+        "Offset sem controle deslizante, mantendo a entrada numérica, os botões de ajuste e o sinal dos valores negativos.",
+        "Ícones adaptados a telas horizontais baixas para manter as opções visíveis dentro da janela."
+      ]
+    },
+    {
+      "category": "Touchpad até as bordas",
+      "items": [
+        "Tamanho do pad ampliado até 300%, com encaixe na área disponível para manter os controles dentro da tela.",
+        "Removidas as margens laterais fixas em retrato, com ajuste pela largura real do conjunto nos modos Double e Half Double."
+      ]
+    },
+    {
+      "category": "Ajustes do touchpad com botões",
+      "items": [
+        "Controles deslizantes substituídos por botões de menos e mais, com valor percentual visível e ajuste de 1% por toque.",
+        "Pressionar e segurar repete o ajuste; os limites, a prévia, o salvamento e os perfis por modo e orientação foram preservados."
+      ]
+    },
+    {
+      "category": "Ícones completos no celular vertical",
+      "items": [
+        "Coluna de comandos dimensionada para acomodar os ícones e suas margens internas, evitando cortes nas molduras de velocidade e noteskin."
+      ]
+    },
+    {
+      "category": "Seleção de músicas no horizontal amplo",
+      "items": [
+        "Composição adaptada à referência de 1054 × 450, com cabeçalho proporcional, comandos em linha e título da música ampliado.",
+        "Sete capas visíveis, seleção central destacada, dificuldade circular e rodapé separados do carrossel.",
+        "Fundo e faixas neon ajustados para o formato amplo, preservando as outras telas e orientações."
+      ]
+    },
     {
       "category": "Idioma da interface",
       "items": [
