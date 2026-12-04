@@ -1,7 +1,21 @@
 {
-  "version": "0.8.171",
+  "version": "0.8.173",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Touchpad até as bordas",
+      "items": [
+        "Tamanho do pad ampliado até 300%, com encaixe na área disponível para manter os controles dentro da tela.",
+        "Removidas as margens laterais fixas em retrato, com ajuste pela largura real do conjunto nos modos Double e Half Double."
+      ]
+    },
+    {
+      "category": "Ajustes do touchpad com botões",
+      "items": [
+        "Controles deslizantes substituídos por botões de menos e mais, com valor percentual visível e ajuste de 1% por toque.",
+        "Pressionar e segurar repete o ajuste; os limites, a prévia, o salvamento e os perfis por modo e orientação foram preservados."
+      ]
+    },
     {
       "category": "Ícones completos no celular vertical",
       "items": [

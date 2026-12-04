@@ -128,6 +128,8 @@ class TouchInput extends GameObject {
                 const hud = element.getBoundingClientRect();
                 if (x - pixels / 2 < hud.right && x + pixels / 2 > hud.left) minimumTop = Math.max(minimumTop, hud.bottom + 8);
             }
+            // A larger preference must still fit between the HUD and screen bottom.
+            pixels = Math.max(1,Math.min(pixels,h-minimumTop));
             y = Math.max(minimumTop + pixels / 2, Math.min(h - pixels / 2, requestedY));
             const bounds = new THREE.Box3().setFromObject(pad.object);
             const width = this.halfDouble ? Math.max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y) : bounds.max.x - bounds.min.x;
@@ -174,13 +176,20 @@ class TouchInput extends GameObject {
             place(this.mirrorPad || this.pads[1], w - margin - size / 2, y, size, appearance.right, 'right');
         } else if (this.pads.length === 1) {
             const base = Math.min(w - 28, Math.max(150, Math.min(w * 0.82, h * 0.40, 380) * this.responsiveSize));
-            const size = Math.min(w - 28, Math.max(100, base * multiplier));
+            const size = Math.min(w, Math.max(100, base * multiplier));
             place(this.pads[0], w / 2, h - bottom - size / 2, size, appearance);
         } else {
             // Double charts keep their two independent sets together at the bottom.
             const base = Math.min((w - 36) / 2, Math.max(110, Math.min(w * 0.43, h * 0.30) * this.responsiveSize));
-            const size = Math.min((w - 36) / 2, Math.max(70, base * multiplier));
-            const x = Math.max(size + 5, Math.min(w - size - 5, w / 2 + (appearance.x || 0) * w));
+            // Half Double is narrower than its nominal square. Fit the actual pair,
+            // including its center gap, rather than reserving invisible side margins.
+            const aspect=Math.max(...this.pads.map(pad=>{
+                const box=PiuGameplayLayout.bounds(pad.object,engine);
+                return (box.right-box.left)/Math.max(box.right-box.left,box.bottom-box.top);
+            }));
+            const size = Math.min((w - 10) / (1 + aspect), Math.max(70, base * multiplier));
+            const halfWidth=(size*(1+aspect)+10)/2;
+            const x = Math.max(halfWidth, Math.min(w - halfWidth, w / 2 + (appearance.x || 0) * w));
             const y = h - bottom - size / 2 + (appearance.y || 0) * h;
             place(this.pads[0], x - size / 2 - 5, y, size);
             place(this.pads[1], x + size / 2 + 5, y, size);

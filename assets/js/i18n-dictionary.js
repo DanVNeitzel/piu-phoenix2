@@ -7,6 +7,14 @@
   'use strict';
   const rows=`
 Idioma|Language|Idioma
+Touchpad até as bordas|Touchpad to the screen edges|Touchpad hasta los bordes
+Tamanho do pad ampliado até 300%, com encaixe na área disponível para manter os controles dentro da tela.|Pad size increased up to 300%, fitted to the available area to keep controls inside the screen.|Tamaño del pad ampliado hasta el 300%, ajustado al espacio disponible para mantener los controles dentro de la pantalla.
+Removidas as margens laterais fixas em retrato, com ajuste pela largura real do conjunto nos modos Double e Half Double.|Removed fixed portrait side margins, fitting the actual pad group width in Double and Half Double.|Eliminados los márgenes laterales fijos en vertical, ajustando el ancho real del conjunto en Double y Half Double.
+Diminuir|Decrease|Disminuir
+Aumentar|Increase|Aumentar
+Ajustes do touchpad com botões|Touchpad adjustments with buttons|Ajustes del touchpad con botones
+Controles deslizantes substituídos por botões de menos e mais, com valor percentual visível e ajuste de 1% por toque.|Sliders replaced with minus and plus buttons, with visible percentages and 1% adjustments per tap.|Controles deslizantes sustituidos por botones de menos y más, con porcentajes visibles y ajustes de 1% por toque.
+Pressionar e segurar repete o ajuste; os limites, a prévia, o salvamento e os perfis por modo e orientação foram preservados.|Press and hold repeats adjustments; limits, preview, saving and profiles per mode and orientation are preserved.|Mantener pulsado repite el ajuste; se conservan los límites, la vista previa, el guardado y los perfiles por modo y orientación.
 Ícones completos no celular vertical|Unclipped icons on portrait phones|Iconos completos en móviles verticales
 Coluna de comandos dimensionada para acomodar os ícones e suas margens internas, evitando cortes nas molduras de velocidade e noteskin.|Command column sized to fit icons and its inner padding, preventing clipped speed and noteskin frames.|Columna de comandos dimensionada para alojar los iconos y sus márgenes internos, evitando recortes en los marcos de velocidad y noteskin.
 Seleção de músicas no horizontal amplo|Song selection on wide landscape screens|Selección de canciones en horizontal amplio

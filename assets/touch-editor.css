@@ -12,10 +12,13 @@ body.touch-preview #game-pause-button{visibility:hidden}
 #touch-editor p{font:12px/1.4 system-ui;color:#bcccad;margin:0 0 10px}
 #touch-editor #te-sides{display:flex;gap:6px;margin-bottom:10px}#touch-editor #te-sides[hidden]{display:none}
 #touch-editor #te-sides button{flex:1}#touch-editor #te-sides button[aria-pressed=true]{background:#395a1d;border-color:#d0ed72}
-#touch-editor .te-range{display:flex;flex-direction:column;gap:2px;margin:0 0 9px}
+#touch-editor .te-range{display:flex;flex-direction:column;gap:5px;margin:0 0 12px}
 #touch-editor .te-range>span{display:flex;align-items:center;justify-content:space-between;gap:5px;font:600 13px/1.4 system-ui}
-#touch-editor output{font:700 12px/1.4 system-ui;color:#e5f97b;white-space:nowrap}
-#touch-editor input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:#c6eb63;touch-action:pan-x}
+#touch-editor .te-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#touch-editor .te-stepper>button{height:44px;padding:0;font:700 24px/1 system-ui;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#touch-editor .te-stepper>button:disabled{opacity:.35;cursor:default}
+#touch-editor .te-stepper-action{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#touch-editor output{box-sizing:border-box;display:grid;place-items:center;height:44px;min-width:0;padding:6px;border:1px solid #41622f;border-radius:3px;background:#0b2113;font:700 17px/1.4 system-ui;color:#e5f97b;white-space:nowrap;font-variant-numeric:tabular-nums}
 #touch-editor #te-reset{width:100%;margin:3px 0 9px;font-size:12px}
 #touch-editor .te-hint{font-size:11px;margin:0}
 #touch-editor footer{padding:8px 12px;border-top:1px solid #41622f;background:#06120b;flex-shrink:0}
