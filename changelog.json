@@ -1,7 +1,15 @@
 {
-  "version": "0.8.173",
+  "version": "0.8.174",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Command Window sem cortes",
+      "items": [
+        "Textos dos comandos ajustados à moldura de cada ícone, com tamanho proporcional e atualização ao trocar o idioma.",
+        "Offset sem controle deslizante, mantendo a entrada numérica, os botões de ajuste e o sinal dos valores negativos.",
+        "Ícones adaptados a telas horizontais baixas para manter as opções visíveis dentro da janela."
+      ]
+    },
     {
       "category": "Touchpad até as bordas",
       "items": [

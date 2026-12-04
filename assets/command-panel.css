@@ -68,7 +68,6 @@
   #mobile-command #cw-choices .cw-item{touch-action:none}
   #mobile-command #cw-readout{min-height:42px;padding:2px 3px}
   #mobile-command #cw-readout>input{min-height:27px;font-size:18px}
-  #mobile-command #cw-readout>input[type=range]{appearance:auto;accent-color:#b5ff44}
   #mobile-command #cw-description{min-height:44px;margin:7px 0 0;padding:5px 6px}
   #mobile-command .cw-item img{height:clamp(22px,6dvh,38px)}
 }
@@ -78,8 +77,6 @@
   #mobile-command .cw-content{gap:3px}
   #mobile-command #cw-description{min-height:34px;margin-top:4px}
   #mobile-command #cw-readout{min-height:38px}
-  #mobile-command #arcade-command[data-category=offset][data-view=detail] #cw-readout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
-  #mobile-command #arcade-command[data-category=offset] #cw-readout>span{grid-column:1/-1}
 }
 #arcade-command[data-category="noteTiming"][data-view="detail"] #cw-choices .cw-item strong{white-space:nowrap}
 #arcade-command[data-category="noteTiming"][data-view="detail"] #cw-choices .cw-item[data-value="fast-late"]:not(.is-current) strong{font-size:clamp(7px,1.45dvh,11px)}

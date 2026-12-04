@@ -201,7 +201,6 @@
       label.textContent = commandModifier === 'randomNote' ? 'RANDOM NOTE' : commandModifier ? commandModifier.toUpperCase() : {auto:'CURRENT BPM',speed:'CURRENT SPEED',display:'DISPLAY',judge:'JUDGE',noteskin:'NOTE SKIN',rush:'MUSIC RATE',touch:'TOUCHPAD',offset:'OFFSET',autoplay:'AUTOPLAY',noteTiming:'NOTE TIMING',reset:'RESET'}[group().id];
       readout.append(label);
       let value;
-      let slider;
       if (group().id === 'auto') {
         value = document.createElement('input'); value.type = 'number'; value.min = '1'; value.max = '2000'; value.step = '1';
         value.value = String(PiuScroll.state().target); value.setAttribute('aria-label','Auto Velocity BPM');
@@ -210,17 +209,12 @@
         value = document.createElement('input'); value.type = 'number'; value.min = '-5'; value.max = '5'; value.step = '0.001';
         value.value = byId('offset').value; value.setAttribute('aria-label','Offset em segundos');
         value.addEventListener('change',()=>PiuGameSettings.setOffset(Number(value.value)));
-        slider = document.createElement('input'); slider.type = 'range'; slider.min = value.min; slider.max = value.max; slider.step = value.step;
-        slider.value = value.value; slider.setAttribute('aria-label','Sincronização do áudio');
-        slider.addEventListener('input',()=>{value.value = slider.value;});
-        slider.addEventListener('change',()=>PiuGameSettings.setOffset(Number(slider.value)));
       } else {
         value = document.createElement('strong');
         value.textContent = {judge:commandModifier === 'hj' ? (PiuGameSettings.read().hj ? 'ON' : 'OFF') : (PiuGameSettings.read().hj ? 'HJ' : 'NORMAL'),speed:PiuScroll.state().multiplier + 'X',display:commandModifier ? (PiuGameSettings.read()[commandModifier] ? 'ON' : 'OFF') : (selected('.bga-option') || 'on').toUpperCase(),
           autoplay:PiuGameSettings.read().autoplay?'ON':'OFF',noteTiming:timingOptions.find(option=>option.value===PiuGameSettings.read().noteTiming).label,noteskin:PiuGameSettings.read().skin.replace('EXCEED2-',''),rush:Math.round(Number(selected('.rush-option') || 1) * 100) + '%',touch:PiuGameSettings.read().touch?'ON':'OFF',offset:Number(byId('offset').value || 0) + 's',reset:'PADRÕES'}[group().id];
       }
       readout.append(value);
-      if (slider) readout.append(slider);
       wheel(byId('cw-choices'),options(),cursor, delta => delta === 0 ? apply() : move(delta));
       if (basic()) tabs.replaceChildren();
       else wheel(tabs,groups,category, delta => {
@@ -306,6 +300,7 @@
   panel.addEventListener('wheel',event => { if(!desktop.matches)return;event.preventDefault();event.stopPropagation();move(event.deltaY > 0 ? 1 : -1); },{passive:false});
   document.addEventListener('show.bs.modal',event => { if (event.target !== original) close(); });
   document.addEventListener('piu:settingschange',render);
+  window.addEventListener('piu:languagechange',render);
   document.addEventListener('piu:playmodechange',close);
   document.addEventListener('keydown',event => {
     if (!opened || document.querySelector('dialog[open]:not(#mobile-command)') || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;

@@ -50,9 +50,11 @@
       if(!label){label=document.createElement('span');label.className='command-icon-label';label.setAttribute('aria-hidden','true');element.append(label);}
       const parts=[...element.childNodes].filter(node=>node!==label&&node!==image)
         .map(node=>node.textContent.trim()).filter(text=>text && !(category==='speed' && text.toUpperCase()==='SPEED'));
-      label.textContent=(parts.join(' ') || String(value ?? category)).replace(/[-_]/g,' ').toUpperCase();
+      label.textContent=(parts.join(' ') || String(value ?? category)).replace(category==='offset'?/_/g:/[-_]/g,' ').toUpperCase();
       if(category==='stageBreak')label.textContent='STAGE\nBREAK\n'+String(value).toUpperCase();
+      if(element.classList.contains('cw-item')&&root.PiuI18n)label.textContent=root.PiuI18n.t(label.textContent);
       label.dataset.length=label.textContent.length>12?'long':label.textContent.length>7?'medium':'short';
+      if(category==='noteTiming'&&value==='fast-late')label.replaceChildren(document.createTextNode('FAST/'),document.createElement('wbr'),document.createTextNode('LATE'));
     }else label?.remove();
     if(element.dataset.commandIcon===path&&image)return;
     for(const node of [...element.childNodes]){

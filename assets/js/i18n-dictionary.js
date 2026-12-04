@@ -7,6 +7,11 @@
   'use strict';
   const rows=`
 Idioma|Language|Idioma
+Command Window sem cortes|Command Window without clipping|Command Window sin recortes
+Textos dos comandos ajustados à moldura de cada ícone, com tamanho proporcional e atualização ao trocar o idioma.|Command text fitted to each icon frame, with proportional sizing and updates when switching languages.|Textos de comandos ajustados al marco de cada icono, con tamaño proporcional y actualización al cambiar el idioma.
+Offset sem controle deslizante, mantendo a entrada numérica, os botões de ajuste e o sinal dos valores negativos.|Offset without a slider, preserving numeric input, adjustment buttons and negative signs.|Offset sin control deslizante, conservando la entrada numérica, los botones de ajuste y el signo de los valores negativos.
+Ícones adaptados a telas horizontais baixas para manter as opções visíveis dentro da janela.|Icons adapted to short landscape screens to keep options visible inside the window.|Iconos adaptados a pantallas horizontales bajas para mantener las opciones visibles dentro de la ventana.
+Offset em segundos|Offset in seconds|Offset en segundos
 Touchpad até as bordas|Touchpad to the screen edges|Touchpad hasta los bordes
 Tamanho do pad ampliado até 300%, com encaixe na área disponível para manter os controles dentro da tela.|Pad size increased up to 300%, fitted to the available area to keep controls inside the screen.|Tamaño del pad ampliado hasta el 300%, ajustado al espacio disponible para mantener los controles dentro de la pantalla.
 Removidas as margens laterais fixas em retrato, com ajuste pela largura real do conjunto nos modos Double e Half Double.|Removed fixed portrait side margins, fitting the actual pad group width in Double and Half Double.|Eliminados los márgenes laterales fijos en vertical, ajustando el ancho real del conjunto en Double y Half Double.
