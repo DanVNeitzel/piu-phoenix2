@@ -43,7 +43,7 @@
     else current.querySelector('.result-plate-slot').after(byId('resultOutcome'));
     const extraParent=view.dataset.onlineMatch==='true'
       ?wideResults.matches?current:desktopResults.matches?view.querySelector('.result-comparison'):portrait.matches?view.querySelector('.result-evaluation'):view.querySelector('.result-best')
-      :view.querySelector('.result-best');
+      :desktopResults.matches&&!wideResults.matches?view.querySelector('.result-evaluation'):view.querySelector('.result-best');
     for(const id of ['resultNoteTiming','resultAbility'])extraParent.append(byId(id));
   }
   portrait.addEventListener('change',placeLevelBadge);

@@ -1,7 +1,15 @@
 {
-  "version": "0.8.175",
-  "date": "2026-12-03",
+  "version": "0.8.176",
+  "date": "2026-12-04",
   "updates": [
+    {
+      "category": "Pontuação com comparação mais clara",
+      "items": [
+        "Partida atual, julgamentos e recorde anterior separados em painéis com mais espaçamento no desktop.",
+        "Colunas identificadas e valores da partida atual destacados para facilitar a comparação com o recorde anterior.",
+        "Novo recorde e evolução de misses e combo com espaçamento próprio; habilidade local e timing separados do recorde anterior."
+      ]
+    },
     {
       "category": "Melhorias no layout responsivo",
       "items": [

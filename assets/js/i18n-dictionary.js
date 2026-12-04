@@ -6,6 +6,8 @@
 (function(root){
   'use strict';
   const rows=`
+PARTIDA ATUAL|CURRENT PLAY|PARTIDA ACTUAL
+Atual|Current|Actual
 Idioma|Language|Idioma
 Command Window sem cortes|Command Window without clipping|Command Window sin recortes
 Textos dos comandos ajustados à moldura de cada ícone, com tamanho proporcional e atualização ao trocar o idioma.|Command text fitted to each icon frame, with proportional sizing and updates when switching languages.|Textos de comandos ajustados al marco de cada icono, con tamaño proporcional y actualización al cambiar el idioma.
