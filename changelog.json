@@ -1,7 +1,16 @@
 {
-  "version": "0.8.174",
+  "version": "0.8.175",
   "date": "2026-12-03",
   "updates": [
+    {
+      "category": "Melhorias no layout responsivo",
+      "items": [
+        "Modificadores do resultado distribuídos em mais de uma linha no celular, mantendo todos os ícones visíveis.",
+        "Indicação de passo central separada da dificuldade na confirmação em telas horizontais baixas.",
+        "Botões do cabeçalho ampliados para toque no formato 1054 × 450, com identificação reorganizada.",
+        "Mais espaço para nome e classificação do jogador em celulares estreitos."
+      ]
+    },
     {
       "category": "Command Window sem cortes",
       "items": [

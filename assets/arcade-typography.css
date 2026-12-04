@@ -67,8 +67,10 @@ body{--arcade-label:clamp(12px,1.65svh,16px);--arcade-small:clamp(11px,1.4svh,14
 }
 @media(max-height:450px) and (orientation:landscape){
  #confirmPlayModal .ps-record.ps-last{padding-right:10px}
- #confirmPlayModal .ps-focus{left:40%;width:20%;justify-content:flex-end;padding-bottom:4px}
- #confirmPlayModal .ps-center-prompt{left:50%;transform:translateX(-50%);top:-12px}
+ #confirmPlayModal .ps-focus{left:40%;width:20%;justify-content:center;gap:4px;padding:4px 0}
+ #confirmPlayModal .ps-center-prompt{position:static;transform:none;width:160px;max-width:100%;height:32px;flex:0 0 32px}
+ #confirmPlayModal .ps-large-level{width:52px;height:52px;min-height:0;flex:0 1 52px}
+ #confirmPlayModal .ps-large-level strong{font-size:28px}
  #confirmPlayModal .ps-focus:after{display:none}
  #confirmPlayModal .ps-record h2{font-size:10px;margin-bottom:2px}
  #confirmPlayModal .ps-record .ps-score{font-size:16px;padding-block:1px}
@@ -147,4 +149,11 @@ body[data-play-mode="full"] #playerLog .player-ability-badge { display: grid }
 }
 @media (max-height: 360px) and (orientation: landscape) {
   body.arcade-mobile #playerLog .player-ability-badge { flex-basis: 35px; height: 28px }
+}
+/* Keep both identity lines readable while preserving the 44px menu target. */
+@media (max-width: 350px) and (orientation: portrait) {
+  body.arcade-mobile #playerLog .card-player { padding:2px }
+  body.arcade-mobile #playerLog .cardUserDetails { gap:3px }
+  body.arcade-mobile #playerLog .player-ability-badge { flex-basis:30px }
+  body.arcade-mobile #playerLog .profileUser { width:24px;height:30px;flex-basis:24px }
 }
