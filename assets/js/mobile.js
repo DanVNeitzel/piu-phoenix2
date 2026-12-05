@@ -128,6 +128,7 @@ function selectRush(el) {
     var fn = radiosRush[i] == el ? 'add' : 'remove';
     radiosRush[i].classList[fn]('focus');
   }
+  window.PiuScroll?.changed();
 }
 
 function selectNote(el) {
