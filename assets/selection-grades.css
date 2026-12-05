@@ -1,12 +1,77 @@
 /* Keep the approved grade above the number, entirely inside the orb. */
-#selector #level .selection-grade{
-  position:absolute;left:50%;top:9%;transform:translateX(-50%);
-  display:block;width:58%;height:27%;max-width:none;object-fit:contain;
-  z-index:2;filter:drop-shadow(0 1px 1px #000);pointer-events:none;
+#selector #level .selection-grade {
+  position: absolute;
+  left: 50%;
+  top: -5%;
+  transform: translateX(-50%);
+  display: block;
+  width: 58%;
+  height: 27%;
+  max-width: none;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1px #000);
+  pointer-events: none;
 }
-body #selector #level .listStep.has-selection-grade>div{
-  position:absolute;top:40%;left:0;right:0;transform:none;
+
+body #selector #level .listStep.has-selection-grade>div {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  transform: none;
 }
-#selector #level .has-selection-grade[data-basic-difficulty] .selection-grade{top:6%;height:22%}
-#selector #level .has-selection-grade .basic-orb-label{top:30%;font-size:6px}
-body #selector #level .has-selection-grade[data-basic-difficulty]>div{top:46%}
+
+#selector #level .has-selection-grade[data-basic-difficulty] .selection-grade {
+  top: 6%;
+  height: 22%
+}
+
+#selector #level .has-selection-grade .basic-orb-label {
+  top: 30%;
+  font-size: 6px
+}
+
+body #selector #level .has-selection-grade[data-basic-difficulty]>div {
+  top: 46%
+}
+
+#confirmPlayModal #ps-levels .selection-grade {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  transform: translateX(-50%);
+  display: block;
+  width: 58%;
+  height: 27%;
+  max-width: none;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1px #000);
+  pointer-events: none;
+}
+
+#confirmPlayModal .ps-orb.has-selection-grade>.level-number-art {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#confirmPlayModal #ps-levels .has-selection-grade[data-basic-difficulty] .selection-grade {
+  top: 6%;
+  height: 22%;
+}
+
+#confirmPlayModal .has-selection-grade .basic-orb-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  font-size: 6px;
+}
+
+#confirmPlayModal .has-selection-grade .basic-orb-value {
+  position: absolute;
+  top: 46%;
+}

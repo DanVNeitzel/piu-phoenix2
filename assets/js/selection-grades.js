@@ -1,7 +1,6 @@
-/* Personal best grades inside the song selector's difficulty orbs. */
+/* Personal best grades in song selection and difficulty confirmation. */
 (function(root){
   'use strict';
-  const levels=document.getElementById('level');
   function refresh(){
     const records=new Map();
     try{
@@ -12,8 +11,8 @@
       }
     }catch(_){/* Unavailable records must not prevent browsing songs. */}
     const playback=Number(document.querySelector('.rush-option.focus')?.value || 1);
-    levels.querySelectorAll('.listStep').forEach(button=>{
-      const record=records.get(LocalRecords.key({ssc:sscpath,chart:Number(button.dataset.idx),playback}));
+    document.querySelectorAll('#level .listStep, #ps-levels .ps-orb').forEach(button=>{
+      const record=records.get(LocalRecords.key({ssc:sscpath,chart:Number(button.dataset.idx ?? button.dataset.chart),playback}));
       let image=button.querySelector('.selection-grade');
       button.classList.toggle('has-selection-grade',!!record);
       if(!record){image?.remove();return;}
@@ -25,7 +24,7 @@
       image.draggable=false;
     });
   }
-  for(const event of ['piu:songready','piu:levelchange','piu:settingschange','piu:recordschanged'])document.addEventListener(event,refresh);
+  for(const event of ['piu:songready','piu:levelchange','piu:settingschange','piu:recordschanged','piu:confirmationchartsready'])document.addEventListener(event,refresh);
   root.addEventListener('piu-profile-changed',refresh);
   root.addEventListener('storage',refresh);
   refresh();
