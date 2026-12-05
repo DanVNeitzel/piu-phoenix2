@@ -35,6 +35,7 @@
     }
     const saved = [...records.values()];
     root.localStorage.setItem(storageKey(), JSON.stringify(saved));
+    root.document?.dispatchEvent(new Event('piu:recordschanged'));
     return saved;
   }
   function score(perf) {

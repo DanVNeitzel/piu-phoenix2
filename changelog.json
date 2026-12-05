@@ -1,7 +1,14 @@
 {
-  "version": "0.8.176",
-  "date": "2026-12-04",
+  "version": "0.8.177",
+  "date": "2026-12-05",
   "updates": [
+    {
+      "category": "Grade na seleção de música",
+      "items": [
+        "Melhor grade salvo de cada chart exibido dentro da bola, acima do nível, em tamanho discreto.",
+        "Grades acompanham o perfil ativo e o Rush selecionado; dificuldades sem recorde permanecem sem grade."
+      ]
+    },
     {
       "category": "Pontuação com comparação mais clara",
       "items": [
