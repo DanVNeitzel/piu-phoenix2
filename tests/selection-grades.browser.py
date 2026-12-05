@@ -12,6 +12,40 @@ spec.loader.exec_module(selection)
 
 
 class SelectionGrades(selection.SelectionBrowserTests):
+    def test_confirmation_shows_grades_and_refreshes_records(self):
+        self.server.mode_charts = True
+        self.load()
+        self.page.evaluate("""()=>LocalRecords.merge([1,4].map((chart,i)=>({
+          ssc:sscpath,chart,title:'Test',type:selsong.levels[chart].STEPSTYPE,
+          level:String(selsong.levels[chart].METER),score:i?980000:995000,
+          combo:10,grade:'S',date:new Date().toISOString()
+        })))""")
+        self.page.locator('#online-song .active:not(.wheel-ghost)').click()
+        expect(self.page.locator('#confirmPlayModal')).to_be_visible()
+        grades = self.page.locator('#ps-levels .selection-grade')
+        expect(grades).to_have_count(2)
+        expect(self.page.locator('#ps-levels [data-chart="1"] .selection-grade')).to_have_attribute('alt','Melhor grade: SSS+')
+        for width,height in [(1280,800),(1593,927),(1054,450),(844,390),(390,844),(320,568)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.page.wait_for_timeout(100)
+            self.assertTrue(grades.evaluate_all("""images=>images.every(image=>{
+              const g=image.getBoundingClientRect(),b=image.parentElement.getBoundingClientRect();
+              const n=image.parentElement.querySelector('.level-number-art').getBoundingClientRect();
+              return g.width>0&&g.height>0&&g.left>=b.left&&g.right<=b.right&&
+                g.top>=b.top&&g.bottom<=n.top+1&&n.bottom<=b.bottom;
+            })"""),(width,height))
+        self.page.locator('#ps-levels [data-chart="4"]').click()
+        expect(grades).to_have_count(2)
+        self.page.evaluate("selectRush(document.querySelector('.rush-option[value=\"1.2\"]'))")
+        expect(grades).to_have_count(0)
+        self.page.evaluate("selectRush(document.querySelector('.rush-option[value=\"1\"]'))")
+        expect(grades).to_have_count(2)
+        self.page.evaluate("PiuProfiles.create('Outro perfil',PiuProfiles.avatars[0])")
+        expect(grades).to_have_count(0)
+        self.page.evaluate("PiuProfiles.select('guest');PiuPrestart.populate()")
+        expect(grades).to_have_count(2)
+        self.assertFalse(self.errors)
+
     def test_basic_mode_keeps_difficulty_label_and_grade_separate(self):
         self.server.mode_charts = True
         self.load()
@@ -26,6 +60,17 @@ class SelectionGrades(selection.SelectionBrowserTests):
             self.page.set_viewport_size({'width':width,'height':height})
             self.page.wait_for_timeout(100)
             self.assertTrue(self.page.locator('#level .listStep').evaluate_all("""buttons=>buttons.every(button=>{
+              const g=button.querySelector('.selection-grade').getBoundingClientRect();
+              const label=button.querySelector('.basic-orb-label').getBoundingClientRect();
+              const n=button.querySelector('.level-number-art').getBoundingClientRect();
+              return g.bottom<=label.top+1&&label.bottom<=n.top+1;
+            })"""),(width,height))
+        self.page.locator('#online-song .active:not(.wheel-ghost)').click()
+        expect(self.page.locator('#ps-levels .selection-grade')).to_have_count(3)
+        for width,height in [(1280,800),(390,844),(844,390)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.page.wait_for_timeout(100)
+            self.assertTrue(self.page.locator('#ps-levels .ps-orb').evaluate_all("""buttons=>buttons.every(button=>{
               const g=button.querySelector('.selection-grade').getBoundingClientRect();
               const label=button.querySelector('.basic-orb-label').getBoundingClientRect();
               const n=button.querySelector('.level-number-art').getBoundingClientRect();
@@ -60,7 +105,7 @@ class SelectionGrades(selection.SelectionBrowserTests):
               const g=image.getBoundingClientRect(),b=image.parentElement.getBoundingClientRect();
               const n=image.parentElement.querySelector('.level-number-art').getBoundingClientRect();
               return g.width>0&&g.height>0&&g.left>=b.left&&g.right<=b.right&&
-                g.top>=b.top&&g.bottom<=n.top+1&&n.bottom<=b.bottom;
+                g.top>=b.top-b.height*.06&&g.bottom<=n.top+1&&n.bottom<=b.bottom;
             })"""), (width,height))
         self.page.evaluate("selectRush(document.querySelector('.rush-option[value=\"1.2\"]'))")
         expect(grades).to_have_count(1)

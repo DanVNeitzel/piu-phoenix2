@@ -123,6 +123,7 @@
       if(chart.COOP){button.title='CO-OP · '+chart.COOP.count+' jogadores · nível '+chart.METER;button.setAttribute('aria-label',button.title);}
       button.addEventListener('click',()=>chooseChart(index));byId('ps-levels').append(button);
     });
+    document.dispatchEvent(new Event('piu:confirmationchartsready'));
   }
   function renderImage() {
     const folder=sscpath.slice(0,sscpath.lastIndexOf('/')+1);

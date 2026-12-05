@@ -1,7 +1,14 @@
 {
-  "version": "0.8.177",
+  "version": "0.8.178",
   "date": "2026-12-05",
   "updates": [
+    {
+      "category": "Grade na seleção de nível",
+      "items": [
+        "Melhor grade de cada chart exibido também nas bolas da seleção de nível antes da partida.",
+        "Grades atualizadas ao trocar dificuldade, perfil ou Rush, preservando os ajustes da seleção de música."
+      ]
+    },
     {
       "category": "Grade na seleção de música",
       "items": [
