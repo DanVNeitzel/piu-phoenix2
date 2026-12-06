@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.187 · Atualizado em 06/12/2026**
+**Versão 0.8.188 · Atualizado em 06/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -82,6 +82,7 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Contador de FPS opcional nas Configurações, exibido no canto inferior esquerdo durante a gameplay.
 - Efeito elétrico na barra de vida quando o combo atual ultrapassa 90, com animação pré-renderizada para reduzir o trabalho durante a gameplay.
 - Resultado com score, precisão em porcentagem, classificação, julgamentos e evolução de score, misses e max combo em relação ao recorde pessoal.
+- Retorno da gameplay diretamente à pontuação, com a abertura oculta durante a restauração do resultado.
 - Artes de **PERFECT**, **GREAT**, **GOOD**, **BAD** e **MISS** compartilhadas pela gameplay e pela tela de pontuação, com proporções e transparência preservadas.
 - Na gameplay, os julgamentos têm altura uniforme e escala proporcional às setas; COMBO e números formam um conjunto compacto, com animação de entrada discreta.
 - Partida atual e recorde anterior separados em painéis, com colunas identificadas e valores atuais destacados. Modificadores e controles ajustados para telas estreitas e celulares em paisagem.

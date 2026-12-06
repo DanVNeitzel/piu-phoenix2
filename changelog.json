@@ -1,7 +1,13 @@
 {
-  "version": "0.8.187",
+  "version": "0.8.188",
   "date": "2026-12-06",
   "updates": [
+    {
+      "category": "Retorno direto à pontuação",
+      "items": [
+        "Corrigido o flash da tela inicial ao terminar a música: o retorno fica coberto até a restauração da pontuação, inclusive com carregamento lento dos scripts."
+      ]
+    },
     {
       "category": "Tela NEXT STAGE entre partidas",
       "items": [
