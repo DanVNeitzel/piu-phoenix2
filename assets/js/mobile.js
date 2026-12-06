@@ -277,7 +277,11 @@ function loginContinue(startPreview = true) {
 async function nextStage() {
   if(window.PiuOnlineResults?.isActive()){await PiuOnlineResults.returnToSelection();return;}
   if(!await PiuResults.fadeOut())return;
+  PiuResults.stopTheme();
+  const transitioned=await PiuNextStage.play();
+  if(!transitioned)return;
   await selectionReady;
+  if(!PiuResults.isLeaving()){PiuNextStage.cancel();return;}
   PiuResults.close();
   performanceSong.classList.remove('show');
   const levels=!!window.PiuChannels?.isLevelPicker();

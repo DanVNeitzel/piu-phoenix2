@@ -1,7 +1,16 @@
 {
-  "version": "0.8.186",
+  "version": "0.8.187",
   "date": "2026-12-06",
   "updates": [
+    {
+      "category": "Tela NEXT STAGE entre partidas",
+      "items": [
+        "Próxima música faz fade out da pontuação e apresenta NEXT STAGE entrando pela esquerda, com PHOENIX 2 menor subindo pela parte inferior.",
+        "Fundo em tela cheia com pulsação de brilho, feixes de luz, blocos digitais e grade em perspectiva; NEXT STAGE sai pela direita e a tela faz fade out antes de retornar à seleção.",
+        "Transição sincronizada ao áudio PHOENIX_2_NEXT_STAGE.mp3, com duração total de aproximadamente cinco segundos e interrupção do som ao cancelar.",
+        "Música e filtros preservados no retorno, com respeito à preferência de movimento reduzido."
+      ]
+    },
     {
       "category": "Banner em tela cheia e nível ampliado",
       "items": [
