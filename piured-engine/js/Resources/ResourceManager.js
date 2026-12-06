@@ -115,7 +115,14 @@ class ResourceManager {
         this._textureDict['C'] = new PNGTexture(stagePath + '/Combo 1x2_XX_r.png');
 
         // Judgment
-        this._textureDict['J'] = new PNGTexture(stagePath + '/Player_Judgment Rank 1x6_XX_r.png');
+        this._textureDict['J'] = Object.fromEntries(Object.entries(PiuJudgmentArt.grades)
+            .map(([grade,art])=>{
+                const texture=new PNGTexture(art.src,map=>engine.renderer.initTexture(map));
+                const [width,height]=art.size,[x,y,cropWidth,cropHeight]=art.crop;
+                texture.map.repeat.set(cropWidth/width,cropHeight/height);
+                texture.map.offset.set(x/width,1-(y+cropHeight)/height);
+                return [grade,texture];
+            }));
 
 
 
@@ -404,9 +411,13 @@ class ResourceManager {
 
     constructJudgmentBanner() {
 
-        let tex = this._textureDict['J'].cloneMap();
-        return new THREE.Mesh(this._geometryDict['J'].judgmentGeometry,
-            new TransparentMaterial(tex).material);
+        // Static UV framing can be shared by all players without duplicate uploads.
+        const maps=Object.fromEntries(Object.entries(this._textureDict['J']).map(([grade,texture])=>[grade,texture.map]));
+        const material=new TransparentMaterial(maps.p).material;
+        material.userData.judgmentTextures=Object.values(maps);
+        const mesh=new THREE.Mesh(this._geometryDict['J'].judgmentGeometry.clone(),material);
+        mesh.userData.judgmentMaps=maps;
+        return mesh;
 
     }
 

@@ -355,7 +355,7 @@ class Steps extends GameObject {
 
     updateCurrentSpeed() {
 
-        this.effectSpeed = this.beatManager.getCurrentSpeed() ;
+        this.effectSpeed = this.beatManager.getCurrentSpeed(this.beatManager.visualBeat) ;
 
     }
 
@@ -425,7 +425,7 @@ class Steps extends GameObject {
 
         this.animateSpeedChange() ;
 
-        this._object.position.y = this.beatManager.currentYDisplacement * this._userSpeed * this.effectSpeed ;
+        this._object.position.y = this.beatManager.visualYDisplacement * this._userSpeed * this.effectSpeed ;
 
         // important, last thing to update.
         this.updateActiveHoldsPosition() ;

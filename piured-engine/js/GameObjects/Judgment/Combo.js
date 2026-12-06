@@ -34,7 +34,7 @@ class Combo extends GameObject {
         this._mesh.material.map.repeat.set(1, 1 / 2);
         this._mesh.material.map.offset.set(0, 1 / 2);
 
-        this._mesh.scale.set(0.37, 0.37);
+        this._mesh.scale.set(0.4, 0.4);
         this._mesh.material.opacity = 0.0;
         this.scaleFadeTween = null;
         this.opacityFadeTween = null;
@@ -70,7 +70,7 @@ class Combo extends GameObject {
 
         // similarly we update the tweens for the combo label
         this._mesh.material.opacity = 1.0;
-        this._mesh.scale.set(0.37, 0.37);
+        this._mesh.scale.set(0.4, 0.4);
         this.scaleFadeTween = new TWEEN.Tween(this._mesh.scale).to({
             x: 0.97,
             y: 0.0
@@ -83,12 +83,12 @@ class Combo extends GameObject {
 
         this.opacityFadeTween = new TWEEN.Tween(this._mesh.material).to({ opacity: 0.0 }, diffuseAnimation).delay(diffuseTimeWait).start();
 
-        this._mesh.scale.set(0.58, 0.63);
+        this._mesh.scale.set(0.432, 0.432);
         this._mesh.material.opacity = 1.0;
         // this._mesh.position.y = - this._mesh.scale.y / 6;
 
 
-        new TWEEN.Tween(this._mesh.scale).to({ x: 0.37, y: 0.37 }, time).start();
+        new TWEEN.Tween(this._mesh.scale).to({ x: 0.4, y: 0.4 }, time).start();
         new TWEEN.Tween(this._mesh.position).to({ y: 0 }, time).start();
     }
 

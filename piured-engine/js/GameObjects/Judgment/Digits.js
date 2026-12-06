@@ -37,6 +37,7 @@ class Digits extends GameObject {
 
         this._whiteDigits = new THREE.Object3D();
         this._object = new THREE.Object3D();
+        this._object.scale.set(.75,.75,1);
 
         this.XscaleDigits = 0.85;
         this.XsizeDigits = 60 / 80;
@@ -85,11 +86,11 @@ class Digits extends GameObject {
         for (let digit of this._whiteDigitsObjects) {
             digit.animate();
         }
-        this._object.scale.x = 1.05;
-        this._object.scale.y = 1.05;
-        this._whiteDigits.position.y = - 0.17;
+        this._object.scale.x = .7875;
+        this._object.scale.y = .7875;
+        this._whiteDigits.position.y = -.04;
         new TWEEN.Tween(this._whiteDigits.position).to({ y: 0 }, time).start();
-        new TWEEN.Tween(this._object.scale).to({ y: 1.0, x: 1.0 }, time).start();
+        new TWEEN.Tween(this._object.scale).to({ y: .75, x: .75 }, time).start();
     }
 
     displayComboCount(currentCombo) {
