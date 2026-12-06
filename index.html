@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 
 <head>
+  <style>
+    html{background:#000}
+    html.restoring-result body{visibility:hidden}
+    html.restoring-result::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#000}
+    html.restoring-result :is(.black_screen,.container-mob-title){display:none!important}
+  </style>
+  <script>
+    // Decide before external scripts or the opening screen can paint.
+    try {
+      const pendingResult=JSON.parse(sessionStorage.getItem('piu_single_result') || 'null');
+      if(pendingResult?.performance && pendingResult.config)document.documentElement.classList.add('restoring-result');
+    } catch(_) {}
+  </script>
   <script src="assets/js/i18n-dictionary.js?v=0.8.176"></script>
   <script src="assets/js/i18n.js?v=0.8.169"></script>
   <script src="assets/js/jquery-3.6.0.min.js"></script>
@@ -84,7 +97,7 @@
 <body id="activeScreen">
 
   <section class="black_screen arcade-opening" aria-label="Abertura arcade">
-    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.186</span><br>Developed by Daniel Neitzel</p>
+    <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.191</span><br>Developed by Daniel Neitzel</p>
     <img class="arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
     <button type="button" id="arcade-insert" class="arcade-start-pad"><img class="arcade-prompt" src="assets/img/phx2/press_center_step.png" alt="Press Center Step"><img class="arcade-pad" src="assets/img/phx2/step.png" alt=""><strong>TOQUE PARA ATIVAR</strong><span>ou pressione ENTER</span></button>
     <p class="arcade-opening-footer">FREE PLAY · RECORDES LOCAIS</p>
@@ -235,7 +248,7 @@
 
     <div class="col-12 d-grid my-4 gap-3">
       <div class="col-12 startGameTitle">
-        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.186</span><br>Developed by Daniel Neitzel</p>
+        <p class="arcade-build">PIUWEB PHOENIX 2<br><span data-app-version>v0.8.191</span><br>Developed by Daniel Neitzel</p>
         <img class="logoTitle arcade-opening-logo" src="assets/img/mainLogo_phx2.png" alt="Pump It Up Phoenix 2">
         <button id="btnModalLogin"
           class="arcade-start-pad" type="button" onclick="PiuOpening.start()">
@@ -1307,7 +1320,7 @@
   <script src="assets/js/touch-layout-settings.js?v=0.8.173"></script>
   <script src="assets/js/exp-config.js"></script>
   <script src="assets/js/scroll-settings.js?v=0.8.103"></script>
-  <script src="assets/js/results-view.js?v=0.8.176"></script>
+  <script src="assets/js/results-view.js?v=0.8.187"></script>
   <script src="Demo/DemoLogic.js?v=0.8.147"></script>
   <script src="assets/js/offline-service.js?v=0.8.169"></script>
   <dialog id="full-mode-dialog" aria-labelledby="full-mode-title">
@@ -1331,9 +1344,9 @@
     <p id="full-mode-progress" role="status"></p>
   </dialog>
   <p id="full-mode-notice" role="status" hidden>Full Mode desbloqueado</p>
-  <script src="assets/js/mobile.js?v=0.8.177"></script>
+  <script src="assets/js/mobile.js?v=0.8.187"></script>
   <script src="assets/js/html2canvas.min.js"></script>
-<script src="assets/js/offline-ui.js?v=0.8.169"></script>
+<script src="assets/js/offline-ui.js?v=0.8.188"></script>
 <script src="assets/js/game-settings.js?v=0.8.96"></script>
 <script src="assets/js/control-mode.js"></script>
 <script src="assets/js/command-icons.js?v=0.8.174"></script>
@@ -1375,6 +1388,8 @@
 <link rel="stylesheet" href="assets/judgment-art.css?v=0.8.182">
 <script src="assets/js/judgment-art.js?v=0.8.182"></script>
 <link rel="stylesheet" href="assets/song-launch.css?v=0.8.186">
+<link rel="stylesheet" href="assets/next-stage.css?v=0.8.191">
+<script src="assets/js/next-stage.js?v=0.8.191"></script>
 </body>
 
 </html>

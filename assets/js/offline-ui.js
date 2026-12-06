@@ -65,4 +65,7 @@ try {
     loginContinue();
   }
 } catch(error) { showNotification('Não foi possível recuperar o resultado local.', 'error'); }
+finally {
+  requestAnimationFrame(()=>document.documentElement.classList.remove('restoring-result'));
+}
 });

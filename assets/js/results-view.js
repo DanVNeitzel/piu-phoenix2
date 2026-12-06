@@ -242,6 +242,7 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
     clearPromotion();
     retryConfig=null;enableActions();
@@ -250,6 +251,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
     clearPromotion();
     const config=incoming.config || {};
