@@ -11,6 +11,10 @@
   const state={ssc:null,starting:false,returnFocus:null,charts:[],imageVersion:0};
   let basePlayerMode='',playerPanel=null,returningFromPanel=null;
   let confirmationVersion=0,finishConfirmationSound=null;
+  const launch=document.createElement('section');
+  launch.id='ps-launch';launch.hidden=true;launch.setAttribute('role','status');
+  launch.innerHTML='<div class="ps-launch-art"><img id="ps-launch-image" alt=""><p id="ps-launch-title" hidden></p><div id="ps-launch-badge"></div></div>';
+  modal.querySelector('.modal-content').append(launch);
   const confirmationAudio=new Audio('assets/sounds/PHOENIX_2_DONE_SELECT_MUSIC.mp3');
   confirmationAudio.preload='none';confirmationAudio.volume=1;
   const orientation=matchMedia('(orientation:portrait)');
@@ -31,7 +35,9 @@
   function error(message) { byId('ps-error').textContent=message;byId('ps-error').hidden=!message; }
   function setStarting(value) {
     state.starting=value;
-    if(!value) modal.classList.remove('ps-leaving');
+    byId('ps-screen').inert=value;
+    commandRail.inert=value;
+    if(!value){modal.classList.remove('ps-leaving');launch.hidden=true;}
     ['ps-confirm','ps-next','ps-enter','ps-back','ps-cancel'].forEach(id=>byId(id).disabled=value);
     modal.setAttribute('aria-busy',String(value));
   }
@@ -144,6 +150,7 @@
     renderCharts();updateChart();renderImage();return true;
   }
   function close() {
+    if(state.starting)return;
     bootstrap.Modal.getInstance(modal)?.hide();
   }
   function restorePlayerBar() {
@@ -206,12 +213,27 @@
     const version=++confirmationVersion;
     try {
       stopMusicPreview();resetAudio();
-      modal.classList.add('ps-leaving');
-      const fadeDuration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:600;
-      await Promise.all([playConfirmationSound(),new Promise(resolve=>setTimeout(resolve,fadeDuration))]);
+      const source=byId('ps-background'),image=byId('ps-launch-image'),title=byId('ps-launch-title');
+      title.textContent=byId('ps-title').textContent;
+      image.alt=title.textContent;
+      image.hidden=!source.currentSrc;
+      title.hidden=!!source.currentSrc;
+      image.onerror=()=>{image.hidden=true;title.hidden=false;};
+      if(source.currentSrc)image.src=source.currentSrc;else image.removeAttribute('src');
+      const badge=byId('ps-large-level').cloneNode(true);
+      badge.removeAttribute('id');
+      badge.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      byId('ps-launch-badge').replaceChildren(badge);
+      launch.setAttribute('aria-label',title.textContent+' · '+byId('ps-large-level').getAttribute('aria-label'));
+      launch.hidden=false;
+      playConfirmationSound().catch(()=>{});
+      // Count the three seconds after the transition has had a chance to paint.
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await new Promise(resolve=>setTimeout(resolve,3000));
       if(version!==confirmationVersion || !isOpen() || !state.starting) return;
+      finishConfirmationSound?.();
       if(!play()) { setStarting(false);error('Não foi possível iniciar. Verifique a mensagem e tente novamente.');return; }
-      // Keep the black fade cover in place until navigation replaces this page.
+      // Keep the banner visible until navigation replaces this page.
     } catch(e) {setStarting(false);error('Não foi possível iniciar a partida. Tente novamente.');console.error(e);}
   }
   function moveChart(delta) {
