@@ -1,7 +1,27 @@
 {
-  "version": "0.8.188",
+  "version": "0.8.191",
   "date": "2026-12-06",
   "updates": [
+    {
+      "category": "NEXT STAGE sem raios",
+      "items": [
+        "Removidos os raios da transição NEXT STAGE, mantendo o pulse, os feixes de luz, os blocos digitais e a sincronização com o áudio."
+      ]
+    },
+    {
+      "category": "Novos raios do NEXT STAGE",
+      "items": [
+        "Raios desenhados substituídos pelas imagens lightining_1.png e lightining_2.png, com ramificações e brilho verde naturais.",
+        "Imagens alternadas nas descargas laterais, preservando transparência, proporção e sincronização da transição com o áudio."
+      ]
+    },
+    {
+      "category": "Raios no NEXT STAGE",
+      "items": [
+        "Raios ramificados azuis e vermelhos nas laterais da transição, com brilho rápido e texto preservado em primeiro plano.",
+        "Duração e sincronização com o áudio mantidas; raios desativados quando a preferência de movimento reduzido está ativa."
+      ]
+    },
     {
       "category": "Retorno direto à pontuação",
       "items": [

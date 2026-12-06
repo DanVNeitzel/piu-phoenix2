@@ -48,6 +48,7 @@ class NextStage(selection.SelectionBrowserTests):
         self.page.clock.run_for(650)
         expect(self.page.locator('#next-stage')).to_be_visible()
         expect(self.page.locator('#next-stage img')).to_have_count(3)
+        expect(self.page.locator('.next-stage-lightning')).to_have_count(0)
         self.page.clock.run_for(1000)
         self.page.evaluate("document.getElementById('next-stage').getAnimations({subtree:true}).filter(animation=>['next-enter','phoenix-enter'].includes(animation.animationName)).forEach(animation=>animation.finish())")
         for width,height in [(1920,1080),(1280,800),(844,390),(390,844),(320,568)]:
