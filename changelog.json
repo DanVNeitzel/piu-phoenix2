@@ -1,7 +1,27 @@
 {
-  "version": "0.8.183",
-  "date": "2026-12-05",
+  "version": "0.8.186",
+  "date": "2026-12-06",
   "updates": [
+    {
+      "category": "Banner em tela cheia e nível ampliado",
+      "items": [
+        "Banner de transição preenche toda a tela, mantendo a proporção com corte centralizado do excedente.",
+        "Indicador de nível ampliado no canto inferior direito para melhorar a leitura no desktop e no celular; exibição de três segundos preservada."
+      ]
+    },
+    {
+      "category": "Banner ajustado à tela",
+      "items": [
+        "Banner anterior à gameplay ampliado para ocupar o maior espaço disponível no desktop e no celular, mantendo a proporção e a imagem completa."
+      ]
+    },
+    {
+      "category": "Apresentação da música antes da gameplay",
+      "items": [
+        "Confirmar a dificuldade exibe o banner da música por três segundos antes de abrir a gameplay.",
+        "Nível selecionado no canto inferior direito do banner, com bloqueio de confirmações repetidas durante a transição."
+      ]
+    },
     {
       "category": "Proporções dos julgamentos na gameplay",
       "items": [

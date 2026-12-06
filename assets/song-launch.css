@@ -1,0 +1,18 @@
+#confirmPlayModal #ps-launch{
+  position:absolute;inset:0;z-index:2000;display:grid;place-items:center;
+  background:#000;color:#fff;padding:0;
+}
+#confirmPlayModal #ps-launch[hidden]{display:none}
+#confirmPlayModal .ps-launch-art{
+  position:absolute;inset:0;width:100%;height:100%;overflow:hidden;
+  background:#06100b;
+}
+#confirmPlayModal #ps-launch-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#confirmPlayModal #ps-launch-title{position:absolute;inset:0;display:grid;place-items:center;padding:12%;margin:0;text-align:center;font:700 clamp(18px,4vw,40px)/1.3 numberLevel,system-ui}
+#confirmPlayModal #ps-launch-badge{
+  position:absolute;right:max(2%,env(safe-area-inset-right));bottom:max(2%,env(safe-area-inset-bottom));filter:drop-shadow(0 3px 5px #000);
+}
+#confirmPlayModal #ps-launch-badge .ps-large-level{
+  position:relative;inset:auto;width:clamp(88px,min(24vw,28svh),220px);height:clamp(88px,min(24vw,28svh),220px);
+  margin:0;grid-column:auto;grid-row:auto;
+}

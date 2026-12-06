@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.183 · Atualizado em 05/12/2026**
+**Versão 0.8.186 · Atualizado em 06/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -72,6 +72,7 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Canais e níveis vazios do Difficulty Zone aparecem com cadeado vermelho e não permitem entrada por clique, toque ou teclado.
 - SERIES ZONE reúne 1ST~ZERO, NX~NXA, FIESTA~FIESTA2, PRIME, PRIME 2, XX, PHOENIX e PHOENIX 2. Escolha a série para acessar suas músicas; voltar segue o caminho músicas → séries → canais principais.
 - Escolha de charts Single, Double e Half Double, quando disponíveis na música.
+- Ao confirmar a dificuldade, o banner da música aparece por três segundos, com o nível ampliado no canto inferior direito, antes de abrir a gameplay. A imagem preenche toda a tela no desktop e no celular, mantendo a proporção com corte centralizado do excedente.
 - Melhor grade salvo de cada chart exibido em tamanho discreto acima do número da dificuldade, nas bolas da seleção de música e da seleção de nível. Os grades acompanham o perfil ativo e o Rush selecionado; charts sem recorde ficam sem grade.
 - Command Window no desktop e no celular, com velocidade, Auto Velocity, playback, offset, noteskin, VANISH, FD, HJ, RANDOM NOTE e AUTOPLAY.
 - Noteskins **PHOENIX** e **PHOENIX 2**, com receptores, notas, corpos e pontas próprios para os longs. A PHOENIX 2 inclui movimento contínuo da arte interna das setas azuis e vermelhas.
