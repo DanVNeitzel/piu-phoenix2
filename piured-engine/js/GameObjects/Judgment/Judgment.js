@@ -46,19 +46,19 @@ class Judgment extends GameObject {
 
 
         this._combo = new Combo(this._resourceManager);
-        this.comboYPosition = this._banner.object.position.y - 0.50;
+        this.comboYPosition = this._banner.object.position.y - 0.36;
         this._combo.object.position.z = this.judgmentZDepth;
         this._combo.object.position.y = this.comboYPosition;
         this._object.add(this._combo.object);
 
         this._whiteDigits = new Digits(this._resourceManager, this.maxNumDigits);
         this._whiteDigits.object.position.z = this.judgmentZDepth;
-        this._whiteDigits.object.position.y = this.comboYPosition - 0.35;
+        this._whiteDigits.object.position.y = this.comboYPosition - 0.36;
         this._object.add(this._whiteDigits.object);
 
         this._RedDigits = new Digits(this._resourceManager, this.maxNumDigits);
         this._RedDigits.object.position.z = this.judgmentZDepth;
-        this._RedDigits.object.position.y = this.comboYPosition - 0.35;
+        this._RedDigits.object.position.y = this.comboYPosition - 0.36;
         this._object.add(this._RedDigits.object);
 
 

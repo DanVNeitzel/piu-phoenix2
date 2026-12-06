@@ -172,6 +172,7 @@ class Engine {
     _onStageCleared = undefined ;
     _onFrameLog = undefined ;
     _playBackSpeedEnabled = true ;
+    _resetVisualTiming = false ;
 
     containerId ;
 
@@ -653,10 +654,10 @@ class Engine {
 
 
 
-    animate() {
+    animate(frameTime = performance.now()) {
         //Note that .bind(this) is important so it doesnt lose the local context.
         this._id = window.requestAnimationFrame(this.animate.bind(this));
-        this.render();
+        this.render(frameTime);
 
     }
 
@@ -669,6 +670,9 @@ class Engine {
 
         const cleanMaterial = material => {
             material.dispose() ;
+            for(const texture of material.userData?.judgmentTextures || []) {
+                if(texture !== material.map)texture.dispose();
+            }
 
             // dispose textures
             for (const key of Object.keys(material)) {
@@ -692,12 +696,16 @@ class Engine {
         })
     }
 
-    render() {
+    render(frameTime = performance.now()) {
 
         // It is the amount of time since last call to render.
         const delta = this.clock.getDelta();
         // Freeze judgments and input processing together with the audio clock.
-        if (this.paused) return;
+        if (this.paused) {this._resetVisualTiming = true;return;}
+        if (this._resetVisualTiming) {
+            for (const object of this._updateList) object.resetVisualClock?.();
+            this._resetVisualTiming = false;
+        }
 
         //remote frames
         for (var i = 0 ; i < this._inputFrameLogList.length; i++) {
@@ -714,7 +722,7 @@ class Engine {
 
         // Update gameObjects
         for (var i = 0 ; i < this._updateList.length ; i++ ) {
-            this._updateList[i].update(delta) ;
+            this._updateList[i].update(delta, frameTime) ;
         }
 
         // update tweens

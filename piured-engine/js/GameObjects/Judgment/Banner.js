@@ -29,9 +29,7 @@ class Banner extends GameObject {
 
         this._mesh = this._resourceManager.constructJudgmentBanner( ) ;
 
-        // 0.6
-        this._mesh.material.map.repeat.set(1,1/6);
-        this._mesh.material.map.offset.set(0,0);
+        this.setGrade('p');
         this._mesh.scale.set( 0.6 , 0.6, 1 ) ;
         this._mesh.material.opacity = 0.0 ;
 
@@ -92,7 +90,7 @@ class Banner extends GameObject {
         this.burnTween = new TWEEN.Tween( this._mesh.material.color ).to( { r:10 ,g:10,b:2 } , 1 ).delay(diffuseTimeWait).start();
 
 
-        this._mesh.scale.set(0.87, 0.87) ;
+        this._mesh.scale.set(0.648, 0.648) ;
         this._mesh.material.opacity = 1.0 ;
         this._mesh.position.y = this._mesh.scale.y / 5;
 
@@ -103,24 +101,18 @@ class Banner extends GameObject {
     }
 
     setGrade(grade) {
-        switch (grade) {
-            case 'p':
-                this._mesh.material.map.offset.set(0,5/6) ;
-                break ;
-            case 'gr':
-                this._mesh.material.map.offset.set(0,4/6) ;
-                break;
-            case 'go':
-                this._mesh.material.map.offset.set(0,2/6) ;
-                break;
-            case 'b':
-                this._mesh.material.map.offset.set(0,1/6) ;
-                break;
-            case 'm':
-                this._mesh.material.map.offset.set(0,0) ;
-                break;
-
-        }
+        const art=PiuJudgmentArt.grades[grade];
+        if(!art || this._grade===grade)return;
+        this._grade=grade;
+        this._mesh.material.map=this._mesh.userData.judgmentMaps[grade];
+        const ratio=art.crop[2]/art.crop[3];
+        // At the resting scale of .6, every judgment is .4 arrow units high.
+        const height=2/3,width=height*ratio;
+        const positions=this._mesh.geometry.attributes.position;
+        for(let i=0;i<positions.count;i++)positions.setXY(i,
+            Math.sign(positions.getX(i))*width/2,Math.sign(positions.getY(i))*height/2);
+        positions.needsUpdate=true;
+        this._mesh.geometry.computeBoundingSphere();
     }
 
 

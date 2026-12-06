@@ -1,7 +1,43 @@
 {
-  "version": "0.8.178",
+  "version": "0.8.183",
   "date": "2026-12-05",
   "updates": [
+    {
+      "category": "Proporções dos julgamentos na gameplay",
+      "items": [
+        "Julgamentos com altura uniforme e escala proporcional às setas, conforme a referência aprovada.",
+        "COMBO e números redimensionados e reposicionados para formar um conjunto compacto, com animações de entrada mais discretas."
+      ]
+    },
+    {
+      "category": "Novas artes dos julgamentos",
+      "items": [
+        "Imagens de PERFECT, GREAT, GOOD, BAD e MISS aplicadas na gameplay e na tela de pontuação.",
+        "Enquadramento das margens transparentes e proporções preservadas, com texturas carregadas antes da partida."
+      ]
+    },
+    {
+      "category": "Documentação atualizada",
+      "items": [
+        "README atualizado com grades por dificuldade, melhorias de resultados e sincronização visual da gameplay.",
+        "Incluídas orientações para testar a fluidez na frequência habitual do monitor e comandos de validação de timing, pausa e grades."
+      ]
+    },
+    {
+      "category": "Movimento mais uniforme na gameplay",
+      "items": [
+        "Removido o limite de teste de 60 FPS: a renderização volta a acompanhar a frequência disponível da tela.",
+        "Relógio visual contínuo sincronizado ao áudio para reduzir a irregularidade no deslocamento das setas.",
+        "Julgamentos preservam o relógio de áudio; pausas, retomadas, offsets e mudanças de velocidade reposicionam o relógio visual."
+      ]
+    },
+    {
+      "category": "Teste de gameplay a 60 FPS",
+      "items": [
+        "Renderização da gameplay limitada a 60 FPS para comparação de fluidez.",
+        "Áudio, leitura dos controles e julgamentos mantêm a cadência de atualização anterior."
+      ]
+    },
     {
       "category": "Grade na seleção de nível",
       "items": [

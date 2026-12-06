@@ -20,6 +20,34 @@
 
 
 
+/* Smooth the visual timeline, never the clock used to judge notes. */
+class VisualClock {
+    reset() {
+        this.time = NaN;
+        this.lastFrameTime = NaN;
+        this.lastAudioTime = NaN;
+    }
+
+    sample(audioTime, frameTime, rate, running = true) {
+        const elapsed = (frameTime - this.lastFrameTime) / 1000;
+        const predicted = this.time + Math.max(0, elapsed) * rate;
+        const error = audioTime - predicted;
+        if (!running || !Number.isFinite(predicted) || elapsed > .25 || elapsed < 0 ||
+            rate !== this.rate || audioTime < this.lastAudioTime - .001 ||
+            Math.abs(error) > .1 * Math.max(1, rate)) {
+            this.time = audioTime;
+        } else {
+            // Follow the display clock; correct audio drift gently over 500 ms.
+            const correction = error * (1 - Math.exp(-elapsed / .5));
+            this.time = Math.max(this.time, predicted + correction);
+        }
+        this.lastFrameTime = frameTime;
+        this.lastAudioTime = audioTime;
+        this.rate = rate;
+        return this.time;
+    }
+}
+
 class BeatManager extends GameObject {
 
 
@@ -63,6 +91,10 @@ class BeatManager extends GameObject {
         this.currentBeat = 0 ;
         this.currentTickCount = 1 ;
         this.lastSongAudioTime = NaN;
+        this.visualClock = new VisualClock();
+        this.visualClock.reset();
+        this.visualBeat = 0;
+        this.visualYDisplacement = -100;
 
 
     }
@@ -77,9 +109,14 @@ class BeatManager extends GameObject {
     }
 
 
-    update(delta) {
+    resetVisualClock() {
+        this.visualClock?.reset();
+    }
+
+    update(delta, frameTime = globalThis.performance?.now() ?? 0) {
 
         const songAudioTime = this.song.getCurrentAudioTime(this.level) - this.customOffset ;
+        if (this.requiresResync) this.resetVisualClock();
 
         if ( songAudioTime <= 0.0 || this.requiresResync || !Number.isFinite(this.lastSongAudioTime)) {
         // if ( true ) {
@@ -101,6 +138,13 @@ class BeatManager extends GameObject {
         this.currentYDisplacement = this.second2displacement.scry(this._currentChartAudioTime).y ;
 
         this.currentBeat = this.second2beat.scry(this._currentChartAudioTime).y ;
+
+        const running = !this.song.context || this.song.context.state === 'running';
+        const visualRate = songAudioTime <= 0 ? 1 : this.playBackSpeed;
+        const visualTime = this.visualClock.sample(this._currentAudioTime, frameTime, visualRate, running);
+        const visualChartTime = this.songTime2Second.scry(visualTime).y;
+        this.visualYDisplacement = this.second2displacement.scry(visualChartTime).y;
+        this.visualBeat = this.second2beat.scry(visualChartTime).y;
 
 
 
@@ -168,8 +212,8 @@ class BeatManager extends GameObject {
         return false ;
     }
 
-    getCurrentSpeed() {
-        return this.beat2speed.scry(this.currentBeat).y ;
+    getCurrentSpeed(beat = this.currentBeat) {
+        return this.beat2speed.scry(beat).y ;
     }
 
 

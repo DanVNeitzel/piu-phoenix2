@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.174 · Atualizado em 03/12/2026**
+**Versão 0.8.183 · Atualizado em 05/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -72,12 +72,18 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Canais e níveis vazios do Difficulty Zone aparecem com cadeado vermelho e não permitem entrada por clique, toque ou teclado.
 - SERIES ZONE reúne 1ST~ZERO, NX~NXA, FIESTA~FIESTA2, PRIME, PRIME 2, XX, PHOENIX e PHOENIX 2. Escolha a série para acessar suas músicas; voltar segue o caminho músicas → séries → canais principais.
 - Escolha de charts Single, Double e Half Double, quando disponíveis na música.
+- Melhor grade salvo de cada chart exibido em tamanho discreto acima do número da dificuldade, nas bolas da seleção de música e da seleção de nível. Os grades acompanham o perfil ativo e o Rush selecionado; charts sem recorde ficam sem grade.
 - Command Window no desktop e no celular, com velocidade, Auto Velocity, playback, offset, noteskin, VANISH, FD, HJ, RANDOM NOTE e AUTOPLAY.
 - Noteskins **PHOENIX** e **PHOENIX 2**, com receptores, notas, corpos e pontas próprios para os longs. A PHOENIX 2 inclui movimento contínuo da arte interna das setas azuis e vermelhas.
 - Controles por teclado e touchpad com ajustes de layout para dispositivos móveis.
 - Pausa e retomada da partida, com confirmação para abandonar.
+- Movimento das setas com relógio visual contínuo sincronizado ao áudio e renderização acompanhando a frequência disponível da tela, sem o limite experimental de 60 FPS. Os julgamentos continuam usando o relógio de áudio.
+- Contador de FPS opcional nas Configurações, exibido no canto inferior esquerdo durante a gameplay.
 - Efeito elétrico na barra de vida quando o combo atual ultrapassa 90, com animação pré-renderizada para reduzir o trabalho durante a gameplay.
 - Resultado com score, precisão em porcentagem, classificação, julgamentos e evolução de score, misses e max combo em relação ao recorde pessoal.
+- Artes de **PERFECT**, **GREAT**, **GOOD**, **BAD** e **MISS** compartilhadas pela gameplay e pela tela de pontuação, com proporções e transparência preservadas.
+- Na gameplay, os julgamentos têm altura uniforme e escala proporcional às setas; COMBO e números formam um conjunto compacto, com animação de entrada discreta.
+- Partida atual e recorde anterior separados em painéis, com colunas identificadas e valores atuais destacados. Modificadores e controles ajustados para telas estreitas e celulares em paisagem.
 - Contagem de score e julgamentos a cada quadro da tela; grade e plate entram juntos assim que ela termina, com animação de 0,45 segundo.
 - Promoção de Pumbility no Full Mode dos perfis criados, com novo emblema, ganho de pontos e efeito sonoro de subida de nível.
 - **Note Timing** no Full Mode: OFF, FAST/LATE ou milissegundos, com resumo dos desvios no resultado.
@@ -199,6 +205,29 @@ A implementação incluída em [`piured-engine/`](piured-engine/) deriva da **[p
 [`Demo/DemoLogic.js`](Demo/DemoLogic.js) prepara a configuração da música e do jogador. [`Demo/LocalStage/RunLocalStage.js`](Demo/LocalStage/RunLocalStage.js) cria a instância de `Engine`, configura o palco com `StageConfig`, adiciona o jogador com `PlayerConfig` e conecta os controles. Ao concluir a música, a aplicação retorna à interface de resultados e registra a jogada no armazenamento local, exceto quando o AUTOPLAY está ativo.
 
 O ponto principal da engine é [`piured-engine/js/Engine.js`](piured-engine/js/Engine.js). A existência de abstrações para múltiplos jogadores na engine não implica que esta interface single player ofereça partidas online.
+
+### Fluidez e sincronização da gameplay
+
+A renderização usa `requestAnimationFrame` para acompanhar os frames disponibilizados pelo navegador em telas de 60, 75, 120, 144 Hz ou outras frequências. O limite experimental de 60 FPS foi removido; a taxa efetiva depende do navegador, da tela e do desempenho do dispositivo.
+
+O [`BeatManager`](piured-engine/js/GameObjects/BeatManager/BeatManager.js) mantém um relógio visual contínuo, baseado no tempo dos frames e corrigido gradualmente pelo áudio. Esse relógio reduz a variação do deslocamento causada pelas atualizações em blocos do relógio de áudio. O movimento aplica as conversões do chart para BPM, stops, delays, scrolls, speeds e warps, preservando as paradas e os saltos intencionais da música. Pausas, retomadas, ajustes de offset e mudanças de playback resincronizam o relógio visual.
+
+Os julgamentos de notas e holds continuam na linha do tempo original do áudio. A suavização atua na apresentação das setas, sem substituir o relógio de pontuação. O [contador de FPS](assets/js/gameplay-fps.js) mostra a média dos renders a cada 500 ms; esse número sozinho não mede a regularidade do movimento nem confirma quantos frames chegaram ao monitor.
+
+Para comparar localmente, mantenha a frequência habitual do monitor, recarregue com **Ctrl + F5** e inicie uma nova partida na mesma música, dificuldade e velocidade. Ative **FPS na gameplay** nas Configurações e observe tanto o deslocamento das setas quanto a taxa apresentada. Em uma tela de 75 Hz, não é necessário mudar para 60 Hz para testar esta versão.
+
+Os testes abaixo verificam a cadência de renderização, o relógio visual em frequências de 60 a 240 Hz, os efeitos de timing do chart e a preservação dos julgamentos. O teste de navegador também cobre pausa e retomada e requer Playwright com Chromium:
+
+```sh
+node --test tests/gameplay-frame-pacing.test.cjs tests/judgment-timeline.test.cjs
+python tests/gameplay-frame-pacing.browser.py
+```
+
+Para validar os grades nas seleções de música e nível, incluindo perfis, Rush e layouts de desktop e celular:
+
+```sh
+python tests/selection-grades.browser.py
+```
 
 ## Estrutura
 

@@ -23,7 +23,7 @@ class PNGTexture {
 
     _map ;
 
-    constructor(texturePath) {
+    constructor(texturePath, onLoad) {
 
         this.clonedTextures = [] ;
         let clonedTexturesLocal = this.clonedTextures ;
@@ -34,6 +34,7 @@ class PNGTexture {
                 map.needsUpdate = true ;
                 engine.renderer.initTexture(map) ;
             }
+            onLoad?.(mapLocal);
         }) ;
 
 

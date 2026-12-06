@@ -1,0 +1,7 @@
+#performance .result-judgments .judgment-art{
+  display:inline-block;position:relative;overflow:hidden;vertical-align:middle;
+  width:calc(var(--judgment-ratio)*1em);max-width:100%;aspect-ratio:var(--judgment-ratio);
+}
+#performance .result-judgments .judgment-art img{
+  display:block;position:absolute;max-width:none;margin:0;object-fit:fill;
+}
