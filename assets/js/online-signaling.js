@@ -29,8 +29,8 @@
           if(state.status==='cancelled')throw new Error(state.reason);
           if(state.status==='paired'){
             pairedAt??=Date.now();
-            if(Date.now()-pairedAt>90000)throw new Error('A conexão direta não foi concluída. Busque novamente ou tente outra rede.');
-            onStatus('Conectando os dois jogadores…');
+            if(Date.now()-pairedAt>90000)throw new Error(this.peer?.failureMessage()||'Não foi possível conectar os jogadores. Tente novamente ou use outra rede.');
+            onStatus(this.peer?.connectionMessage()||'Conectando os dois jogadores…');
             if(!this.peer)this.peer=root.PiuPeer.create(band,player,offers);
             if(state.role==='host'&&!sent){
               const code=await this.peer.createOffer();if(this.closed)break;

@@ -71,11 +71,60 @@ A imagem executa somente o serviço HTTP na porta 8080, escuta em `0.0.0.0` e n�
 3. O amigo usa **ENTRAR COM CONVITE**, cola o convite, gera a resposta e devolve o novo código.
 4. O criador aplica a resposta. Quando aparecer COMPLETE!, os dois confirmam a partida.
 
-Os códigos devem ser copiados por inteiro. Se a cópia automática estiver bloqueada, o campo fica selecionado para copiar manualmente. Não há requisições ao serviço de fila nesse modo.
+Os códigos devem ser copiados por inteiro. Se a cópia automática estiver bloqueada, o campo fica selecionado para copiar manualmente. O convite não entra na fila nem envia os códigos ao serviço. Quando habilitada, apenas a configuração temporária de TURN é obtida pela API; sem esse serviço, o convite continua tentando a conexão direta.
+
+## TURN para redes restritas
+
+**O site continua no GitHub Pages.** São três funções diferentes: Pages entrega HTML/JS e mídias; o serviço de sinalização encontra os jogadores; um servidor TURN externo pode transportar a conexão WebRTC quando a conexão direta não funciona. O endpoint de credenciais não é um relay e um serviço HTTP comum não substitui um servidor TURN.
+
+Para ativar em produção, use um servidor coturn ou um provedor TURN compatível com credenciais temporárias HMAC-SHA1. Configure na hospedagem do serviço Node.js:
+
+| Variável | Finalidade | Padrão |
+| --- | --- | --- |
+| `PIU_TURN_URLS` | URLs separadas por vírgula; por exemplo `turn:relay.exemplo.com:3478?transport=udp,turn:relay.exemplo.com:3478?transport=tcp,turns:relay.exemplo.com:443?transport=tcp` | sem relay |
+| `PIU_TURN_SECRET` | Mesmo segredo do `static-auth-secret` do coturn; mínimo de 24 caracteres | vazio |
+| `PIU_TURN_TTL` | Validade das credenciais, em segundos, entre 600 e 86400 | `3600` |
+
+Gere um segredo aleatório no servidor, por exemplo com `node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"`, e coloque-o somente nos segredos da hospedagem e na configuração privada do coturn. **Não coloque esse valor em `online-config.js`, no Pages, em URLs ou no Git.** O segredo não é retornado pela API. Combinações incompletas de URLs/segredo fazem o serviço recusar a inicialização.
+
+No coturn, habilite `use-auth-secret`, defina `static-auth-secret`, `realm` e os endereços de escuta/relay. Libere a porta TURN e a faixa de portas UDP dos relays no firewall; quando houver NAT, configure o IP público correspondente. Para `turns:` é necessário um certificado válido para o domínio do relay. TCP/TLS na porta 443 é uma alternativa para redes que bloqueiam UDP, mas não garante acesso em toda rede corporativa. O relay precisa de uma hospedagem que permita esses protocolos e portas, ou de um provedor TURN.
+
+Depois de atualizar o serviço Node.js, `GET /api/signaling/ice` retorna:
+
+```json
+{
+  "iceServers": [
+    {"urls":"stun:stun.l.google.com:19302"},
+    {"urls":["turns:relay.exemplo.com:443?transport=tcp"],"username":"expiracao:identificador-aleatorio","credential":"senha-temporaria"}
+  ],
+  "turnConfigured": true,
+  "expiresAt": 1796673600000
+}
+```
+
+`expiresAt` é um timestamp Unix em milissegundos; o exemplo é apenas de formato. O servidor gera uma identidade aleatória e uma senha temporária por requisição, sem nome do jogador. O navegador busca essa configuração somente ao preparar uma conexão e não a guarda em armazenamento local. Uma revanche reutiliza a conexão existente e não solicita novas credenciais. Sessões que ultrapassem a validade das credenciais podem precisar de uma nova conexão.
+
+O endpoint envia `Cache-Control: no-store`, aplica as origens autorizadas e permite até 30 emissões por minuto por endereço IP visto pelo processo. É um endpoint público, pois os perfis não têm autenticação de contas; CORS não autentica clientes externos. Configure também quotas e limites de tráfego no TURN/provedor. Atrás de um proxy, vários jogadores podem compartilhar o IP visível ao processo.
+
+Não é necessário alterar o endereço público do site: o frontend usa `/api/signaling/ice` na origem já configurada em `PIU_ONLINE_SIGNALING_URL`. Sem TURN configurado, a API retorna somente STUN. Se o serviço estiver indisponível, incompatível ou enviar credenciais vencidas, a política padrão continua tentando conexão direta e informa a falta de rota alternativa se a conexão falhar.
+
+### Outras configurações e diagnóstico
+
+Defina estas opções antes dos scripts de conexão, por instalação:
+
+- `window.PIU_WEBRTC_ICE_CONFIG_URL`: endpoint HTTPS alternativo no formato acima. Use `''` para desabilitar a busca de credenciais e manter convites inteiramente independentes do serviço.
+- `window.PIU_WEBRTC_ICE_SERVERS`: lista completa de servidores ICE, incluindo credenciais de curta duração quando houver TURN. Uma lista explícita tem prioridade sobre o endpoint; `[]` mantém os testes locais sem servidores externos. Não publique senhas TURN permanentes nessa lista.
+- `window.PIU_WEBRTC_ICE_TRANSPORT_POLICY`: `all` por padrão, permitindo conexão direta e relay; `relay` permite testar somente o TURN e recusa iniciar sem relay configurado. A opção não aparece no fluxo dos jogadores.
+
+Mensagens aos jogadores distinguem ausência de rota alternativa, falha ao obter sua configuração, autorização recusada, relay inacessível e perda de uma conexão já estabelecida. Erros de um servidor/interface, inclusive o código 701, são registrados para diagnóstico, mas não encerram uma conexão que ainda pode funcionar por outra rota. Uma desconexão temporária tem 12 segundos para se recuperar; uma negociação iniciada sem abertura do canal expira em 45 segundos. Cancelar também interrompe a espera pela coleta ICE.
+
+No console de desenvolvimento, `PiuPeer.current()?.diagnostics()` informa os estados, se houve candidato relay e se a rota selecionada foi `direct`, `relay` ou ainda `unknown`. Não inclui SDP, IPs, URLs dos servidores, nomes de usuário ou senhas. Isso não substitui um teste entre redes reais.
+
+Referências: [credenciais temporárias do coturn](https://github.com/coturn/coturn/wiki/turnserver), [configuração de RTCPeerConnection](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/RTCPeerConnection) e [erros na coleta ICE](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/icecandidateerror_event).
 
 ## Conectividade e limites
 
-- O STUN padrão é `stun.l.google.com:19302`. Ele auxilia a conexão direta, mas não mantém a fila. A implementação não inclui um relay TURN: redes que bloqueiam conexões diretas ainda podem exigir TURN.
+- O STUN padrão é `stun.l.google.com:19302`. Ele auxilia a conexão direta, mas não mantém a fila. O suporte a TURN depende de um relay externo configurado; o projeto não publica nem contrata esse serviço automaticamente.
 - `window.PIU_WEBRTC_ICE_SERVERS` permite configurar outros servidores ICE antes de carregar `online-peer.js`. Nos testes locais utiliza-se `[]` para verificar WebRTC real sem depender de STUN externo.
 - A conexão permanece na página principal; a gameplay abre em um iframe da mesma origem. Recarregar ou fechar a página principal interrompe a batalha.
 - Após a conexão dos dois navegadores, as sessões de sinalização são removidas. A gameplay não depende de consultas ao serviço; uma interrupção posterior do serviço não desfaz um DataChannel já estabelecido.
@@ -88,8 +137,17 @@ Os códigos devem ser copiados por inteiro. Se a cópia automática estiver bloq
 ## Verificação
 
 ```sh
-node --test tests/online-signaling.test.cjs tests/online-peer.test.cjs tests/online-matching.test.cjs
+node --test tests/online-signaling.test.cjs tests/online-peer.test.cjs tests/online-matching.test.cjs tests/online-ice.test.cjs tests/online-peer-network.test.cjs
 python tests/selection.browser.py SelectionBrowserTests.test_automatic_matching_connects_two_browsers_without_invitation_codes SelectionBrowserTests.test_automatic_matching_errors_cancel_and_retry SelectionBrowserTests.test_online_matching_connects_two_browsers_and_compares_results SelectionBrowserTests.test_manual_invitation_invalid_codes_and_cancel_close_the_peer
 ```
 
 O teste automático executa a sinalização em uma origem HTTP separada do site e abre dois contextos Chromium, um desktop e outro móvel. Verifica busca sem códigos, Single e Double, confirmação dos dois jogadores, início comum, banner da contagem, combos nos dois sentidos, resultados, retorno à faixa e desistência de ambos os lados. Também confirma que a gameplay não continua consultando a sinalização e que a API antiga de partidas não é utilizada. Os testes de erro cobrem serviço ausente/indisponível, saída da fila e nova tentativa. Isso valida o funcionamento local; a disponibilidade pública e a conexão entre redes diferentes dependem da hospedagem HTTPS e da conectividade ICE.
+
+Para verificar relay real localmente, sem contratar um serviço, existe um teste opcional com dois navegadores, política `relay`, credenciais temporárias e um servidor TURN UDP restrito ao loopback:
+
+```sh
+npm install --prefix output/turn-test --ignore-scripts --no-audit --no-fund node-turn
+python tests/online-ice.browser.py
+```
+
+Essa dependência é apenas de teste e fica em `output/`, fora do Git. O jogo e a API de produção continuam sem dependências npm. O teste verifica a rota selecionada como relay e a troca de confirmações no DataChannel; não valida TLS, o firewall do provedor nem redes externas. Se a dependência opcional não estiver instalada, o teste é marcado como ignorado.

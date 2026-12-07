@@ -1,7 +1,16 @@
 {
-  "version": "0.8.193",
+  "version": "0.8.194",
   "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Conexão online em redes restritas",
+      "items": [
+        "Suporte a TURN com credenciais temporárias fornecidas pelo serviço de sinalização, mantendo o site no GitHub Pages e o segredo permanente somente no servidor.",
+        "Configuração de relay por UDP, TCP ou TLS e opção de testar conexões somente pela rota alternativa.",
+        "Mensagens distinguem ausência de relay, falha ao obter credenciais, autorização recusada e interrupção da conexão; erros isolados de um servidor não encerram uma conexão saudável.",
+        "Tentativas sem resposta e coletas de conexão canceladas liberam seus temporizadores; diagnósticos não expõem endereços dos jogadores nem credenciais."
+      ]
+    },
     {
       "category": "Carregamento mais leve",
       "items": [

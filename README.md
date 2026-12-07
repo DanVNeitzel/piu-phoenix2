@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.193 · Atualizado em 07/12/2026**
+**Versão 0.8.194 · Atualizado em 07/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -129,7 +129,7 @@ Veja [as regras, os limites e os testes das melhorias](docs/progression-features
 
 O canal **ONLINE MATCHING** oferece busca automática de jogadores e gameplay via **WebRTC**, mantendo o site no **GitHub Pages**. Um serviço separado encontra jogadores na mesma faixa de Single ou Double com charts em comum e troca os dados iniciais de conexão. Confirmação, sorteio, combos e resultados seguem diretamente entre os navegadores. O endereço do serviço é configurado na instalação, sem aparecer para os jogadores.
 
-No orb **?? / READY**, confirme para buscar outro jogador: **SEARCHING → COMPLETE → confirmação dos dois → contagem com banner → gameplay**. O resultado mantém a tela de pontuação normal, suas configurações e os dados do rival. A alternativa **JOGAR POR CONVITE** continua disponível sem o serviço de fila. O modo usa STUN; redes que exigem relay TURN podem não conectar.
+No orb **?? / READY**, confirme para buscar outro jogador: **SEARCHING → COMPLETE → confirmação dos dois → contagem com banner → gameplay**. O resultado mantém a tela de pontuação normal, suas configurações e os dados do rival. A alternativa **JOGAR POR CONVITE** continua disponível sem o serviço de fila. O modo usa STUN e pode usar relay TURN em redes restritas quando um servidor externo estiver configurado. O site continua no GitHub Pages; o Pages não executa o relay. Consulte a [configuração de TURN e os diagnósticos](docs/online-matching.md#turn-para-redes-restritas).
 
 Para testar a busca localmente, execute `iniciar-online.cmd` e abra `http://127.0.0.1:8766/` em dois navegadores. Para uso público no Pages, publique o serviço Node.js e configure sua origem HTTPS em `assets/js/online-config.js`. Consulte [as instruções de configuração, hospedagem e testes](docs/online-matching.md).
 

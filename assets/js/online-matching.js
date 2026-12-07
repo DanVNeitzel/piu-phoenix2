@@ -204,7 +204,7 @@
         byId('invite-output').value=code;byId('invite-out-label').hidden=false;byId('invite-copy').hidden=false;
         byId('invite-help').textContent='Envie este código de resposta para o criador. Mantenha esta página aberta.';
       }
-      inviteStatus('Aguardando a conexão direta entre os dois navegadores...');
+      inviteStatus(connection.connectionMessage());
       const started=Date.now();
       while(version===generation&&dialog.open){
         const state=await connection.request('state');
@@ -213,7 +213,7 @@
           showMatch(state);await watchMatch(version);return;
         }
         if(state.status==='cancelled')throw new Error(state.reason);
-        if(Date.now()-started>90000)throw new Error('Não foi possível conectar. Confira a troca dos códigos e tente outra rede ou um novo convite.');
+        if(Date.now()-started>90000)throw new Error(connection.failureMessage());
         await delay(500);
       }
     }catch(error){if(version===generation){inviteStatus(error.message,true);busy(false);byId('invite-create').disabled=false;byId('invite-join').disabled=false;byId('invite-apply').disabled=false;}}
