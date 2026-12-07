@@ -10,6 +10,7 @@
   const plateNames = {UG:'ULTIMATE GAME',PG:'PERFECT GAME',EG:'EXTREME GAME',SG:'SUPERB GAME',MG:'MARVELOUS GAME',TG:'TALENTED GAME',FG:'FAIR GAME',RG:'ROUGH GAME'};
   let scoreFrame = null,countTimer=null,renderCount = null,resultVersion = 0,awardRevealVersion = -1,leaving=false;
   let countFinished=Promise.resolve(),resolveCountFinished=()=>{};
+  let promotionFinished=Promise.resolve(),resolvePromotionFinished=()=>{};
   let countEntries=[],comparisonSignature=null;
   let retryConfig = null;
   const resultTheme=new Audio('assets/sounds/PHOENIX_2_RESULT_GRADE.mp3');
@@ -143,6 +144,7 @@
     stopPromotionSound();
     promotionPending = false;
     promotion.hidden = true;
+    resolvePromotionFinished();
   }
   function prepareAwardImages() {
     const images=[...view.querySelectorAll('.result-rank,.result-plate')].filter(image=>!image.hidden);
@@ -160,9 +162,10 @@
     view.classList.remove('awards-pending');view.classList.add('awards-ready');
     if(promotionPending && !leaving){
       promotionPending = false;
+      promotionFinished=new Promise(resolve=>{resolvePromotionFinished=resolve;});
       promotion.hidden = false;
       promotionSound.play().catch(()=>{});
-      promotionTimer = setTimeout(()=>{promotion.hidden=true;},2400);
+      promotionTimer = setTimeout(()=>{promotion.hidden=true;resolvePromotionFinished();},2400);
     }
   }
   function finishCount() {
@@ -176,6 +179,31 @@
   }
   async function whenCountFinished() {
     while(renderCount!==null)await countFinished;
+  }
+  async function whenPresentationFinished() {
+    const version=resultVersion;
+    const active=()=>version===resultVersion&&!leaving&&document.body.classList.contains('results-active');
+    await whenCountFinished();
+    if(!active())return false;
+    // Failed or stalled images must not hold the result screen indefinitely.
+    let timeout;
+    try{
+      await Promise.race([
+        Promise.all([...view.querySelectorAll('img')].filter(image=>image.getClientRects().length&&getComputedStyle(image).visibility!=='hidden')
+          .map(image=>image.decode().catch(()=>{}))),
+        new Promise(resolve=>{timeout=setTimeout(resolve,4000);})
+      ]);
+    }finally{clearTimeout(timeout);}
+    do{
+      await whenCountFinished();
+      if(!active())return false;
+      // Include the grade/plate entrance and promotion, but never decorative loops.
+      const animations=view.getAnimations({subtree:true}).filter(animation=>
+        !['finished','idle'].includes(animation.playState)&&Number.isFinite(animation.effect?.getComputedTiming().endTime));
+      await Promise.all([promotionFinished,...animations.map(animation=>animation.finished.catch(()=>{}))]);
+      if(!active())return false;
+    }while(renderCount!==null);
+    return true;
   }
   function makeCounters(entries) {
     return entries.map(({node,value,format})=>{
@@ -231,6 +259,7 @@
   async function fadeOut(){
     if(leaving || !document.body.classList.contains('results-active') || root.PiuScoreShare?.isBusy())return false;
     leaving=true;
+    root.PiuTitleUnlock?.cancel();
     finishCount();
     clearPromotion();
     stopCountSound();
@@ -242,6 +271,7 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    root.PiuTitleUnlock?.cancel();
     root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
     clearPromotion();
@@ -251,6 +281,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    root.PiuTitleUnlock?.cancel();
     root.PiuJudgmentArt?.prepare();root.PiuNextStage?.prepare();
     root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
@@ -435,7 +466,7 @@
       event.preventDefault(); event.stopImmediatePropagation(); if (!event.repeat) byId('resultNext').click();
     }
   },true);
-  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,accuracy,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,animateRival,playTheme,stopTheme};
+  root.PiuResults = {show,close,fadeOut,retry,isLeaving:()=>leaving,rank,plate,accuracy,gradeImage,gradeClass,exportGrade,finishCount,whenCountFinished,whenPresentationFinished,animateRival,playTheme,stopTheme};
   root.addEventListener('pagehide',stopCountSound);
   root.addEventListener('pagehide',stopPromotionSound);
   document.addEventListener('visibilitychange',()=>{

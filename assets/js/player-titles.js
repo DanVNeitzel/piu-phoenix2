@@ -73,7 +73,9 @@
   function equip(id){if(!catalog.some(t=>t.id===id)||!earned(id))throw new Error('Este título ainda está bloqueado.');localStorage.setItem(key('piu_title_equipped'),id);return equipped();}
   function notify(ids){
     if(!root.PiuProfiles.hasProgression())return;
-    const names=[...new Set(ids||[])].map(id=>catalog.find(t=>t.id===id)?.name).filter(Boolean);
+    const titles=[...new Set(ids||[])].map(id=>catalog.find(t=>t.id===id)).filter(title=>title&&earned(title.id));
+    if(root.PiuTitleUnlock){root.PiuTitleUnlock.show(titles);return;}
+    const names=titles.map(title=>title.name);
     if(names.length && typeof root.showNotification==='function')root.showNotification('Títulos conquistados: '+names.join(' · '),'success');
   }
   root.PiuTitles={cuts,tiers,catalog,badge,progress,snapshot,recalculate,earned,equipped,equip,notify};

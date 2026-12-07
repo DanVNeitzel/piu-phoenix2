@@ -1,7 +1,61 @@
 {
-  "version": "0.8.195",
+  "version": "0.8.203",
   "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Controles da demonstração durante a animação",
+      "items": [
+        "Bloco de demonstração fica com opacidade zero durante a repetição e reaparece ao término da sequência, sem interceptar cliques enquanto está oculto."
+      ]
+    },
+    {
+      "category": "Repetição da demonstração",
+      "items": [
+        "Ao clicar em Repetir sequência, o bloco de demonstração sobe para o topo e aguarda dois segundos antes de reiniciar a apresentação."
+      ]
+    },
+    {
+      "category": "Conquista sem botão de fechar",
+      "items": [
+        "Removido o X do canto superior direito da animação de novo título no desktop e no celular."
+      ]
+    },
+    {
+      "category": "Conquista após o resultado completo",
+      "items": [
+        "Tela de novo título aguarda a contagem, o carregamento das artes e as animações da grade e da plate antes de aparecer.",
+        "Quando há promoção de Pumbility, o novo título aparece após o término da promoção. Sair do resultado cancela apresentações pendentes."
+      ]
+    },
+    {
+      "category": "Alinhamento da conquista no desktop",
+      "items": [
+        "NEW TITLE centralizado entre as linhas azuis e nome do título centralizado na faixa laranja no desktop.",
+        "PLAYER 1 reposicionado acima da linha vermelha no desktop."
+      ]
+    },
+    {
+      "category": "Saída da conquista no celular",
+      "items": [
+        "Na saída da animação em retrato, NEW TITLE desliza para a direita e a personagem sai pela esquerda.",
+        "PLAYER 1, nome do título, faixa e fundo desaparecem em fade sincronizado, respeitando a preferência de movimento reduzido."
+      ]
+    },
+    {
+      "category": "Novo título no celular",
+      "items": [
+        "Celebração em retrato ocupa toda a tela, com NEW TITLE, título conquistado e PLAYER 1 centralizados acima da personagem.",
+        "Personagem ganha arte própria para celular, com linhas de neon na parte inferior e faixa do título ampliada para facilitar a leitura."
+      ]
+    },
+    {
+      "category": "Animação de novo título",
+      "items": [
+        "Novos títulos são apresentados com fundo de neon, NEW TITLE, PLAYER 1 e entrada animada da personagem PHOENIX 2.",
+        "Conquistas aparecem após a contagem da pontuação e em sequência quando vários títulos são desbloqueados, com opção de fechar e respeito à preferência de movimento reduzido.",
+        "Página de prévia permite reproduzir a animação sem alterar as conquistas dos jogadores."
+      ]
+    },
     {
       "category": "Backup criptografado dos jogadores",
       "items": [

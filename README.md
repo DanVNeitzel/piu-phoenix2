@@ -168,6 +168,8 @@ Os emblemas vão de **Bronze** a **Abyss Absolute**, começando em 10.000 pontos
 
 Para avaliar resultados antigos, abra **Perfil → Títulos → Recalcular conquistas**. A seção permite consultar requisitos e progresso, filtrar conquistados ou bloqueados e equipar títulos já conquistados. **[TWIST S] LV.1** exige SSS ou melhor em Scorpion King S15; **GOLD MEMBER** usa o contador de 100 partidas. Os títulos de CO-OP, Legacy e Canon D S20 permanecem indisponíveis pelos motivos apresentados na interface e em [Perfis locais e títulos](docs/perfis-e-titulos.md).
 
+Novos títulos exibem uma celebração com a personagem PHOENIX 2 após a apresentação completa do resultado: contagem, carregamento das artes, entrada da grade/plate e promoção de Pumbility, quando houver. Várias conquistas aparecem em sequência; Enter, Escape ou S dispensam a apresentação atual. Sair do resultado cancela conquistas ainda em apresentação. A preferência de movimento reduzido mantém as artes sem as animações. Abra [a prévia de novo título](title-preview.html) para reproduzir a apresentação sem alterar os dados dos jogadores.
+
 ### Controles padrão
 
 As teclas podem ser alteradas nas configurações.

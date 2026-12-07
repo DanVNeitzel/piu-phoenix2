@@ -1,0 +1,46 @@
+#title-unlock{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:white;overscroll-behavior:contain}
+#title-unlock:not([open]){display:none}
+#title-unlock::backdrop{background:rgb(0 0 0 / .74)}
+.title-unlock-scene{position:absolute;left:0;top:50%;width:100%;height:min(100svh,54.26vw);transform:translateY(-50%);container-type:inline-size;isolation:isolate}
+.title-unlock-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;animation:title-lines .45s ease-out both}
+.title-unlock-content{position:absolute;left:6%;top:0;width:70%;height:100%;z-index:2;text-align:center}
+.title-unlock-heading{position:absolute;left:4%;top:8.13%;width:92%;height:32%;object-fit:contain;animation:title-heading .55s .15s cubic-bezier(.16,1,.3,1) both}
+.title-unlock-name{position:absolute;left:0;top:44.93%;width:100%;height:11%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-family:Arial,sans-serif;font-size:var(--title-name-size);font-weight:900;line-height:1;text-shadow:0 2px 4px #000,0 0 12px #fff8;animation:title-name .35s .65s ease-out both}
+.title-unlock-player{position:absolute;left:30%;top:53%;width:40%;height:23%;object-fit:contain;animation:title-player .45s .45s ease-out both}
+.title-unlock-character{position:absolute;right:-2%;bottom:-6%;height:112%;width:auto;max-width:34%;object-fit:contain;object-position:right bottom;z-index:3;filter:drop-shadow(-8px 0 14px #03e8ff44);transform-origin:right bottom;animation:title-character .65s .25s cubic-bezier(.16,1,.3,1) both}
+.title-unlock-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#dcffffaa 50%,transparent 75%);animation:title-flash .55s .6s ease-out both}
+#title-unlock[open]{animation:title-dismiss .4s 4s ease-in both}
+@keyframes title-lines{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
+@keyframes title-heading{from{opacity:0;transform:translateX(-70%) scaleX(1.3)}to{opacity:1;transform:none}}
+@keyframes title-name{from{opacity:0;filter:blur(8px);transform:scale(1.15)}to{opacity:1;filter:none;transform:none}}
+@keyframes title-player{from{opacity:0;transform:translateY(45%)}to{opacity:1;transform:none}}
+@keyframes title-character{from{opacity:0;transform:translateX(110%) rotate(5deg)}to{opacity:1;transform:none}}
+@keyframes title-flash{from{opacity:0;transform:translateX(-100%)}35%{opacity:.65}to{opacity:0;transform:translateX(100%)}}
+@keyframes title-dismiss{to{opacity:0;transform:translateX(-8%)}}
+@keyframes title-mobile-right{from{transform:none;opacity:1}to{transform:translateX(125%);opacity:1}}
+@keyframes title-mobile-left{from{transform:none;opacity:1}to{transform:translateX(-110vw);opacity:1}}
+@keyframes title-mobile-fade{from{opacity:1}to{opacity:0}}
+@keyframes title-mobile-backdrop{from{background:rgb(0 0 0 / .74)}to{background:rgb(0 0 0 / 0)}}
+@media(orientation:portrait){
+  #title-unlock[open]{animation:none}
+  #title-unlock[open]::backdrop{animation:title-mobile-backdrop .6s 3.8s ease-in forwards}
+  .title-unlock-scene{top:0;height:100%;transform:none}
+  .title-unlock-background{visibility:hidden}
+  .title-unlock-scene::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(to bottom,transparent 12.9%,#001bff 13.2%,#18baff 13.4%,#001bff 13.6%,transparent 14%,transparent 28.9%,#4717ff 29.2%,#c555ff 29.4%,#4717ff 29.6%,transparent 30%),radial-gradient(ellipse at 65% 70%,#001720,#00051a 70%);animation:title-lines .45s ease-out both}
+  .title-unlock-scene::after{content:"";position:absolute;left:0;top:52%;width:100%;height:48%;z-index:1;background:url('img/phx2/lines_new_title.png') center/100% 100% no-repeat;animation:title-lines .45s ease-out both}
+  .title-unlock-content{left:0;width:100%}
+  .title-unlock-content::before{content:"";position:absolute;left:0;top:35%;width:100%;height:8%;box-sizing:border-box;border-block:2px solid #fff82c;background:linear-gradient(90deg,#19020a,#47001d 50%,#19020a);box-shadow:0 -2px 5px #ff5100,0 2px 5px #ff5100,inset 0 3px 7px #ff5100,inset 0 -3px 7px #ff5100;animation:title-lines .45s ease-out both}
+  .title-unlock-heading{left:8%;top:15%;width:84%;height:15%}
+  .title-unlock-name{left:2%;top:35%;width:96%;height:8%;font-size:var(--title-name-mobile-size)}
+  .title-unlock-player{left:21%;top:43.5%;width:58%;height:9.5%}
+  .title-unlock-character{top:53%;bottom:auto;right:0;width:100%;height:47%;max-width:none;object-fit:cover;object-position:right top}
+  .title-unlock-heading{animation:title-heading .55s .15s cubic-bezier(.16,1,.3,1) both,title-mobile-right .6s 3.8s ease-in forwards}
+  .title-unlock-character{animation:title-character .65s .25s cubic-bezier(.16,1,.3,1) both,title-mobile-left .6s 3.8s ease-in forwards}
+  .title-unlock-player{animation:title-player .45s .45s ease-out both,title-mobile-fade .6s 3.8s ease-in forwards}
+  .title-unlock-name{animation:title-name .35s .65s ease-out both,title-mobile-fade .6s 3.8s ease-in forwards}
+  .title-unlock-scene::before,.title-unlock-scene::after,.title-unlock-content::before{animation:title-lines .45s ease-out both,title-mobile-fade .6s 3.8s ease-in forwards}
+}
+@media(prefers-reduced-motion:reduce){
+  #title-unlock[open],#title-unlock::backdrop,#title-unlock *,#title-unlock *::before,#title-unlock *::after{animation:none!important}
+  .title-unlock-flash{display:none}
+}
