@@ -1,7 +1,15 @@
 {
-  "version": "0.8.194",
+  "version": "0.8.195",
   "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Backup criptografado dos jogadores",
+      "items": [
+        "Exportação dos dados em JSON criptografado com AES-256-GCM, com validação de integridade antes da restauração.",
+        "Arquivos alterados, corrompidos ou antigos sem criptografia são recusados sem substituir os dados atuais.",
+        "Backups continuam portáteis entre navegadores e dispositivos. A proteção local contra edição direta não substitui validação em servidor contra clientes modificados."
+      ]
+    },
     {
       "category": "Conexão online em redes restritas",
       "items": [

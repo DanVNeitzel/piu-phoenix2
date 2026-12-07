@@ -53,7 +53,28 @@
   }
   function writeJSON(key,value){preserve(key);root.localStorage.setItem(key,JSON.stringify(value));}
   function snapshot(){return Object.fromEntries(keys().map(key=>[key,root.localStorage.getItem(key)]));}
-  function createBackup(){
+  const maxBackupSize=20000000;
+  // Portable across browsers. This client-side key blocks direct file edits, not a modified client.
+  // Keep it stable across releases so previously exported backups remain readable.
+  const backupKey='VTqAozs4sQRWKWhlmSnvsu9BLXHuEJV0TPGth/bEcOk=';
+  const header={format:'piuweb-backup',version:2,algorithm:'AES-GCM',keyId:'portable-v1'};
+  const encode=bytes=>{
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return root.btoa(binary);
+  };
+  function decode(text){
+    if(typeof text!=='string'||!text.length||text.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(text))throw new Error();
+    const bytes=Uint8Array.from(root.atob(text),c=>c.charCodeAt(0));
+    if(encode(bytes)!==text)throw new Error();
+    return bytes;
+  }
+  async function key(){
+    if(!root.crypto?.subtle)throw new Error('Criptografia indisponível. Abra o jogo por HTTPS ou localhost em um navegador atualizado.');
+    return root.crypto.subtle.importKey('raw',decode(backupKey),'AES-GCM',false,['encrypt','decrypt']);
+  }
+  const aad=()=>new TextEncoder().encode(JSON.stringify(header));
+  async function createBackup(){
     const entries=snapshot();let recovered=0;
     for(const [key,raw]of Object.entries(entries)){
       try{validate(key,raw);}catch(_){
@@ -67,12 +88,15 @@
       }
     }
     const backup={format:'piuweb-backup',version:1,createdAt:new Date().toISOString(),entries};
-    inspect(JSON.stringify(backup));
-    return backup;
+    validateBackup(backup);
+    const secret=await key(),iv=root.crypto.getRandomValues(new Uint8Array(12));
+    const encrypted=await root.crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},secret,
+      new TextEncoder().encode(JSON.stringify(backup)));
+    const result={...header,iv:encode(iv),ciphertext:encode(new Uint8Array(encrypted))};
+    if(JSON.stringify(result).length>maxBackupSize)throw new Error('Arquivo de backup muito grande ou inválido.');
+    return result;
   }
-  function inspect(text){
-    if(typeof text!=='string'||text.length>20000000)throw new Error('Arquivo de backup muito grande ou inválido.');
-    let data;try{data=JSON.parse(text);}catch(_){throw new Error('Arquivo JSON inválido.');}
+  function validateBackup(data){
     if(!object(data)||data.format!=='piuweb-backup'||data.version!==1||!object(data.entries)||
       !Number.isFinite(Date.parse(data.createdAt)))throw new Error('Formato de backup inválido ou incompatível.');
     const rows=Object.entries(data.entries);
@@ -81,8 +105,24 @@
     return {data,profiles:rows.filter(([key])=>key.startsWith('piu_profile_v1:')).length,
       entries:rows.length,recovery:rows.filter(([key])=>key.startsWith(recoveryPrefix)).length};
   }
-  function restore(text){
-    const {data}=inspect(text),before=snapshot(),incoming=data.entries;
+  async function inspect(text){
+    if(typeof text!=='string'||text.length>maxBackupSize)throw new Error('Arquivo de backup muito grande ou inválido.');
+    let envelope;try{envelope=JSON.parse(text);}catch(_){throw new Error('Arquivo JSON inválido.');}
+    if(object(envelope)&&envelope.format===header.format&&envelope.version===1)
+      throw new Error('Backup antigo sem criptografia não é aceito. Exporte um novo backup pelo jogo atualizado.');
+    if(!object(envelope)||Object.keys(envelope).sort().join(',')!=='algorithm,ciphertext,format,iv,keyId,version'||
+      Object.keys(header).some(field=>envelope[field]!==header[field]))throw new Error('Formato de backup inválido ou incompatível.');
+    const secret=await key();let data;
+    try{
+      const iv=decode(envelope.iv),ciphertext=decode(envelope.ciphertext);
+      if(iv.length!==12||ciphertext.length<16)throw new Error();
+      const clear=await root.crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},secret,ciphertext);
+      data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear));
+    }catch(_){throw new Error('Backup alterado ou corrompido. A restauração foi bloqueada.');}
+    return validateBackup(data);
+  }
+  async function restore(text){
+    const {data}=await inspect(text),before=snapshot(),incoming=data.entries;
     try{
       // Write replacements first, so quota errors cannot delete existing profiles.
       for(const [key,raw]of Object.entries(incoming))root.localStorage.setItem(key,raw);

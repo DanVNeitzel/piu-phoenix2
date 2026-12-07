@@ -107,7 +107,11 @@ Validação dos idiomas: `python tests/i18n.browser.py` (requer Playwright com C
 
 ## Backup e recuperação dos dados locais
 
-Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. O arquivo contém dados pessoais locais: guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON criptografado com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. Guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+
+O formato 2 usa AES-256-GCM com IV aleatório de 12 bytes e autenticação de 128 bits, validada antes de qualquer gravação. Mudanças no conteúdo criptografado ou nos metadados do formato são recusadas. A exportação e a restauração exigem Web Crypto em HTTPS ou localhost; não há fallback sem criptografia. Backups antigos em texto aberto (formato 1) são recusados: exporte novamente os dados que ainda estão no navegador usando a versão atualizada.
+
+A chave portátil fica no código do cliente para permitir restauração em outro navegador ou dispositivo, sem senha. Essa proteção impede edição direta do JSON, mas não autentica a origem dos dados contra alguém que controle o cliente, extraia a chave ou altere o armazenamento antes de exportar. Proteção contra esse tipo de fraude exige dados autoritativos e assinatura/validação em servidor com segredo fora do navegador.
 
 **Restaurar backup** valida o arquivo e apresenta uma prévia antes de substituir os dados do jogo neste navegador. Exporte os dados atuais antes de confirmar. A restauração reinicia o jogo; dados de outras aplicações na mesma origem são mantidos. Se a gravação falhar, o jogo tenta recuperar o estado anterior e informa o resultado.
 
