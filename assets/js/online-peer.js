@@ -106,33 +106,89 @@
       if(!root.RTCPeerConnection)throw new Error('Este navegador não oferece WebRTC.');
       this.band=band;this.player=profile(player);this.offers=offersForBand(band,offers);this.id=uid();this.role='host';
       this.clockOffset=0;this.bestRtt=Infinity;this.closed=false;this.pending=new Map();this.parts=new Map();this.outgoing=Promise.resolve();this.sequence=0;this.lastSeen=Date.now();
-      this.pc=new RTCPeerConnection({iceServers:root.PIU_WEBRTC_ICE_SERVERS??[{urls:'stun:stun.l.google.com:19302'}]});
+      this.candidateTypes=new Set();this.iceErrors=[];this.route='unknown';this.everConnected=false;
+      try{this.pc=new RTCPeerConnection(root.PiuIce?.base()||{iceServers:root.PIU_WEBRTC_ICE_SERVERS??[{urls:'stun:stun.l.google.com:19302'}]});}
+      catch(_){throw new Error('Configuração de conexão inválida. Avise o responsável pelo jogo.');}
+      this.pc.onicecandidate=event=>{
+        const type=event.candidate?.type||event.candidate?.candidate?.match(/ typ (\w+)/)?.[1];
+        if(['host','srflx','prflx','relay'].includes(type))this.candidateTypes.add(type);
+      };
+      this.pc.onicecandidateerror=event=>{
+        // A server can fail on one interface while another route still succeeds.
+        const server=/^turns?:/i.test(event.url||'')?'turn':'stun',code=Number(event.errorCode);
+        if(this.iceErrors.length<16&&Number.isInteger(code)&&!this.iceErrors.some(e=>e.server===server&&e.code===code))this.iceErrors.push({server,code});
+      };
       this.pc.ondatachannel=event=>this.attach(event.channel);
-      this.pc.onconnectionstatechange=()=>{if(this.pc.connectionState==='failed')this.disconnect('Não foi possível conectar diretamente. Tente outra rede ou gere um novo convite.');};
+      this.pc.onconnectionstatechange=()=>{
+        if(this.pc.connectionState==='failed')this.disconnect(this.failureMessage());
+      };
+      this.pc.oniceconnectionstatechange=()=>{
+        clearTimeout(this.networkTimer);
+        if(this.closed)return;
+        if(this.pc.iceConnectionState==='failed')this.disconnect(this.failureMessage());
+        else if(this.pc.iceConnectionState==='disconnected')this.networkTimer=setTimeout(()=>this.disconnect(this.failureMessage()),12000);
+      };
       this.timer=setInterval(()=>{
         if(this.closed||this.channel?.readyState!=='open')return;
         if(Date.now()-this.lastSeen>25000){this.disconnect('O rival perdeu a conexão.');return;}
         this.send({type:'ping',time:Date.now()}).catch(()=>{});
       },2000);
     }
+    async configure(){
+      if(!this.configuration)this.configuration=(async()=>{
+        this.iceInfo=await (root.PiuIce?.resolve()||Promise.resolve({config:this.pc.getConfiguration(),turnConfigured:false,source:'local'}));
+        if(this.closed)throw new Error('Convite cancelado.');
+        try{this.pc.setConfiguration(this.iceInfo.config);}
+        catch(_){throw new Error('Configuração de conexão inválida. Avise o responsável pelo jogo.');}
+      })().catch(error=>{this.disconnect(error.message);throw error;});
+      return this.configuration;
+    }
+    failureMessage(){
+      if(this.everConnected)return 'A conexão com o rival foi interrompida. Tente novamente quando a rede estiver disponível.';
+      return root.PiuIce?.failure(this.iceInfo,this.iceErrors,this.candidateTypes)||'Não foi possível conectar os jogadores. Tente novamente ou use outra rede.';
+    }
+    connectionMessage(){return this.iceInfo?.turnConfigured?'Conectando os jogadores com rota alternativa disponível…':'Conectando os dois jogadores…';}
+    diagnostics(){return {connectionState:this.pc.connectionState,iceConnectionState:this.pc.iceConnectionState,
+      gatheringState:this.pc.iceGatheringState,turnConfigured:this.iceInfo?.turnConfigured===true,
+      configurationSource:this.iceInfo?.source||'pending',transportPolicy:this.pc.getConfiguration().iceTransportPolicy||'all',
+      relayCandidate:this.candidateTypes.has('relay'),route:this.route,errors:this.iceErrors.map(e=>({...e}))};}
+    startConnectionTimeout(){
+      if(this.connectionTimer||this.everConnected||this.closed)return;
+      this.connectionTimer=setTimeout(()=>{if(!this.everConnected&&!this.closed)this.disconnect(this.failureMessage());},45000);
+    }
+    async inspectRoute(){
+      try{
+        const stats=await this.pc.getStats();
+        const transport=[...stats.values()].find(s=>s.type==='transport'&&s.selectedCandidatePairId);
+        const pair=transport?stats.get(transport.selectedCandidatePairId):[...stats.values()].find(s=>s.type==='candidate-pair'&&s.state==='succeeded'&&s.nominated);
+        if(!pair)return;
+        this.route=[stats.get(pair.localCandidateId),stats.get(pair.remoteCandidateId)].some(candidate=>candidate?.candidateType==='relay')?'relay':'direct';
+      }catch(_){}
+    }
     async gather(){
-      if(this.pc.iceGatheringState==='complete')return;
-      await new Promise((resolve,reject)=>{
-        const timeout=setTimeout(()=>{done();if(/^a=candidate:/m.test(this.pc.localDescription?.sdp||''))resolve();else reject(new Error('A rede não concluiu a conexão. Tente gerar um novo código.'));},20000);
+      if(this.pc.iceGatheringState!=='complete')await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>{done();if(/^a=candidate:/m.test(this.pc.localDescription?.sdp||''))resolve();else reject(new Error(this.failureMessage()));},20000);
         const changed=()=>{if(this.pc.iceGatheringState==='complete'){done();resolve();}};
-        const done=()=>{clearTimeout(timeout);this.pc.removeEventListener('icegatheringstatechange',changed);};
+        const done=()=>{clearTimeout(timeout);this.pc.removeEventListener('icegatheringstatechange',changed);this.cancelGather=null;};
+        this.cancelGather=()=>{done();reject(new Error('Convite cancelado.'));};
         this.pc.addEventListener('icegatheringstatechange',changed);changed();
-      });
+      }).catch(error=>{this.disconnect(error.message);throw error;});
       if(this.closed)throw new Error('Convite cancelado.');
+      if(!/^a=candidate:/m.test(this.pc.localDescription?.sdp||'')){
+        const message=this.failureMessage();this.disconnect(message);throw new Error(message);
+      }
     }
     async createOffer(){
+      await this.configure();
       this.attach(this.pc.createDataChannel('piu-battle',{ordered:true}));
       await this.pc.setLocalDescription(await this.pc.createOffer());await this.gather();
       return encode({v:1,kind:'offer',id:this.id,band:this.band,sdp:this.pc.localDescription.sdp});
     }
     async createAnswer(code){
       const value=decode(code,'offer',this.band);this.role='guest';this.id=value.id;
+      await this.configure();
       await this.pc.setRemoteDescription({type:'offer',sdp:value.sdp});
+      this.startConnectionTimeout();
       await this.pc.setLocalDescription(await this.pc.createAnswer());await this.gather();
       return encode({v:1,kind:'answer',id:this.id,band:this.band,sdp:this.pc.localDescription.sdp});
     }
@@ -140,10 +196,11 @@
       if(this.role!=='host'||this.pc.signalingState!=='have-local-offer')throw new Error('Crie um convite antes de aplicar a resposta.');
       const value=decode(code,'answer',this.band);if(value.id!==this.id)throw new Error('Essa resposta pertence a outro convite.');
       await this.pc.setRemoteDescription({type:'answer',sdp:value.sdp});
+      this.startConnectionTimeout();
     }
     attach(channel){
       if(this.channel){channel.close();return;}this.channel=channel;
-      channel.onopen=()=>{this.lastSeen=Date.now();this.send({type:'hello',band:this.band,player:this.player,offers:this.offers,features:['rematch-v1']}).catch(error=>this.disconnect(error.message));};
+      channel.onopen=()=>{this.everConnected=true;clearTimeout(this.connectionTimer);clearTimeout(this.networkTimer);this.inspectRoute();this.lastSeen=Date.now();this.send({type:'hello',band:this.band,player:this.player,offers:this.offers,features:['rematch-v1']}).catch(error=>this.disconnect(error.message));};
       channel.onmessage=event=>{
         this.lastSeen=Date.now();
         try{
@@ -157,7 +214,7 @@
           if(part.next===part.total){this.parts.delete(frame.id);this.receive(JSON.parse(part.values.join('')));}
         }catch(error){this.disconnect(error.message);}
       };
-      channel.onclose=()=>this.disconnect('O rival desconectou.');channel.onerror=()=>this.disconnect('A conexão direta foi interrompida.');
+      channel.onclose=()=>this.disconnect(this.everConnected?'O rival desconectou.':this.failureMessage());channel.onerror=()=>this.disconnect(this.failureMessage());
     }
     send(message){
       const run=async()=>{
@@ -216,7 +273,7 @@
       if(this.closed)return;
       if(this.match){this.match.cancel(reason,'guest');this.state=this.match.snapshot('host');}
       else if(this.state?.status!=='finished')this.state={...(this.state||{}),status:'cancelled',matchId:this.id,reason,outcome:'opponent-left'};
-      this.closed=true;clearInterval(this.timer);for(const pending of this.pending.values()){clearTimeout(pending.timer);pending.reject(new Error(reason));}this.pending.clear();this.parts.clear();
+      this.closed=true;clearInterval(this.timer);clearTimeout(this.connectionTimer);clearTimeout(this.networkTimer);this.cancelGather?.();for(const pending of this.pending.values()){clearTimeout(pending.timer);pending.reject(new Error(reason));}this.pending.clear();this.parts.clear();
       this.channel?.close();this.pc.close();
     }
   }

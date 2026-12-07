@@ -17,12 +17,15 @@
       typeof r.date === 'string' && Number.isFinite(Date.parse(r.date));
   }
   function read(profileId) {
-    const raw = root.localStorage.getItem(storageKey(profileId));
-    if (!raw) return [];
-    const records = JSON.parse(raw);
-    if (!Array.isArray(records) || !records.every(valid)) throw new Error('Recordes locais inválidos.');
-    return records;
+    const key=storageKey(profileId),data=root.PiuLocalData;
+    const records=data.readJSON(key,[],Array.isArray);
+    if(!records.every(valid))data.report(key);
+    return records.filter(valid);
   }
+  root.PiuLocalData.register(key=>/^piu_single_records_v1(?::player:[a-zA-Z0-9-]+)?$/.test(key),
+    rows=>Array.isArray(rows)&&rows.length<=10000&&rows.every(valid),
+    rows=>Array.isArray(rows)?rows.filter(valid):[]);
+
   function merge(incoming) {
     if (!Array.isArray(incoming) || incoming.length > 10000 || !incoming.every(valid)) {
       throw new Error('Arquivo de recordes inválido.');
@@ -34,7 +37,7 @@
       if (!previous || r.score > previous.score) records.set(key(r), r);
     }
     const saved = [...records.values()];
-    root.localStorage.setItem(storageKey(), JSON.stringify(saved));
+    root.PiuLocalData.writeJSON(storageKey(), saved);
     root.document?.dispatchEvent(new Event('piu:recordschanged'));
     return saved;
   }

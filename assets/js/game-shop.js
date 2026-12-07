@@ -21,6 +21,14 @@
     {id:'skin-glacial',kind:'skin',name:'PHOENIX2 Glacial',price:150,color:'#9deaff',tint:[0.86,0.96,1],description:'Acabamento frio sutil, mantendo as cores de cada direção. Usa PHOENIX2.'},
     {id:'skin-solar',kind:'skin',name:'PHOENIX2 Solar',price:150,color:'#ffdda0',tint:[1,0.96,0.86],description:'Acabamento dourado sutil, mantendo as cores de cada direção. Usa PHOENIX2.'}
   ].map(item=>Object.freeze(item)));
+  root.PiuLocalData.register(key=>/^piu_game_shop_v1(?::player:[a-zA-Z0-9-]+)?$/.test(key),value=>{
+    const known=id=>catalog.some(item=>item.id===id);
+    return value && Number.isSafeInteger(value.balance) && value.balance>=0 && Array.isArray(value.owned) &&
+      value.owned.every(known) && value.equipped && typeof value.equipped==='object' && !Array.isArray(value.equipped) &&
+      value.receipts && typeof value.receipts==='object' && !Array.isArray(value.receipts) &&
+      Object.values(value.receipts).every(n=>Number.isSafeInteger(n)&&n>=0) && kinds.every(kind=>
+        value.equipped[kind]==null || catalog.some(item=>item.kind===kind&&item.id===value.equipped[kind]&&value.owned.includes(item.id)));
+  });
   function owner(id=root.PiuProfiles.current().id){if(!root.PiuProfiles.hasProgression(id))throw new Error('A Game Shop exige um perfil local.');return id;}
   const storageKey=id=>root.PiuProfiles.storageKey('piu_game_shop_v1',owner(id));
   function read(id){

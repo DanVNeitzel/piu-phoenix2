@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.191 · Atualizado em 06/12/2026**
+**Versão 0.8.194 · Atualizado em 07/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -105,6 +105,18 @@ Para novos textos, adicione uma linha `português|inglês|espanhol` no bloco `ro
 
 Validação dos idiomas: `python tests/i18n.browser.py` (requer Playwright com Chromium). O teste cobre troca sem download, persistência, mensagens dinâmicas, gameplay, novidades, celular e indisponibilidade do armazenamento.
 
+## Backup e recuperação dos dados locais
+
+Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. O arquivo contém dados pessoais locais: guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+
+**Restaurar backup** valida o arquivo e apresenta uma prévia antes de substituir os dados do jogo neste navegador. Exporte os dados atuais antes de confirmar. A restauração reinicia o jogo; dados de outras aplicações na mesma origem são mantidos. Se a gravação falhar, o jogo tenta recuperar o estado anterior e informa o resultado.
+
+Perfis inválidos são isolados na leitura; recordes válidos de uma lista parcialmente danificada continuam disponíveis. Antes de substituir recordes ou histórico danificados, o jogo guarda uma cópia do conteúdo original. Se não houver espaço para essa cópia, a gravação é interrompida. O backup inclui cópias de recuperação para preservar o conteúdo danificado, sem ativá-lo na restauração. Essas cópias permitem recuperação manual; não reconstituem automaticamente dados que já estavam perdidos.
+
+Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-versions.cjs` para sincronizar as URLs de JS/CSS e os valores de fallback nas duas telas. Verifique com `node scripts/sync-cache-versions.cjs --check`.
+
+`output/` contém capturas e relatórios gerados por testes e fica fora do Git. As imagens publicadas no README continuam em `docs/images/`.
+
 ## Revanche, metas e Game Shop
 
 - **Revanche online:** os dois jogadores confirmam no resultado para uma nova rodada na mesma faixa, usando a mesma conexão WebRTC.
@@ -117,7 +129,7 @@ Veja [as regras, os limites e os testes das melhorias](docs/progression-features
 
 O canal **ONLINE MATCHING** oferece busca automática de jogadores e gameplay via **WebRTC**, mantendo o site no **GitHub Pages**. Um serviço separado encontra jogadores na mesma faixa de Single ou Double com charts em comum e troca os dados iniciais de conexão. Confirmação, sorteio, combos e resultados seguem diretamente entre os navegadores. O endereço do serviço é configurado na instalação, sem aparecer para os jogadores.
 
-No orb **?? / READY**, confirme para buscar outro jogador: **SEARCHING → COMPLETE → confirmação dos dois → contagem com banner → gameplay**. O resultado mantém a tela de pontuação normal, suas configurações e os dados do rival. A alternativa **JOGAR POR CONVITE** continua disponível sem o serviço de fila. O modo usa STUN; redes que exigem relay TURN podem não conectar.
+No orb **?? / READY**, confirme para buscar outro jogador: **SEARCHING → COMPLETE → confirmação dos dois → contagem com banner → gameplay**. O resultado mantém a tela de pontuação normal, suas configurações e os dados do rival. A alternativa **JOGAR POR CONVITE** continua disponível sem o serviço de fila. O modo usa STUN e pode usar relay TURN em redes restritas quando um servidor externo estiver configurado. O site continua no GitHub Pages; o Pages não executa o relay. Consulte a [configuração de TURN e os diagnósticos](docs/online-matching.md#turn-para-redes-restritas).
 
 Para testar a busca localmente, execute `iniciar-online.cmd` e abra `http://127.0.0.1:8766/` em dois navegadores. Para uso público no Pages, publique o serviço Node.js e configure sua origem HTTPS em `assets/js/online-config.js`. Consulte [as instruções de configuração, hospedagem e testes](docs/online-matching.md).
 
@@ -186,6 +198,23 @@ A biblioteca fornece `songs.json`, charts `.ssc`, arquivos de áudio e imagens. 
 Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`. Para usar um catálogo local em `localhost` ou `127.0.0.1`, abra `index.html?library=local`: o carregador tenta `/piu-songs/songs.json` no mesmo servidor e usa a biblioteca publicada como alternativa. Sem esse parâmetro, usa diretamente o catálogo publicado.
 
 É necessária conexão para acessar as mídias da biblioteca remota. O manifest e os recordes locais, por si só, não garantem que todas as músicas estejam disponíveis offline. Recordes e preferências ficam associados ao navegador e à origem utilizada; limpar os dados do site remove esses dados.
+
+## Carregamento e mídias da interface
+
+O vídeo de abertura mantém **1920 × 1080, 30 FPS e aproximadamente 14 segundos**, com H.264, sem a faixa de áudio que ficava silenciada, e metadados MP4 no início (`faststart`). O arquivo passou de **17,19 para 7,86 MiB**. A codificação usa `libx264 -preset slow -crf 24 -pix_fmt yuv420p -an -movflags +faststart -g 60`. A comparação com a fonte teve VMAF médio de **91,46**, com inspeção visual de quadros em três momentos; a compressão do vídeo tem perdas.
+
+As 36 imagens otimizadas usam **WebP sem perdas**, mantendo resolução, todos os pixels RGBA e os perfis de cor incorporados. O conjunto passa de **21,89 para 13,28 MiB**. Os PNGs originais continuam disponíveis como fonte; o jogo usa as variantes WebP. Para recriar ou verificar essas variantes com Pillow instalado:
+
+```sh
+python scripts/optimize-ui-images.py
+python scripts/optimize-ui-images.py --check
+```
+
+As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não são baixados na abertura. A confirmação de música inicia o carregamento durante o banner de três segundos sem prolongá-lo. Ao abrir um resultado diretamente, os mesmos recursos são preparados nesse momento. A gameplay mantém o pré-carregamento das texturas dos julgamentos, evitando downloads a cada acerto ou erro. O gerador `html2canvas` só é solicitado ao exportar a pontuação, e permite tentar novamente se o download falhar.
+
+Verificações: `python tests/loading-performance.browser.py`, `python tests/next-stage.browser.py` e `python tests/judgment-art.browser.py`. A primeira grava a medição local em `output/loading-optimization/initial-load.json`; o total depende do catálogo, do cache e do servidor.
+
+Na comparação local com Chromium, sessão nova e o mesmo catálogo de teste, os corpos dos recursos concluídos na abertura passaram de aproximadamente **35,55 para 16,03 MiB (55% a menos)**. Esse número mede volume de dados, não tempo de carregamento nem desempenho em uma rede real.
 
 ## Engine
 

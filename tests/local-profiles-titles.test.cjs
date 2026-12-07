@@ -6,7 +6,7 @@ const {randomUUID}=require('node:crypto');
 function storage(){const data=new Map();return {get length(){return data.size;},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};}
 function app(){
   const ctx=vm.createContext({localStorage:storage(),sessionStorage:storage(),crypto:{randomUUID},Event:class{},dispatchEvent(){}});
-  for(const file of ['local-profiles','local-records','player-titles'])vm.runInContext(readFileSync(require.resolve('../assets/js/'+file+'.js'),'utf8'),ctx);
+  for(const file of ['local-data','local-profiles','local-records','player-titles'])vm.runInContext(readFileSync(require.resolve('../assets/js/'+file+'.js'),'utf8'),ctx);
   return ctx;
 }
 const record=(chart,level=10,other={})=>({ssc:'song.ssc',chart,title:'Song',type:'pump-single',level:String(level),score:1000000,combo:100,grade:'SSS+',date:'2026-12-01T10:00:00Z',...other});

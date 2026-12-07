@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 function fixture(){
   const data=new Map();const storage={get length(){return data.size;},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))};
   const root={localStorage:storage,sessionStorage:storage,Event:class{},dispatchEvent(){}};
-  for(const file of ['local-profiles.js','local-records.js','game-shop.js','noteskin-cosmetics.js'])vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+file),'utf8'),root);
+  for(const file of ['local-data.js','local-profiles.js','local-records.js','game-shop.js','noteskin-cosmetics.js'])vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+file),'utf8'),root);
   return {root,data};
 }
 test('classic avatar migration retains old profiles while paid avatars cannot be chosen at creation',async()=>{

@@ -1,7 +1,34 @@
 {
-  "version": "0.8.191",
-  "date": "2026-12-06",
+  "version": "0.8.194",
+  "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Conexão online em redes restritas",
+      "items": [
+        "Suporte a TURN com credenciais temporárias fornecidas pelo serviço de sinalização, mantendo o site no GitHub Pages e o segredo permanente somente no servidor.",
+        "Configuração de relay por UDP, TCP ou TLS e opção de testar conexões somente pela rota alternativa.",
+        "Mensagens distinguem ausência de relay, falha ao obter credenciais, autorização recusada e interrupção da conexão; erros isolados de um servidor não encerram uma conexão saudável.",
+        "Tentativas sem resposta e coletas de conexão canceladas liberam seus temporizadores; diagnósticos não expõem endereços dos jogadores nem credenciais."
+      ]
+    },
+    {
+      "category": "Carregamento mais leve",
+      "items": [
+        "Vídeo de abertura recomprimido de 17,19 para 7,86 MiB, mantendo 1080p, 30 FPS e a duração original; removida a faixa de áudio não utilizada.",
+        "36 imagens da interface ganham versões WebP sem perdas, com dimensões, pixels e transparência preservados.",
+        "Artes dos julgamentos e NEXT STAGE passam a carregar na preparação da partida ou ao abrir o resultado, liberando a abertura desses downloads.",
+        "Gerador de captura da pontuação carregado somente ao solicitar a imagem, com nova tentativa disponível em caso de falha."
+      ]
+    },
+    {
+      "category": "Proteção dos dados e backup completo",
+      "items": [
+        "Perfis e recordes danificados deixam de interromper a leitura dos demais dados. O conteúdo original é preservado em cópias de recuperação antes de qualquer substituição.",
+        "Configurações permite exportar e restaurar backup completo dos jogadores, com validação, confirmação e recuperação dos dados anteriores em caso de falha na gravação.",
+        "Versões de cache dos scripts e estilos sincronizadas entre a seleção e a gameplay, com comando de verificação para próximas entregas.",
+        "Capturas de testes, relatórios gerados e bytecode Python retirados do controle de versão e incluídos no .gitignore; arquivos locais preservados."
+      ]
+    },
     {
       "category": "NEXT STAGE sem raios",
       "items": [

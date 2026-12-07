@@ -309,7 +309,7 @@
   wheel.addEventListener('pointercancel',()=>pointer=null);
   ['Left','Right'].forEach((side,i)=>{
     const button=document.getElementById('arrowChannel'+side);
-    button.innerHTML='<img src="assets/img/phx2/arrow_blue_shift_'+(i?'r':'l')+'.png" alt="">';
+    button.innerHTML='<img src="assets/img/phx2/arrow_blue_shift_'+(i?'r':'l')+'.webp" alt="">';
     button.setAttribute('aria-label',i?'Próximo canal':'Canal anterior');
     button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();move(i?1:-1);},true);
   });

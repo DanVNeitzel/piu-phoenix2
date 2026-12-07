@@ -51,8 +51,8 @@
 .player-panel .ph-list{display:grid;gap:12px}
 .player-panel .ph-card{padding:14px;border:1px solid #3f6036;border-radius:5px;background:#102118;min-width:0}
 .player-panel .ph-card-head{display:grid;grid-template-columns:60px minmax(0,1fr) 152px;align-items:center;gap:14px}
-.player-panel .ph-orb{width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url('img/phx2/Circle_Single_Diff_Eval.png') center/contain no-repeat;font:700 10px/1.2 system-ui;text-shadow:0 2px #000}
-.player-panel .ph-orb.ph-double{background-image:url('img/phx2/Circle_Double_Diff_Eval.png')}.player-panel .ph-orb strong{font:24px/1.2 numberLevelV2,system-ui}
+.player-panel .ph-orb{width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url('img/phx2/Circle_Single_Diff_Eval.webp') center/contain no-repeat;font:700 10px/1.2 system-ui;text-shadow:0 2px #000}
+.player-panel .ph-orb.ph-double{background-image:url('img/phx2/Circle_Double_Diff_Eval.webp')}.player-panel .ph-orb strong{font:24px/1.2 numberLevelV2,system-ui}
 .player-panel .ph-identity{min-width:0}.player-panel .ph-identity h3{font:700 17px/1.3 system-ui;margin:0 0 4px;color:#eff9d8;overflow-wrap:anywhere}.player-panel .ph-identity p{font:14px/1.4 system-ui;color:#c0d4aa;margin:0 0 3px}.player-panel .ph-identity time{display:block;font:12px/1.4 system-ui;color:#a1b29b}
 .player-panel .ph-outcome{display:inline-block;font:700 11px/1.3 system-ui;color:#bfccad;margin-top:6px}.player-panel .ph-outcome.is-pass{color:#c1f279}.player-panel .ph-outcome.is-broken{color:#c6c6c6}
 .player-panel .ph-card-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;min-width:0}.player-panel .ph-score{display:block;width:100%;text-align:center;font:22px/1.3 numberLevel,system-ui;color:#f6ffe9;letter-spacing:.5px;white-space:nowrap}

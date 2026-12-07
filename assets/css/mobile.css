@@ -1510,7 +1510,7 @@ body {
   /* ------------------------------------------------------- */
   .circle-single {
     color: #fff;
-    background-image: url('../img/phx2/Circle_Single_Diff_Eval.png');
+    background-image: url('../img/phx2/Circle_Single_Diff_Eval.webp');
     background-size: cover;
     background-position: bottom;
     background-color: transparent !important;
@@ -1527,7 +1527,7 @@ body {
 
   .circle-double {
     color: #fff;
-    background-image: url('../img/phx2/Circle_Double_Diff_Eval.png');
+    background-image: url('../img/phx2/Circle_Double_Diff_Eval.webp');
     background-repeat: no-repeat;
     background-size: cover;
     background-position: bottom;

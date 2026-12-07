@@ -35,8 +35,8 @@
     next();
   }
   const frame = document.createElement('div'); frame.className = 'desktop-arcade';
-  frame.innerHTML = '<button id="desktop-return" aria-label="Voltar às músicas"><img src="assets/img/phx2/arrow_red_shift_l.png" alt=""></button>' +
-    '<button id="desktop-channels-right" aria-label="Selecionar canal" title="Canais"><img src="assets/img/phx2/arrow_red_shift_r.png" alt=""></button><div id="desktop-channel"></div>' +
+  frame.innerHTML = '<button id="desktop-return" aria-label="Voltar às músicas"><img src="assets/img/phx2/arrow_red_shift_l.webp" alt=""></button>' +
+    '<button id="desktop-channels-right" aria-label="Selecionar canal" title="Canais"><img src="assets/img/phx2/arrow_red_shift_r.webp" alt=""></button><div id="desktop-channel"></div>' +
     '<aside id="desktop-options" aria-label="Comandos da partida"><button data-command-category="speed" aria-label="Ajustar velocidade"><small>SPEED</small><span id="desktop-speed">1X</span></button><button data-command-category="noteskin" aria-label="Ajustar noteskin"><img id="desktop-noteskin" alt="Noteskin atual"></button><button data-command-category="display" aria-label="Ajustar fundo"><small>BGA</small><span id="desktop-bga">ON</span></button><button data-command-category="rush" aria-label="Ajustar rush"><small>RUSH</small><span id="desktop-rush">100%</span></button><button id="desktop-control-mode" data-command-category="touch"></button></aside><div id="desktop-footer"></div>';
   document.body.append(frame);
   const commandRail=byId('desktop-options');
@@ -94,7 +94,7 @@
   }
   ['Left','Right'].forEach(side => {
     const button = byId('arrowSong' + side);
-    button.innerHTML = '<img src="assets/img/phx2/' + (side === 'Left' ? 'arrow_blue_shift_l.png' : 'arrow_blue_shift_r.png') + '" alt="">';
+    button.innerHTML = '<img src="assets/img/phx2/' + (side === 'Left' ? 'arrow_blue_shift_l.webp' : 'arrow_blue_shift_r.webp') + '" alt="">';
     button.setAttribute('aria-label', side === 'Left' ? 'Música anterior' : 'Próxima música');
     button.title = side === 'Left' ? 'Música anterior (←)' : 'Próxima música (→)';
     button.addEventListener('click', event => {

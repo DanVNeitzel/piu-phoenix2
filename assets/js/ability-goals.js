@@ -27,6 +27,9 @@
     const saved={key,title:goal.record.title,type:goal.record.type,level:goal.record.level,targetScore:goal.targetScore,initialScore:goal.record.score,gain:goal.gain};
     root.localStorage.setItem(root.PiuProfiles.storageKey('piu_pumbility_goal_v1'),JSON.stringify(saved));return saved;
   }
+  root.PiuLocalData.register(key=>/^piu_pumbility_goal_v1(?::player:[a-zA-Z0-9-]+)?$/.test(key),saved=>
+    saved && typeof saved.key==='string' && Number.isInteger(saved.initialScore) && saved.initialScore>=0 &&
+    Number.isInteger(saved.targetScore) && saved.targetScore<=1000000 && saved.targetScore>saved.initialScore);
   function active(records=root.LocalRecords.read()){
     if(!root.PiuProfiles.hasProgression())return null;
     const raw=root.localStorage.getItem(root.PiuProfiles.storageKey('piu_pumbility_goal_v1'));if(!raw)return null;

@@ -4,7 +4,7 @@ function fixture(){
   const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
   let current='a';
   const root={localStorage:storage,Event:class{},dispatchEvent(){},PiuProfiles:{current:()=>({id:current}),hasProgression:(id=current)=>['a','b'].includes(id),storageKey:(key,id=current)=>key+':'+id}};
-  for(const name of ['local-records.js','ability-goals.js','game-shop.js'])vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+name),'utf8'),root);
+  for(const name of ['local-data.js','local-records.js','ability-goals.js','game-shop.js'])vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+name),'utf8'),root);
   return {root,data,select:id=>current=id};
 }
 const record=(i,level=20,score=900000)=>({ssc:'test'+i+'.ssc',chart:0,type:'pump-single',level:String(level),title:'Song '+i,score,combo:100,grade:'A+',date:'2026-12-02T12:00:00.000Z',playback:1,passed:true});

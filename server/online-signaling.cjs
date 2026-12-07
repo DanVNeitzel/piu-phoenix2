@@ -3,8 +3,10 @@
 const http=require('node:http');
 const {randomBytes,randomUUID}=require('node:crypto');
 const {serveStatic}=require('./online-matching.cjs');
+const {createIceProvider}=require('./turn-config.cjs');
 const bands={single:[10,12,14,16,18,20,22,24],double:[13,15,17,19,21,23,25,27]};
-function createSignalingService({now=Date.now,allowedOrigins=[],serveFiles=false,maxSessions=256}={}){
+function createSignalingService({now=Date.now,allowedOrigins=[],serveFiles=false,maxSessions=256,turn={}}={}){
+  const iceConfiguration=createIceProvider({...turn,now});
   const sessions=new Map(),pairs=new Map(),rates=new Map();
   const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
   function cancel(session,reason){
@@ -70,6 +72,11 @@ function createSignalingService({now=Date.now,allowedOrigins=[],serveFiles=false
       }
       const action=url.pathname.slice('/api/signaling/'.length);let output;
       if((action==='health'||url.pathname==='/health')&&req.method==='GET')output={service:'piu-webrtc-signaling',version:1};
+      else if(action==='ice'&&req.method==='GET'){
+        rate.ice=(rate.ice||0)+1;
+        if(rate.ice>30)fail('Muitas tentativas de conexão. Aguarde um minuto.',429);
+        output=iceConfiguration();
+      }
       else if(action==='session'&&req.method==='POST'){
         if(++rate.joins>30)fail('Muitas buscas. Aguarde um minuto.',429);
         if(sessions.size>=maxSessions)fail('Fila cheia. Tente novamente em instantes.',503);
@@ -113,6 +120,8 @@ function createSignalingService({now=Date.now,allowedOrigins=[],serveFiles=false
 if(require.main===module){
   const port=Number(process.env.PORT||process.env.PIU_ONLINE_PORT||8766),host=process.env.PIU_ONLINE_HOST||'127.0.0.1';
   const allowedOrigins=(process.env.PIU_ONLINE_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
-  createSignalingService({allowedOrigins,serveFiles:process.env.PIU_SIGNALING_STATIC!=='false'}).listen(port,host,()=>console.log(`PIUWeb WebRTC signaling: http://${host}:${port}/`));
+  const turn={urls:(process.env.PIU_TURN_URLS||'').split(',').map(s=>s.trim()).filter(Boolean),
+    secret:process.env.PIU_TURN_SECRET||'',ttl:Number(process.env.PIU_TURN_TTL||3600)};
+  createSignalingService({allowedOrigins,turn,serveFiles:process.env.PIU_SIGNALING_STATIC!=='false'}).listen(port,host,()=>console.log(`PIUWeb WebRTC signaling: http://${host}:${port}/`));
 }
 module.exports={createSignalingService};

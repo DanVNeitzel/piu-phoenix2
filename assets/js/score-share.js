@@ -1,6 +1,25 @@
 /* Generate a complete result before sharing or downloading its PNG. */
 (function(root){
   'use strict';
+  const rendererUrl=new URL('html2canvas.min.js',document.currentScript.src);
+  rendererUrl.search=new URL(document.currentScript.src).search;
+  let rendererLoad=null;
+  function loadRenderer(){
+    if(typeof root.html2canvas==='function')return Promise.resolve(root.html2canvas);
+    if(rendererLoad)return rendererLoad;
+    rendererLoad=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=rendererUrl.href;
+      const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('Não foi possível carregar o gerador da imagem. Tente novamente.'));};
+      const timer=setTimeout(fail,15000);
+      script.onerror=fail;
+      script.onload=()=>{
+        if(typeof root.html2canvas!=='function'){fail();return;}
+        clearTimeout(timer);resolve(root.html2canvas);
+      };
+      document.head.append(script);
+    }).catch(error=>{rendererLoad=null;throw error;});
+    return rendererLoad;
+  }
   const loading=document.createElement('div');
   loading.id='result-share-loading';loading.hidden=true;
   loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');
@@ -62,6 +81,7 @@
     try{
       if(cached?.key===version){showPreview(cached);return;}
       loading.hidden=false;result.setAttribute('aria-busy','true');
+      await loadRenderer();
       PiuResults.finishCount();await paint();
       if(document.fonts)await document.fonts.ready;
       const fullHeight=result.scrollHeight;
