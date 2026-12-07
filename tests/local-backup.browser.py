@@ -35,6 +35,9 @@ class Backup(selection.SelectionBrowserTests):
         backup = Path(download.value.path()).read_text(encoding='utf-8')
         self.assertNotIn('keep-private', backup)
         self.assertEqual(json.loads(backup)['format'], 'piuweb-backup')
+        self.assertEqual(json.loads(backup)['version'], 2)
+        self.assertNotIn('Ana backup', backup)
+        self.assertNotIn('entries', json.loads(backup))
         self.page.evaluate("PiuProfiles.create('Novo jogador',PiuProfiles.avatars[2])")
         self.upload(backup)
         expect(self.page.locator('#settings-backup-summary')).to_contain_text('2 perfis')
@@ -66,6 +69,21 @@ class Backup(selection.SelectionBrowserTests):
         expect(self.page.locator('#settings-status')).to_have_text('Arquivo JSON inválido.')
         expect(self.page.locator('#settings-backup-confirm')).not_to_be_visible()
         self.assertEqual(self.page.evaluate("localStorage.getItem('piu_profile_v1:broken')"), 'invalid')
+        self.assertFalse(self.errors)
+
+    def test_tampered_and_legacy_files_are_rejected(self):
+        self.load()
+        self.page.evaluate("PiuProfiles.create('Preservado',PiuProfiles.avatars[0])")
+        backup = self.page.evaluate('async()=>await PiuLocalData.createBackup()')
+        self.settings()
+        ciphertext = backup['ciphertext']
+        backup['ciphertext'] = ('A' if ciphertext[0] != 'A' else 'B') + ciphertext[1:]
+        self.upload(json.dumps(backup))
+        expect(self.page.locator('#settings-status')).to_have_text('Backup alterado ou corrompido. A restauração foi bloqueada.')
+        expect(self.page.locator('#settings-backup-confirm')).not_to_be_visible()
+        self.upload(json.dumps({'format':'piuweb-backup','version':1,'entries':{}}))
+        expect(self.page.locator('#settings-status')).to_have_text('Backup antigo sem criptografia não é aceito. Exporte um novo backup pelo jogo atualizado.')
+        self.assertEqual(self.page.evaluate('PiuProfiles.list()[0].name'), 'Preservado')
         self.assertFalse(self.errors)
 
     def test_mobile_backup_controls_and_translations(self):

@@ -107,7 +107,11 @@ Validação dos idiomas: `python tests/i18n.browser.py` (requer Playwright com C
 
 ## Backup e recuperação dos dados locais
 
-Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. O arquivo contém dados pessoais locais: guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON criptografado com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. Guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+
+O formato 2 usa AES-256-GCM com IV aleatório de 12 bytes e autenticação de 128 bits, validada antes de qualquer gravação. Mudanças no conteúdo criptografado ou nos metadados do formato são recusadas. A exportação e a restauração exigem Web Crypto em HTTPS ou localhost; não há fallback sem criptografia. Backups antigos em texto aberto (formato 1) são recusados: exporte novamente os dados que ainda estão no navegador usando a versão atualizada.
+
+A chave portátil fica no código do cliente para permitir restauração em outro navegador ou dispositivo, sem senha. Essa proteção impede edição direta do JSON, mas não autentica a origem dos dados contra alguém que controle o cliente, extraia a chave ou altere o armazenamento antes de exportar. Proteção contra esse tipo de fraude exige dados autoritativos e assinatura/validação em servidor com segredo fora do navegador.
 
 **Restaurar backup** valida o arquivo e apresenta uma prévia antes de substituir os dados do jogo neste navegador. Exporte os dados atuais antes de confirmar. A restauração reinicia o jogo; dados de outras aplicações na mesma origem são mantidos. Se a gravação falhar, o jogo tenta recuperar o estado anterior e informa o resultado.
 
@@ -163,6 +167,8 @@ O Pumbility mantém a fórmula local do projeto: **nível × 10 × (score ÷ 1.0
 Os emblemas vão de **Bronze** a **Abyss Absolute**, começando em 10.000 pontos. Títulos por pontos e desafios são concedidos após as partidas, e a escolha do título equipado permanece com o jogador. O título escolhido é independente do emblema atual e da posição no ranking dos perfis deste navegador.
 
 Para avaliar resultados antigos, abra **Perfil → Títulos → Recalcular conquistas**. A seção permite consultar requisitos e progresso, filtrar conquistados ou bloqueados e equipar títulos já conquistados. **[TWIST S] LV.1** exige SSS ou melhor em Scorpion King S15; **GOLD MEMBER** usa o contador de 100 partidas. Os títulos de CO-OP, Legacy e Canon D S20 permanecem indisponíveis pelos motivos apresentados na interface e em [Perfis locais e títulos](docs/perfis-e-titulos.md).
+
+Novos títulos exibem uma celebração com a personagem PHOENIX 2 após a apresentação completa do resultado: contagem, carregamento das artes, entrada da grade/plate e promoção de Pumbility, quando houver. Várias conquistas aparecem em sequência; Enter, Escape ou S dispensam a apresentação atual. Sair do resultado cancela conquistas ainda em apresentação. A preferência de movimento reduzido mantém as artes sem as animações. Abra [a prévia de novo título](title-preview.html) para reproduzir a apresentação sem alterar os dados dos jogadores.
 
 ### Controles padrão
 
