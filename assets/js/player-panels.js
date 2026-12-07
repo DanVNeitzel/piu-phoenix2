@@ -158,7 +158,7 @@
     const section=make('section','pp-section'),table=make('table','pp-local-ranking');section.append(make('h3','','Ranking local de Pumbility'),make('p','pp-muted','Top 50 geral de cada perfil neste navegador. O título equipado é escolhido pelo jogador.'));
     const head=make('thead'),row=make('tr');for(const label of ['Jogador / título','Pontos','Emblema']){const cell=make('th','',label);cell.scope='col';row.append(cell);}head.append(row);table.append(head);
     const players=PiuProfiles.list().map(player=>{
-      const records=JSON.parse(localStorage.getItem(PiuProfiles.storageKey('piu_single_records_v1',player.id))||'[]');
+      const records=LocalRecords.read(player.id);
       return {...player,total:LocalRecords.ability(records).total};
     }).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
     const rows=make('tbody');

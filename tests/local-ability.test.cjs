@@ -2,6 +2,7 @@
 const {existsSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {test} = require('node:test');
+require('../assets/js/local-data.js');
 require('../assets/js/local-records.js');
 require('../assets/js/player-titles.js');
 const record = (overrides = {}) => ({ssc:'song.ssc',chart:0,type:'pump-single',level:'10',score:900000,...overrides});

@@ -1,7 +1,16 @@
 {
-  "version": "0.8.191",
-  "date": "2026-12-06",
+  "version": "0.8.192",
+  "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Proteção dos dados e backup completo",
+      "items": [
+        "Perfis e recordes danificados deixam de interromper a leitura dos demais dados. O conteúdo original é preservado em cópias de recuperação antes de qualquer substituição.",
+        "Configurações permite exportar e restaurar backup completo dos jogadores, com validação, confirmação e recuperação dos dados anteriores em caso de falha na gravação.",
+        "Versões de cache dos scripts e estilos sincronizadas entre a seleção e a gameplay, com comando de verificação para próximas entregas.",
+        "Capturas de testes, relatórios gerados e bytecode Python retirados do controle de versão e incluídos no .gitignore; arquivos locais preservados."
+      ]
+    },
     {
       "category": "NEXT STAGE sem raios",
       "items": [

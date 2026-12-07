@@ -5,33 +5,37 @@
   const guest={id:'guest',name:'PIUWeb',avatar:'assets/img/avatar/default.png'};
   const allAvatars=Array.from({length:40},(_,i)=>'assets/img/phx2/avatars/'+String(i+1).padStart(2,'0')+'.png');
   const avatars=allAvatars.slice(0,30);
+  const data=root.PiuLocalData;
+  const validProfile=(p,key)=>p && typeof p.id==='string' && /^[a-zA-Z0-9-]+$/.test(p.id) && key===prefix+p.id &&
+    typeof p.name==='string' && p.name.trim().length>0 && p.name.length<=24 && allAvatars.includes(p.avatar);
+  data.register(key=>key.startsWith(prefix),validProfile);
+  const validHistoryRow=row=>row && typeof row==='object' && !Array.isArray(row);
+  data.register(key=>/^piu_history(?::player:[a-zA-Z0-9-]+)?$/.test(key),
+    rows=>Array.isArray(rows)&&rows.every(validHistoryRow),rows=>Array.isArray(rows)?rows.filter(validHistoryRow):[]);
   function decorate(profile){try{return root.PiuShop?.decorate(profile)||profile;}catch{return profile;}}
   function list(){
     const rows=[];
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
       if(key?.startsWith(prefix)){
-        const profile=JSON.parse(localStorage.getItem(key));
-        if(profile?.id && typeof profile.name==='string' && allAvatars.includes(profile.avatar))rows.push(decorate(profile));
+        const profile=data.readJSON(key,null,p=>validProfile(p,key));
+        if(profile)rows.push(decorate(profile));
       }
     }
     return rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
   function get(id){
     if(id==='guest')return guest;
-    const raw=localStorage.getItem(prefix+id);
-    if(!raw)return undefined;
-    const profile=JSON.parse(raw);
-    return profile?.id===id && typeof profile.name==='string' && allAvatars.includes(profile.avatar)?profile:undefined;
+    return data.readJSON(prefix+id,undefined,p=>validProfile(p,prefix+id));
   }
-  function activeId(){return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}
+  function activeId(){try{return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}catch(_){return 'guest';}}
   function current(){return decorate(get(activeId())||guest);}
   function hasProgression(id=current().id){return id!=='guest'&&!!get(id);}
   function storageKey(key,id=current().id){return id==='guest'?key:key+':player:'+id;}
   function historyRows(id){
-    const rows=JSON.parse(localStorage.getItem(storageKey('piu_history',id))||'[]');
-    if(!Array.isArray(rows))throw new Error('Histórico local inválido.');
-    return rows;
+    const key=storageKey('piu_history',id),rows=data.readJSON(key,[],Array.isArray);
+    if(!rows.every(validHistoryRow))data.report(key);
+    return rows.filter(validHistoryRow);
   }
   function readHistory(id=current().id){
     return historyRows(id).filter(row=>{
@@ -46,7 +50,7 @@
     if(entry.profileId!==undefined&&entry.profileId!==id)throw new Error('Perfil da partida divergente.');
     const rows=historyRows(id);
     rows.unshift({...entry,profileId:id});
-    localStorage.setItem(storageKey('piu_history',id),JSON.stringify(rows.slice(0,200)));
+    data.writeJSON(storageKey('piu_history',id),rows.slice(0,200));
   }
   function select(id){
     if(!get(id))throw new Error('Perfil local não encontrado.');

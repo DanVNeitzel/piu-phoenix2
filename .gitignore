@@ -1,0 +1,17 @@
+# Generated browser captures and audit reports (README images live in docs/images/).
+/output/
+
+# Python bytecode and local environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local dependencies and machine-specific files.
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

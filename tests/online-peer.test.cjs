@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 require('../assets/js/online-connection.js');
+require('../assets/js/local-data.js');
 require('../assets/js/game-shop.js');
 const {Match,Peer,encode,decode,performance}=require('../assets/js/online-peer.js');
 const host={name:'Ana',avatar:'assets/img/phx2/avatars/01.png'},guest={name:'Beto',avatar:'assets/img/phx2/avatars/02.png'};

@@ -6,6 +6,32 @@
 (function(root){
   'use strict';
   const rows=`
+Backup dos jogadores|Player backups|Backup de jugadores
+Salve perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações em um arquivo JSON.|Save profiles, records, history, titles, coins, items, goals, favorites and settings in a JSON file.|Guarda perfiles, récords, historial, títulos, monedas, objetos, metas, favoritos y configuración en un archivo JSON.
+Alguns dados locais estão danificados. Os dados originais são preservados; exporte um backup para guardá-los.|Some local data is damaged. Original data is preserved; export a backup to keep a copy.|Algunos datos locales están dañados. Los datos originales se conservan; exporta un backup para guardarlos.
+Exportar backup completo|Export full backup|Exportar backup completo
+Restaurar backup|Restore backup|Restaurar backup
+Substituir os dados do jogo neste navegador?|Replace game data in this browser?|¿Reemplazar los datos del juego en este navegador?
+A restauração substitui todos os jogadores e configurações atuais. Exporte seu backup antes de continuar. O jogo será reiniciado.|Restoring replaces all current players and settings. Export your backup before continuing. The game will restart.|La restauración reemplaza todos los jugadores y la configuración actuales. Exporta tu backup antes de continuar. El juego se reiniciará.
+Restaurar e reiniciar|Restore and restart|Restaurar y reiniciar
+Backup completo exportado. Guarde o arquivo em um local seguro.|Full backup exported. Keep the file in a safe place.|Backup completo exportado. Guarda el archivo en un lugar seguro.
+Não foi possível exportar o backup. Verifique o armazenamento do navegador.|Could not export the backup. Check your browser storage.|No se pudo exportar el backup. Revisa el almacenamiento del navegador.
+Backup: {0} perfis, {1} entradas e {2} cópias de recuperação.|Backup: {0} profiles, {1} entries and {2} recovery copies.|Backup: {0} perfiles, {1} entradas y {2} copias de recuperación.
+Backup validado. Confira os dados antes de restaurar.|Backup validated. Review the data before restoring.|Backup validado. Revisa los datos antes de restaurar.
+Arquivo de backup muito grande ou inválido.|Backup file is too large or invalid.|El archivo de backup es demasiado grande o no es válido.
+Arquivo JSON inválido.|Invalid JSON file.|Archivo JSON no válido.
+Formato de backup inválido ou incompatível.|Invalid or incompatible backup format.|Formato de backup no válido o incompatible.
+Backup excede o limite de entradas.|Backup exceeds the entry limit.|El backup supera el límite de entradas.
+Entrada de backup inválida.|Invalid backup entry.|Entrada de backup no válida.
+Cópia de recuperação inválida.|Invalid recovery copy.|Copia de recuperación no válida.
+O backup contém dados inválidos.|The backup contains invalid data.|El backup contiene datos no válidos.
+Falha ao restaurar e recuperar os dados anteriores. Preserve o arquivo de backup e libere espaço no navegador.|Restoring and recovering previous data failed. Keep the backup file and free up browser storage.|No se pudo restaurar ni recuperar los datos anteriores. Conserva el archivo de backup y libera espacio en el navegador.
+Não foi possível restaurar. Os dados anteriores foram mantidos.|Could not restore. Previous data was kept.|No se pudo restaurar. Se conservaron los datos anteriores.
+Proteção dos dados e backup completo|Data protection and full backup|Protección de datos y backup completo
+Perfis e recordes danificados deixam de interromper a leitura dos demais dados. O conteúdo original é preservado em cópias de recuperação antes de qualquer substituição.|Damaged profiles and records no longer interrupt reading other data. Original content is preserved in recovery copies before any replacement.|Los perfiles y récords dañados ya no interrumpen la lectura de otros datos. El contenido original se conserva en copias de recuperación antes de cualquier reemplazo.
+Configurações permite exportar e restaurar backup completo dos jogadores, com validação, confirmação e recuperação dos dados anteriores em caso de falha na gravação.|Settings lets you export and restore a full player backup with validation, confirmation and recovery of previous data if saving fails.|Configuración permite exportar y restaurar un backup completo de jugadores con validación, confirmación y recuperación de los datos anteriores si falla la escritura.
+Versões de cache dos scripts e estilos sincronizadas entre a seleção e a gameplay, com comando de verificação para próximas entregas.|Script and stylesheet cache versions synchronized between selection and gameplay with a validation command for future releases.|Versiones de caché de scripts y estilos sincronizadas entre la selección y la partida con un comando de validación para futuras entregas.
+Capturas de testes, relatórios gerados e bytecode Python retirados do controle de versão e incluídos no .gitignore; arquivos locais preservados.|Test captures, generated reports and Python bytecode removed from version control and added to .gitignore; local files preserved.|Capturas de pruebas, informes generados y bytecode de Python retirados del control de versiones y añadidos a .gitignore; archivos locales conservados.
 PARTIDA ATUAL|CURRENT PLAY|PARTIDA ACTUAL
 Atual|Current|Actual
 Idioma|Language|Idioma

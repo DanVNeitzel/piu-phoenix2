@@ -17,6 +17,9 @@
 #settingsMenu .settings-option[aria-pressed=true]:before{content:'✓ ';color:#d7ff9c}
 #settingsMenu .settings-data{display:flex;flex-direction:column;gap:10px}
 #settingsMenu .settings-data h3,#settingsMenu .settings-data p{margin-bottom:0}
+#settingsMenu .settings-backup{display:flex;flex-direction:column;gap:10px;min-width:0}
+#settingsMenu .settings-backup .settings-confirm>button{width:100%;margin-top:8px}
+#settingsMenu #settings-data-warning{padding:10px;border:1px solid #b08644;border-radius:4px;color:#ffe1b7;background:#241b10}
 #settingsMenu .settings-danger{border-color:#a36d46;color:#ffd1b1;background:#301b13}
 #settingsMenu .settings-confirm{padding:12px;margin-top:2px;border:1px solid #b08644;border-radius:4px;background:#241b10}
 #settingsMenu .settings-confirm[hidden]{display:none}

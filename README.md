@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.191 · Atualizado em 06/12/2026**
+**Versão 0.8.192 · Atualizado em 07/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -104,6 +104,18 @@ O arquivo `assets/js/i18n-dictionary.js` reúne português do Brasil, inglês e 
 Para novos textos, adicione uma linha `português|inglês|espanhol` no bloco `rows` do dicionário. Use `{0}`, `{1}` etc. para valores variáveis, mantendo os mesmos marcadores nos três idiomas. O bloco de novidades usa entradas explícitas com `pt-BR`, `en` e `es`. Nomes de jogadores, músicas, artistas e identificadores do jogo permanecem originais; marque conteúdo novo desse tipo com `translate="no"`. Artes que já contêm inscrições preservam os arquivos originais.
 
 Validação dos idiomas: `python tests/i18n.browser.py` (requer Playwright com Chromium). O teste cobre troca sem download, persistência, mensagens dinâmicas, gameplay, novidades, celular e indisponibilidade do armazenamento.
+
+## Backup e recuperação dos dados locais
+
+Em **Configurações → Dados neste navegador → Backup dos jogadores**, use **Exportar backup completo** para baixar um JSON com todos os perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações. O arquivo contém dados pessoais locais: guarde-o em um local seguro. Músicas, cache e conexões online em andamento não fazem parte do backup.
+
+**Restaurar backup** valida o arquivo e apresenta uma prévia antes de substituir os dados do jogo neste navegador. Exporte os dados atuais antes de confirmar. A restauração reinicia o jogo; dados de outras aplicações na mesma origem são mantidos. Se a gravação falhar, o jogo tenta recuperar o estado anterior e informa o resultado.
+
+Perfis inválidos são isolados na leitura; recordes válidos de uma lista parcialmente danificada continuam disponíveis. Antes de substituir recordes ou histórico danificados, o jogo guarda uma cópia do conteúdo original. Se não houver espaço para essa cópia, a gravação é interrompida. O backup inclui cópias de recuperação para preservar o conteúdo danificado, sem ativá-lo na restauração. Essas cópias permitem recuperação manual; não reconstituem automaticamente dados que já estavam perdidos.
+
+Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-versions.cjs` para sincronizar as URLs de JS/CSS e os valores de fallback nas duas telas. Verifique com `node scripts/sync-cache-versions.cjs --check`.
+
+`output/` contém capturas e relatórios gerados por testes e fica fora do Git. As imagens publicadas no README continuam em `docs/images/`.
 
 ## Revanche, metas e Game Shop
 
