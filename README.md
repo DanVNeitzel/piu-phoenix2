@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.192 · Atualizado em 07/12/2026**
+**Versão 0.8.193 · Atualizado em 07/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -198,6 +198,23 @@ A biblioteca fornece `songs.json`, charts `.ssc`, arquivos de áudio e imagens. 
 Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`. Para usar um catálogo local em `localhost` ou `127.0.0.1`, abra `index.html?library=local`: o carregador tenta `/piu-songs/songs.json` no mesmo servidor e usa a biblioteca publicada como alternativa. Sem esse parâmetro, usa diretamente o catálogo publicado.
 
 É necessária conexão para acessar as mídias da biblioteca remota. O manifest e os recordes locais, por si só, não garantem que todas as músicas estejam disponíveis offline. Recordes e preferências ficam associados ao navegador e à origem utilizada; limpar os dados do site remove esses dados.
+
+## Carregamento e mídias da interface
+
+O vídeo de abertura mantém **1920 × 1080, 30 FPS e aproximadamente 14 segundos**, com H.264, sem a faixa de áudio que ficava silenciada, e metadados MP4 no início (`faststart`). O arquivo passou de **17,19 para 7,86 MiB**. A codificação usa `libx264 -preset slow -crf 24 -pix_fmt yuv420p -an -movflags +faststart -g 60`. A comparação com a fonte teve VMAF médio de **91,46**, com inspeção visual de quadros em três momentos; a compressão do vídeo tem perdas.
+
+As 36 imagens otimizadas usam **WebP sem perdas**, mantendo resolução, todos os pixels RGBA e os perfis de cor incorporados. O conjunto passa de **21,89 para 13,28 MiB**. Os PNGs originais continuam disponíveis como fonte; o jogo usa as variantes WebP. Para recriar ou verificar essas variantes com Pillow instalado:
+
+```sh
+python scripts/optimize-ui-images.py
+python scripts/optimize-ui-images.py --check
+```
+
+As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não são baixados na abertura. A confirmação de música inicia o carregamento durante o banner de três segundos sem prolongá-lo. Ao abrir um resultado diretamente, os mesmos recursos são preparados nesse momento. A gameplay mantém o pré-carregamento das texturas dos julgamentos, evitando downloads a cada acerto ou erro. O gerador `html2canvas` só é solicitado ao exportar a pontuação, e permite tentar novamente se o download falhar.
+
+Verificações: `python tests/loading-performance.browser.py`, `python tests/next-stage.browser.py` e `python tests/judgment-art.browser.py`. A primeira grava a medição local em `output/loading-optimization/initial-load.json`; o total depende do catálogo, do cache e do servidor.
+
+Na comparação local com Chromium, sessão nova e o mesmo catálogo de teste, os corpos dos recursos concluídos na abertura passaram de aproximadamente **35,55 para 16,03 MiB (55% a menos)**. Esse número mede volume de dados, não tempo de carregamento nem desempenho em uma rede real.
 
 ## Engine
 

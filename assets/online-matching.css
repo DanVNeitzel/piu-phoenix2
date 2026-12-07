@@ -8,9 +8,9 @@
 #online-matching button{cursor:pointer;min-width:44px;min-height:44px}
 #online-matching button:focus-visible{outline:2px solid #f1ff94;outline-offset:3px}
 #matching-close,#matching-close-right,#matching-cancel{position:fixed;scale:1.35;transform-origin:center;padding:0;border:0;background:transparent center/contain no-repeat;color:transparent;font-size:0;pointer-events:auto}
-#matching-close{left:.3vw;top:.7vh;width:min(7.8vw,12vh);height:min(7.8vw,12vh);background-image:url('img/phx2/arrow_red_shift_l.png');filter:drop-shadow(0 0 8px #ee381d)}
-#matching-close-right{right:.3vw;top:.7vh;width:min(7.8vw,12vh);height:min(7.8vw,12vh);background-image:url('img/phx2/arrow_red_shift_r.png');filter:drop-shadow(0 0 8px #ee381d)}
-#matching-cancel{right:var(--safe-r,8px);bottom:var(--safe-b,8px);width:min(8vw,12svh);height:min(8vw,12svh);background-image:url('img/phx2/arrow_blue_shift_r.png')}
+#matching-close{left:.3vw;top:.7vh;width:min(7.8vw,12vh);height:min(7.8vw,12vh);background-image:url('img/phx2/arrow_red_shift_l.webp');filter:drop-shadow(0 0 8px #ee381d)}
+#matching-close-right{right:.3vw;top:.7vh;width:min(7.8vw,12vh);height:min(7.8vw,12vh);background-image:url('img/phx2/arrow_red_shift_r.webp');filter:drop-shadow(0 0 8px #ee381d)}
+#matching-cancel{right:var(--safe-r,8px);bottom:var(--safe-b,8px);width:min(8vw,12svh);height:min(8vw,12svh);background-image:url('img/phx2/arrow_blue_shift_r.webp')}
 @media(max-width:1023px),(orientation:portrait){
   #matching-close,#matching-close-right,#matching-cancel{width:var(--arrow);height:var(--arrow);filter:none}
   #matching-close{left:var(--safe-l);top:max(0px,env(safe-area-inset-top))}
@@ -89,10 +89,10 @@ body.matching-channel-select.desktop-channel-select #selector #stage .channel-hi
 .matching-card-caption{position:absolute;bottom:1px;left:0;width:100%;height:28px;display:grid;place-items:center;color:#fff;font:700 clamp(13px,2.3svh,24px)/1 numberLevel,system-ui;text-shadow:0 2px #000}
 .channel-highlight .matching-card-caption{color:#eaff56}
 #matching-orbs{position:absolute;top:84svh;left:12%;width:76%;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));align-items:center;gap:.2vw}
-#matching-orbs>span{display:grid;place-items:center;aspect-ratio:1;background:url('img/phx2/Circle_Single_Diff_Eval.png') center/110% 110% no-repeat;filter:grayscale(1) brightness(.4);font:700 clamp(14px,2.5vw,40px)/1 numberLevelV2,system-ui;color:#fff;text-shadow:0 2px #000}
+#matching-orbs>span{display:grid;place-items:center;aspect-ratio:1;background:url('img/phx2/Circle_Single_Diff_Eval.webp') center/110% 110% no-repeat;filter:grayscale(1) brightness(.4);font:700 clamp(14px,2.5vw,40px)/1 numberLevelV2,system-ui;color:#fff;text-shadow:0 2px #000}
 #matching-orbs>.matching-current-orb{filter:none;transform:scale(1.1)}
 #matching-orbs>span:not(.matching-current-orb){filter:none;border:2px solid #454545;border-radius:50%;background:radial-gradient(circle at 40% 30%,#727272,#454545 42%,#303030 59%,#666 67%,#242424 75%);box-shadow:inset 0 0 6px #ccc5,0 0 3px #777}
-#matching-orbs[data-mode=double]>.matching-current-orb{background-image:url('img/phx2/Circle_Double_Diff_Eval.png')}
+#matching-orbs[data-mode=double]>.matching-current-orb{background-image:url('img/phx2/Circle_Double_Diff_Eval.webp')}
 body.matching-channel-select #desktop-footer{color:white;font:italic 900 clamp(14px,2.8svh,26px)/1 PhoenixCommandLabel,system-ui}
 @media(orientation:portrait){
   #matching-featured{top:19svh;width:92vw;height:31svh}
@@ -267,7 +267,7 @@ body:not(.online-awaiting-start) #online-game-status{position:fixed;z-index:210;
 #invite-status[data-error=true]{color:#ffbd9c}
 #resultRivalSummary{display:none}
 /* Keep both SHIFT controls inside the modal, with identical enabled/disabled states. */
-#matching-shift-left{position:fixed;left:var(--safe-l,8px);bottom:var(--safe-b,8px);width:min(8vw,12svh);height:min(8vw,12svh);padding:0;border:0;background:transparent url('img/phx2/arrow_blue_shift_l.png') center/contain no-repeat;color:transparent;font-size:0;pointer-events:auto}
+#matching-shift-left{position:fixed;left:var(--safe-l,8px);bottom:var(--safe-b,8px);width:min(8vw,12svh);height:min(8vw,12svh);padding:0;border:0;background:transparent url('img/phx2/arrow_blue_shift_l.webp') center/contain no-repeat;color:transparent;font-size:0;pointer-events:auto}
 #matching-cancel{scale:1}
 #matching-shift-left:disabled{filter:grayscale(1);pointer-events:none;cursor:default}
 body.matching-level-screen #selector :is(#arrowSongLeft,#arrowSongRight){visibility:hidden!important;pointer-events:none!important}

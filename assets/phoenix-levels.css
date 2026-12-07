@@ -26,20 +26,20 @@
 #confirmPlayModal .ps-orb:not(.ps-coop),
 .player-panel .ph-orb,
 .preview-orb.single{
- --phoenix-orb:url('img/phx2/Circle_Single_Diff_Eval.png');
+ --phoenix-orb:url('img/phx2/Circle_Single_Diff_Eval.webp');
  --phoenix-orb-size:124%;
 }
 .circle-double:not(.circle-coop),
 #confirmPlayModal .ps-orb.ps-double:not(.ps-coop),
 .player-panel .ph-orb.ph-double,
 .preview-orb.double{
- --phoenix-orb:url('img/phx2/Circle_Double_Diff_Eval.png');
+ --phoenix-orb:url('img/phx2/Circle_Double_Diff_Eval.webp');
  --phoenix-orb-size:132%;
 }
 
 .circle-half:not(.circle-coop),
 #confirmPlayModal .ps-orb.ps-half:not(.ps-coop){
- --phoenix-orb:url('img/phx2/Circle_H_Double_Diff_Eval.png');
+ --phoenix-orb:url('img/phx2/Circle_H_Double_Diff_Eval.webp');
  --phoenix-orb-size:132%;
 }
 

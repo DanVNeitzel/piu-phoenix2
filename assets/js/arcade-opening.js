@@ -23,7 +23,7 @@
   }
   function mountVideo(holder){
     holder.prepend(backdrop);
-    if(!backdrop.getAttribute('src')) backdrop.src='assets/videos/mainBg2.mp4';
+    if(!backdrop.getAttribute('src')) backdrop.src='assets/videos/mainBg2.mp4?v=0.8.193';
     if(!reduced.matches && !document.hidden) backdrop.play().catch(()=>{});
     else {backdrop.preload='auto';backdrop.load();}
   }

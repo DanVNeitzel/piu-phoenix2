@@ -6,6 +6,11 @@
 (function(root){
   'use strict';
   const rows=`
+Carregamento mais leve|Lighter loading|Carga más ligera
+Vídeo de abertura recomprimido de 17,19 para 7,86 MiB, mantendo 1080p, 30 FPS e a duração original; removida a faixa de áudio não utilizada.|Opening video recompressed from 17.19 to 7.86 MiB, retaining 1080p, 30 FPS and the original duration; unused audio track removed.|Vídeo de apertura recomprimido de 17,19 a 7,86 MiB, conservando 1080p, 30 FPS y la duración original; pista de audio no utilizada eliminada.
+36 imagens da interface ganham versões WebP sem perdas, com dimensões, pixels e transparência preservados.|36 interface images gain lossless WebP versions with dimensions, pixels and transparency preserved.|36 imágenes de la interfaz reciben versiones WebP sin pérdidas con dimensiones, píxeles y transparencia conservados.
+Artes dos julgamentos e NEXT STAGE passam a carregar na preparação da partida ou ao abrir o resultado, liberando a abertura desses downloads.|Judgment and NEXT STAGE artwork now loads during game preparation or when opening the result, removing these downloads from the opening.|Las imágenes de juicios y NEXT STAGE se cargan al preparar la partida o al abrir el resultado, evitando estas descargas durante la apertura.
+Gerador de captura da pontuação carregado somente ao solicitar a imagem, com nova tentativa disponível em caso de falha.|Score capture generator loads only when requesting an image, with retry available if loading fails.|El generador de capturas de puntuación se carga solo al solicitar la imagen, con posibilidad de reintentar si falla.
 Backup dos jogadores|Player backups|Backup de jugadores
 Salve perfis, recordes, histórico, títulos, moedas, itens, metas, favoritos e configurações em um arquivo JSON.|Save profiles, records, history, titles, coins, items, goals, favorites and settings in a JSON file.|Guarda perfiles, récords, historial, títulos, monedas, objetos, metas, favoritos y configuración en un archivo JSON.
 Alguns dados locais estão danificados. Os dados originais são preservados; exporte um backup para guardá-los.|Some local data is damaged. Original data is preserved; export a backup to keep a copy.|Algunos datos locales están dañados. Los datos originales se conservan; exporta un backup para guardarlos.

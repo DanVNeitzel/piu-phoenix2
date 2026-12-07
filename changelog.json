@@ -1,7 +1,16 @@
 {
-  "version": "0.8.192",
+  "version": "0.8.193",
   "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Carregamento mais leve",
+      "items": [
+        "Vídeo de abertura recomprimido de 17,19 para 7,86 MiB, mantendo 1080p, 30 FPS e a duração original; removida a faixa de áudio não utilizada.",
+        "36 imagens da interface ganham versões WebP sem perdas, com dimensões, pixels e transparência preservados.",
+        "Artes dos julgamentos e NEXT STAGE passam a carregar na preparação da partida ou ao abrir o resultado, liberando a abertura desses downloads.",
+        "Gerador de captura da pontuação carregado somente ao solicitar a imagem, com nova tentativa disponível em caso de falha."
+      ]
+    },
     {
       "category": "Proteção dos dados e backup completo",
       "items": [

@@ -83,7 +83,7 @@
   function gradeImage(value) {
     const grade = normalizedGrade(value);
     const filename=grade==='C'?'C':grade.toLowerCase().replace('+','_plus');
-    return 'assets/img/phx2/grades/' + filename + '.png';
+    return 'assets/img/phx2/grades/' + filename + '.webp';
   }
   function gradeClass(value, broken = false) {
     return broken && normalizedGrade(value) !== 'F' ? 'grade-broken' : '';
@@ -251,6 +251,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    root.PiuJudgmentArt?.prepare();root.PiuNextStage?.prepare();
     root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
     clearPromotion();

@@ -226,6 +226,8 @@
       byId('ps-launch-badge').replaceChildren(badge);
       launch.setAttribute('aria-label',title.textContent+' · '+byId('ps-large-level').getAttribute('aria-label'));
       launch.hidden=false;
+      // Use the banner interval to warm result artwork without delaying the launch.
+      root.PiuJudgmentArt?.prepare();root.PiuNextStage?.prepare();
       playConfirmationSound().catch(()=>{});
       // Count the three seconds after the transition has had a chance to paint.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
