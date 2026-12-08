@@ -39,7 +39,7 @@ def main():
         graph=(
             '[0:v]fps=30,scale=1280:720:flags=lanczos,setsar=1,'
             'colorchannelmixer=rr=.78:gg=.78:bb=.78,vignette=PI/5[bg];'
-            f"[1:v]format=rgba,scale=w='round(1280*.66*1100/(1140+105*cos(2*PI*n/({frames}/6)))/2)*2':h=-1:eval=frame,format=rgba[logo];"
+            f"[1:v]format=rgba,scale=w='round(1280*.4125*1100/(1140+105*cos(2*PI*n/({frames}/6)))/2)*2':h=-1:eval=frame,format=rgba[logo];"
             '[bg][logo]overlay=x=(W-w)/2:y=(H-h)/2:shortest=1:alpha=straight:format=auto,format=yuv420p[out]'
         )
         staged=ROOT/'output/bga-phoenix2-cfr.mp4'

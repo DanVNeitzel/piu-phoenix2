@@ -1,7 +1,25 @@
 {
-  "version": "0.8.208",
+  "version": "0.8.211",
   "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Logo do BGA reduzido em 25%",
+      "items": [
+        "Logo do BGA reduzido em 25% em relação ao tamanho anterior, preservando a centralização, o pulso, a transparência e os 30 FPS."
+      ]
+    },
+    {
+      "category": "Novo ajuste do logo no BGA",
+      "items": [
+        "Logo do BGA reduzido em mais aproximadamente 8%, preservando o pulso, a transparência e os 30 FPS."
+      ]
+    },
+    {
+      "category": "Logo menor no BGA",
+      "items": [
+        "Logo do BGA reduzido em aproximadamente 9%, mantendo a centralização, o pulso e os 30 FPS."
+      ]
+    },
     {
       "category": "Logo do BGA sem vulto preto",
       "items": [

@@ -7,7 +7,7 @@
     layer.id='game-bga';layer.setAttribute('aria-hidden','true');
     video.id='game-bga-video';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
     video.preload='auto';video.disablePictureInPicture=true;video.setAttribute('playsinline','');
-    video.src='assets/videos/bga-phoenix2.mp4?v=0.8.208';
+    video.src='assets/videos/bga-phoenix2.mp4?v=0.8.211';
     layer.append(video);canvas.before(layer);canvas.classList.add('game-bga-canvas');
     if(engine.stage._bg)engine.stage._bg.object.visible=false;
     let disposed=false,playing=false;

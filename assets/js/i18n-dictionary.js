@@ -6,6 +6,12 @@
 (function(root){
   'use strict';
   const rows=`
+Logo do BGA reduzido em 25%|BGA logo reduced by 25%|Logo BGA reducido un 25%
+Logo do BGA reduzido em 25% em relação ao tamanho anterior, preservando a centralização, o pulso, a transparência e os 30 FPS.|BGA logo reduced by 25% from its previous size, preserving centering, pulsing, transparency and 30 FPS.|Logo BGA reducido un 25% respecto al tamaño anterior, conservando el centrado, el pulso, la transparencia y los 30 FPS.
+Novo ajuste do logo no BGA|Further BGA logo adjustment|Nuevo ajuste del logo BGA
+Logo do BGA reduzido em mais aproximadamente 8%, preservando o pulso, a transparência e os 30 FPS.|BGA logo reduced by about another 8%, preserving pulsing, transparency and 30 FPS.|Logo BGA reducido aproximadamente otro 8%, conservando el pulso, la transparencia y los 30 FPS.
+Logo menor no BGA|Smaller BGA logo|Logo BGA más pequeño
+Logo do BGA reduzido em aproximadamente 9%, mantendo a centralização, o pulso e os 30 FPS.|BGA logo reduced by about 9%, retaining centering, pulsing and 30 FPS.|Logo BGA reducido aproximadamente un 9%, manteniendo el centrado, el pulso y los 30 FPS.
 Logo do BGA sem vulto preto|BGA logo without dark shadow|Logo BGA sin mancha negra
 Removida a camada de sombra adicionada ao logo na composição do BGA, preservando sua transparência durante a aproximação e o recuo.|Removed the added logo shadow layer from the BGA composition, preserving transparency while moving forward and backward.|Se eliminó la capa de sombra añadida al logo en la composición BGA, conservando la transparencia al acercarse y alejarse.
 Vídeo regenerado com composição alfa explícita, mantendo 720p e 30 FPS constantes.|Video regenerated with explicit alpha compositing, retaining 720p and constant 30 FPS.|Vídeo regenerado con composición alfa explícita, manteniendo 720p y 30 FPS constantes.
