@@ -94,7 +94,7 @@ class SelectionGrades(selection.SelectionBrowserTests):
         grades = self.page.locator('#level .selection-grade')
         expect(grades).to_have_count(4)
         expect(self.page.locator('#level [data-idx="1"] .selection-grade')).to_have_attribute('alt', 'Melhor grade: SSS+')
-        expect(self.page.locator('#level [data-idx="0"] .selection-grade')).to_have_attribute('src', 'assets/img/phx2/grades/C.png')
+        expect(self.page.locator('#level [data-idx="0"] .selection-grade')).to_have_attribute('src', 'assets/img/phx2/grades/C.webp')
         expect(self.page.locator('#level [data-idx="4"] .selection-grade')).to_have_count(0)
         for width, height in [(1280,800),(1054,450),(844,390),(390,844),(320,568)]:
             self.page.set_viewport_size({'width':width,'height':height})

@@ -19,8 +19,8 @@
 :is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-value .level-number-art{height:100%;max-width:100%}
 :is(#confirmPlayModal,#performance,.player-panel) .has-level-art-badge .level-badge-value .level-number-art img{width:auto;height:100%;max-width:50%;min-width:0;flex-shrink:1}
 /* Use the same complete frames as the selected badge, without the flat orb underneath. */
-.player-panel .ph-orb.has-level-art-badge{background:url('img/phx2/bg_single.png') center/100% 100% no-repeat!important}
-.player-panel .ph-orb.ph-double.has-level-art-badge{background-image:url('img/phx2/bg_double.png')!important}
+.player-panel .ph-orb.has-level-art-badge{background:url('img/phx2/bg_single.webp') center/100% 100% no-repeat!important}
+.player-panel .ph-orb.ph-double.has-level-art-badge{background-image:url('img/phx2/bg_double.webp')!important}
 .player-panel .ph-orb.has-level-art-badge::after{display:none}
 .circle-single:not(.circle-coop),
 #confirmPlayModal .ps-orb:not(.ps-coop),

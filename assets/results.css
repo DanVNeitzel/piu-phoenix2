@@ -207,11 +207,11 @@ body.results-active .assign_play {
 }
 
 .phoenix-results .result-level.single {
-  background-image: url('img/phx2/bg_single.png')
+  background-image: url('img/phx2/bg_single.webp')
 }
 
 .phoenix-results .result-level.double {
-  background-image: url('img/phx2/bg_double.png')
+  background-image: url('img/phx2/bg_double.webp')
 }
 
 .phoenix-results .result-level.half {

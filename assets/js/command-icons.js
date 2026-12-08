@@ -23,13 +23,15 @@
     else if(category==='display')file=Object.hasOwn(display,value)?display[value]:null;
     else if(category==='judge'&&value==='HJ')file=modifiers.hj;
     else if(category==='modifier')file=Object.hasOwn(modifiers,value)?modifiers[value]:null;
-    return file?base+file.split('/').map(encodeURIComponent).join('/'):null;
+    const path=file?base+file.split('/').map(encodeURIComponent).join('/'):null;
+    return root.PiuImageAssets?.resolve(path)||path;
   }
   function apply(element,category,value){
     if(!element)return;
     const exact=source(category,value);
-    const path=exact&&!failed.has(exact)?exact:base+'Generic.png';
-    const generic=path===base+'Generic.png';
+    const fallback=root.PiuImageAssets?.resolve(base+'Generic.png')||base+'Generic.png';
+    const path=exact&&!failed.has(exact)?exact:fallback;
+    const generic=path===fallback;
     let image=element.querySelector(':scope>.command-icon-art');
     let label=element.querySelector(':scope>.command-icon-label');
     if(failed.has(path)){

@@ -36,10 +36,10 @@
 #performance.phoenix-results .result-outcome{font-size:8px;color:#e2efd8;min-height:13px;padding-top:2px}
 #performance.phoenix-results .result-new-record{font:9px numberLevelV2;color:#e3ff49;margin-top:3px;min-height:12px}
 #performance.phoenix-results .result-comparison{min-width:0}
-#performance.phoenix-results .result-level{width:var(--level);height:var(--level);margin:0 auto 8px;background:url('img/phx2/bg_single.png') center/contain no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px #000}
+#performance.phoenix-results .result-level{width:var(--level);height:var(--level);margin:0 auto 8px;background:url('img/phx2/bg_single.webp') center/contain no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px #000}
 #performance.phoenix-results .result-level span{font-size:7px;line-height:1}
 #performance.phoenix-results .result-level strong{font:clamp(16px,5svh,25px)/1.2 numberLevelV2}
-#performance.phoenix-results .result-level.double{background-image:url('img/phx2/bg_double.png')}
+#performance.phoenix-results .result-level.double{background-image:url('img/phx2/bg_double.webp')}
 #performance.phoenix-results .result-level.half{background-image:url('img/phx2/bg_hdouble.webp')}
 #performance.phoenix-results .result-judgments{border-collapse:collapse;width:100%;table-layout:fixed}
 #performance.phoenix-results thead th{font-size:6px;height:13px;color:#d8e4c7;font-weight:normal}

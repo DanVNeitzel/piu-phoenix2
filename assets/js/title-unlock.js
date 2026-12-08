@@ -4,15 +4,15 @@
   const screen=document.createElement('dialog');screen.id='title-unlock';
   screen.setAttribute('aria-label','Novo título conquistado');
   screen.innerHTML=`<div class="title-unlock-scene">
-    <img class="title-unlock-background" data-src="assets/img/phx2/new_title_bg.png" alt="">
+    <img class="title-unlock-background" data-src="assets/img/phx2/new_title_bg.webp" alt="">
     <div class="title-unlock-content">
-      <img class="title-unlock-heading" data-src="assets/img/phx2/new_title_txt.png" alt="NEW TITLE">
+      <img class="title-unlock-heading" data-src="assets/img/phx2/new_title_txt.webp" alt="NEW TITLE">
       <strong class="title-unlock-name" aria-live="polite"></strong>
-      <img class="title-unlock-player" data-src="assets/img/phx2/PLAYER_1.png" alt="PLAYER 1">
+      <img class="title-unlock-player" data-src="assets/img/phx2/PLAYER_1.webp" alt="PLAYER 1">
     </div>
     <picture>
-      <source media="(orientation:portrait)" data-srcset="assets/img/phx2/chibi_phoenix_2_mobile.png">
-      <img class="title-unlock-character" data-src="assets/img/phx2/chibi_phoenix_2.png" alt="">
+      <source media="(orientation:portrait)" data-srcset="assets/img/phx2/chibi_phoenix_2_mobile.webp">
+      <img class="title-unlock-character" data-src="assets/img/phx2/chibi_phoenix_2.webp" alt="">
     </picture>
     <span class="title-unlock-flash" aria-hidden="true"></span>
   </div>`;

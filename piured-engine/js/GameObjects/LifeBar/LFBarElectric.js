@@ -5,7 +5,7 @@ class LFBarElectric extends GameObject {
         this._active=false;this._time=0;this._elapsed=0;this._life=0.5;
         const width=kind==='double'?8:4,height=68/194;
         // Both widths use the supplied 4×6 sheet. Frame changes only update a uniform.
-        this._texture=new THREE.TextureLoader().load('assets/img/gameplay/life-electric-shared.png');
+        this._texture=new THREE.TextureLoader().load('assets/img/gameplay/life-electric-shared.webp');
         this._texture.minFilter=THREE.LinearFilter;
         this._texture.magFilter=THREE.LinearFilter;
         this._texture.generateMipmaps=false;

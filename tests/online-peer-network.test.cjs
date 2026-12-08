@@ -14,7 +14,7 @@ function fixture(){
     setInterval:()=>{const id=++next;intervals.add(id);return id;},clearInterval:id=>intervals.delete(id),
     PiuOnlineTransport:{bands:[{id:'single:10',type:'pump-single',min:10,max:11}]}};
   for(const file of ['online-ice','online-peer'])vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+file+'.js'),'utf8'),root);
-  const peer=new root.PiuPeer.Peer('single:10',{name:'Test',avatar:'assets/img/avatar/default.png'},[{key:'song|0',songKey:'song',chart:0,type:'pump-single',meter:10}]);
+  const peer=new root.PiuPeer.Peer('single:10',{name:'Test',avatar:'assets/img/avatar/default.webp'},[{key:'song|0',songKey:'song',chart:0,type:'pump-single',meter:10}]);
   return {peer,timers,intervals,fire:ms=>{for(const [id,timer]of [...timers])if(timer.ms===ms){timers.delete(id);timer.cb();}}};
 }
 test('one ICE server error never disconnects a healthy route; diagnostics exclude addresses and credentials',async()=>{

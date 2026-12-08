@@ -60,7 +60,8 @@
 };
   function channelArtwork(stage) {
     const file = channelArt[stage?.channelId] || channelArt[channelNames[normalize(stage?.name)]];
-    return file ? 'assets/img/phx2/channels/' + file : null;
+    const path=file ? 'assets/img/phx2/channels/' + file : null;
+    return root.PiuImageAssets?.resolve(path)||path;
   }
   const seriesIds=['1st-to-zero','nx-to-nxa','fiesta-to-fiesta2','prime','prime2','xx','phoenix','phoenix2'];
   const seriesLabels=['1ST~ZERO','NX~NXA','FIESTA~FIESTA2','PRIME','PRIME 2','XX','PHOENIX','PHOENIX 2'];

@@ -10,7 +10,8 @@
   const other=role=>role==='host'?'guest':'host';
   function profile(value){
     if(!value||typeof value.name!=='string'||!value.name.trim()||value.name.length>24)throw new Error('Perfil do convidado inválido.');
-    const avatar=/^assets\/img\/phx2\/avatars\/(?:(?:0[1-9]|[1-3][0-9]|40)|shop\/(?:freedom-dive|haraguro|rendezvous|nyan-turne|curiosity-rabbit|curiosity-cat|euphorianic|punishment))\.png$/.test(value.avatar)?value.avatar:'assets/img/avatar/default.png';
+    const path=/^assets\/img\/phx2\/avatars\/(?:(?:0[1-9]|[1-3][0-9]|40)|shop\/(?:freedom-dive|haraguro|rendezvous|nyan-turne|curiosity-rabbit|curiosity-cat|euphorianic|punishment))\.(?:png|webp)$/.test(value.avatar)?value.avatar:'assets/img/avatar/default.webp';
+    const avatar=root.PiuImageAssets?.resolve(path)||path;
     const cosmetics=root.PiuShop?.sanitizeAppearance(value.cosmetics)||{frame:null,card:null};
     return {name:value.name.trim(),avatar,title:typeof value.title==='string'?value.title.slice(0,80):'',cosmetics};
   }

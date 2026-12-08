@@ -6,6 +6,10 @@
 (function(root){
   'use strict';
   const rows=`
+Imagens mais leves sem perdas|Lighter lossless images|Imágenes más ligeras sin pérdidas
+984 imagens da interface e texturas da gameplay substituídas por WebP menores, com dimensões, transparência, pixels e perfis de cor verificados.|984 interface images and gameplay textures replaced by smaller WebP files, with dimensions, transparency, pixels and color profiles verified.|984 imágenes de interfaz y texturas de juego sustituidas por WebP más pequeños, con dimensiones, transparencia, píxeles y perfiles de color verificados.
+Originais substituídos removidos após a atualização dos usos diretos e dos caminhos dinâmicos. Perfis e backups antigos continuam reconhecendo os avatares em PNG.|Replaced originals removed after updating direct uses and dynamic paths. Old profiles and backups still recognize PNG avatars.|Los originales sustituidos se eliminaron tras actualizar los usos directos y las rutas dinámicas. Los perfiles y backups antiguos siguen reconociendo los avatares PNG.
+Ícones de instalação, fontes originais das noteskins, animações e imagens sem redução de tamanho mantidos para preservar a compatibilidade.|Installation icons, original noteskin sources, animations and images without size savings retained for compatibility.|Se conservaron los iconos de instalación, las fuentes originales de noteskins, las animaciones y las imágenes sin ahorro de tamaño para mantener la compatibilidad.
 Controles da demonstração durante a animação|Demo controls during animation|Controles de demostración durante la animación
 Bloco de demonstração fica com opacidade zero durante a repetição e reaparece ao término da sequência, sem interceptar cliques enquanto está oculto.|The demo panel has zero opacity during replay and reappears when the sequence ends, without intercepting clicks while hidden.|El bloque de demostración tiene opacidad cero durante la repetición y reaparece al terminar la secuencia, sin interceptar clics mientras está oculto.
 Repetição da demonstração|Demo replay|Repetición de la demostración

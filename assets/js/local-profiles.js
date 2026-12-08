@@ -2,17 +2,19 @@
 (function(root){
   'use strict';
   const prefix='piu_profile_v1:', selected='piu_profile_selected';
-  const guest={id:'guest',name:'PIUWeb',avatar:'assets/img/avatar/default.png'};
-  const allAvatars=Array.from({length:40},(_,i)=>'assets/img/phx2/avatars/'+String(i+1).padStart(2,'0')+'.png');
+  const avatarPath=value=>root.PiuImageAssets?.resolve(value)||value;
+  const guest={id:'guest',name:'PIUWeb',avatar:'assets/img/avatar/default.webp'};
+  const allAvatars=Array.from({length:40},(_,i)=>avatarPath('assets/img/phx2/avatars/'+String(i+1).padStart(2,'0')+'.png'));
   const avatars=allAvatars.slice(0,30);
   const data=root.PiuLocalData;
   const validProfile=(p,key)=>p && typeof p.id==='string' && /^[a-zA-Z0-9-]+$/.test(p.id) && key===prefix+p.id &&
-    typeof p.name==='string' && p.name.trim().length>0 && p.name.length<=24 && allAvatars.includes(p.avatar);
+    typeof p.name==='string' && p.name.trim().length>0 && p.name.length<=24 && allAvatars.includes(avatarPath(p.avatar));
   data.register(key=>key.startsWith(prefix),validProfile);
   const validHistoryRow=row=>row && typeof row==='object' && !Array.isArray(row);
   data.register(key=>/^piu_history(?::player:[a-zA-Z0-9-]+)?$/.test(key),
     rows=>Array.isArray(rows)&&rows.every(validHistoryRow),rows=>Array.isArray(rows)?rows.filter(validHistoryRow):[]);
-  function decorate(profile){try{return root.PiuShop?.decorate(profile)||profile;}catch{return profile;}}
+  function normalize(profile){return profile?{...profile,avatar:avatarPath(profile.avatar)}:profile;}
+  function decorate(profile){profile=normalize(profile);try{return root.PiuShop?.decorate(profile)||profile;}catch{return profile;}}
   function list(){
     const rows=[];
     for(let i=0;i<localStorage.length;i++){
@@ -26,7 +28,7 @@
   }
   function get(id){
     if(id==='guest')return guest;
-    return data.readJSON(prefix+id,undefined,p=>validProfile(p,prefix+id));
+    return normalize(data.readJSON(prefix+id,undefined,p=>validProfile(p,prefix+id)));
   }
   function activeId(){try{return sessionStorage.getItem(selected)||localStorage.getItem(selected)||'guest';}catch(_){return 'guest';}}
   function current(){return decorate(get(activeId())||guest);}
@@ -58,6 +60,7 @@
     root.dispatchEvent(new Event('piu-profile-changed'));return current();
   }
   function create(name,avatar,copyGuest=false){
+    avatar=avatarPath(avatar);
     name=String(name).trim();
     if(!name || name.length>24)throw new Error('Informe um nome de 1 a 24 caracteres.');
     if(!avatars.includes(avatar))throw new Error('Escolha um avatar da lista.');
