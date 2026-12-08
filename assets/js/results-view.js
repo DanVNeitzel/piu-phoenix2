@@ -99,7 +99,8 @@
   function plate(image, code, broken = false) {
     image.hidden = !plates[code] || broken;
     if (image.hidden) { image.removeAttribute('src'); image.alt = ''; return; }
-    image.src = 'assets/img/phx2/plates/' + plates[code] + '.png';
+    const path='assets/img/phx2/plates/' + plates[code] + '.png';
+    image.src = root.PiuImageAssets?.resolve(path)||path;
     image.alt = plateNames[code]; image.classList.remove('plate-out');
   }
   const number = value => Number.isFinite(Number(value)) ? Math.max(0,Math.floor(Number(value))) : 0;
@@ -351,7 +352,7 @@
     byId('performanceSong').textContent = result.title;
     byId('resultArtist').textContent = result.artist || '';
     byId('resultPlayerName').textContent = byId('nameUserGame')?.textContent || 'PIUWEB';
-    byId('resultAvatar').src = byId('profileUserGame')?.src || 'assets/img/avatar/default.png';
+    byId('resultAvatar').src = byId('profileUserGame')?.src || 'assets/img/avatar/default.webp';
     const art = byId('resultBackground');
     art.onerror = () => {
       art.onerror = () => art.hidden = true;

@@ -27,7 +27,7 @@
   .title-unlock-scene{top:0;height:100%;transform:none}
   .title-unlock-background{visibility:hidden}
   .title-unlock-scene::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(to bottom,transparent 12.9%,#001bff 13.2%,#18baff 13.4%,#001bff 13.6%,transparent 14%,transparent 28.9%,#4717ff 29.2%,#c555ff 29.4%,#4717ff 29.6%,transparent 30%),radial-gradient(ellipse at 65% 70%,#001720,#00051a 70%);animation:title-lines .45s ease-out both}
-  .title-unlock-scene::after{content:"";position:absolute;left:0;top:52%;width:100%;height:48%;z-index:1;background:url('img/phx2/lines_new_title.png') center/100% 100% no-repeat;animation:title-lines .45s ease-out both}
+  .title-unlock-scene::after{content:"";position:absolute;left:0;top:52%;width:100%;height:48%;z-index:1;background:url('img/phx2/lines_new_title.webp') center/100% 100% no-repeat;animation:title-lines .45s ease-out both}
   .title-unlock-content{left:0;width:100%}
   .title-unlock-content::before{content:"";position:absolute;left:0;top:35%;width:100%;height:8%;box-sizing:border-box;border-block:2px solid #fff82c;background:linear-gradient(90deg,#19020a,#47001d 50%,#19020a);box-shadow:0 -2px 5px #ff5100,0 2px 5px #ff5100,inset 0 3px 7px #ff5100,inset 0 -3px 7px #ff5100;animation:title-lines .45s ease-out both}
   .title-unlock-heading{left:8%;top:15%;width:84%;height:15%}

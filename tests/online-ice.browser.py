@@ -31,7 +31,7 @@ class TurnBrowser(selection.SelectionBrowserTests):
                   window.PIU_WEBRTC_ICE_SERVERS=undefined;
                   window.PIU_WEBRTC_ICE_CONFIG_URL=endpoint;
                   window.PIU_WEBRTC_ICE_TRANSPORT_POLICY='relay';
-                  PiuPeer.create('single:10',{name,avatar:'assets/img/avatar/default.png'},
+                  PiuPeer.create('single:10',{name,avatar:'assets/img/avatar/default.webp'},
                     [{key:'song|0',songKey:'song',chart:0,type:'pump-single',meter:10}]);
                 }"""
                 self.page.evaluate(setup,{'endpoint':endpoint,'name':'Relay host'})

@@ -145,9 +145,9 @@ function receiveOfflineResult(result) {
 function selStyleType(type) {
     let imgPathElements = 'assets/img/elements/';
     if (type == 'pump-single') {
-        $('.levelGrade').css('background-image', 'url(' + imgPathElements + 'eval_single.png)');
+        $('.levelGrade').css('background-image', 'url(' + PiuImageAssets.resolve(imgPathElements + 'eval_single.png') + ')');
     } else {
-        $('.levelGrade').css('background-image', 'url(' + imgPathElements + 'eval_double.png)');
+        $('.levelGrade').css('background-image', 'url(' + PiuImageAssets.resolve(imgPathElements + 'eval_double.png') + ')');
     }
     switch (type) {
         case 'pump-single':

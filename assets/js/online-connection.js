@@ -4,7 +4,7 @@
   const bands=['single','double'].flatMap(mode=>(mode==='single'?[10,12,14,16,18,20,22,24]:[13,15,17,19,21,23,25,27]).map((min,index)=>({
     id:mode+':'+min,mode,type:'pump-'+mode,min,max:index===7?99:min+1,
     label:mode.toUpperCase()+' '+min+(index===7?'+':'–'+(min+1)),
-    image:'assets/img/phx2/online_matching/'+mode+'/'+(mode==='single'?'s':'d')+'_'+min+'_'+(index===7?'over':min+1)+'.png'
+    image:root.PiuImageAssets?.resolve('assets/img/phx2/online_matching/'+mode+'/'+(mode==='single'?'s':'d')+'_'+min+'_'+(index===7?'over':min+1)+'.png')||'assets/img/phx2/online_matching/'+mode+'/'+(mode==='single'?'s':'d')+'_'+min+'_'+(index===7?'over':min+1)+'.png'
   })));
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function endpoint(value){const url=new URL(value,location.href);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new Error('Informe um endereço HTTP ou HTTPS válido.');return url.origin;}

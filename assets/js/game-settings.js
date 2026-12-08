@@ -33,7 +33,7 @@
     const values = selector => [...document.querySelectorAll(selector)].map(el => el.value);
     return {speeds:values('.speed-option').map(Number),rush:values('.rush-option').map(Number),skins:values('.noteskin-option').map(value => ({value,cover:covers[value] || value}))};
   }
-  function skinImage(value) { return 'assets/img/CW_settings/noteskin_cover/' + (covers[value] || value) + '.png'; }
+  function skinImage(value) { const path='assets/img/CW_settings/noteskin_cover/' + (covers[value] || value) + '.png';return root.PiuImageAssets?.resolve(path)||path; }
   function setOffset(seconds) {
     const value = String(Math.round(bounded(seconds,-5,5,0) * 1000) / 1000);
     localStorage.setItem('last_offset',value);

@@ -25,6 +25,8 @@ class PNGTexture {
 
     constructor(texturePath, onLoad) {
 
+        texturePath = globalThis.PiuImageAssets?.resolve(texturePath) || texturePath;
+
         this.clonedTextures = [] ;
         let clonedTexturesLocal = this.clonedTextures ;
         let mapLocal =  new THREE.TextureLoader().load( texturePath ,

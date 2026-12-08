@@ -4,17 +4,17 @@ require('../assets/js/online-connection.js');
 require('../assets/js/local-data.js');
 require('../assets/js/game-shop.js');
 const {Match,Peer,encode,decode,performance}=require('../assets/js/online-peer.js');
-const host={name:'Ana',avatar:'assets/img/phx2/avatars/01.png'},guest={name:'Beto',avatar:'assets/img/phx2/avatars/02.png'};
+const host={name:'Ana',avatar:'assets/img/phx2/avatars/01.webp'},guest={name:'Beto',avatar:'assets/img/phx2/avatars/02.webp'};
 const chart={key:'library|song|0|pump-single|10',songKey:'song',chart:0,type:'pump-single',meter:10};
 const perfect={p:100,gr:0,go:0,b:0,m:0,maxCombo:100};
 function fixture(){let time=100000;const match=new Match('test','single:10',host,guest,[chart],[chart],()=>time);return {match,advance:ms=>time+=ms};}
 
 test('online cosmetics keep known avatar and card identifiers and reject external paths',()=>{
-  const player={...host,avatar:'assets/img/phx2/avatars/shop/nyan-turne.png',title:'BEGINNER',cosmetics:{frame:'frame-electric',card:'card-sakura'}};
+  const player={...host,avatar:'assets/img/phx2/avatars/shop/nyan-turne.webp',title:'BEGINNER',cosmetics:{frame:'frame-electric',card:'card-sakura'}};
   const match=new Match('cosmetics','single:10',player,{...guest,avatar:'https://example.com/tracker.png',cosmetics:{card:'url(evil)',frame:'frame-not-in-catalog'}},[chart],[chart]);
   assert.equal(match.snapshot('guest').opponent.avatar,player.avatar);
   assert.deepEqual(match.snapshot('guest').opponent.cosmetics,player.cosmetics);
-  assert.equal(match.snapshot('host').opponent.avatar,'assets/img/avatar/default.png');
+  assert.equal(match.snapshot('host').opponent.avatar,'assets/img/avatar/default.webp');
   assert.deepEqual(match.snapshot('host').opponent.cosmetics,{frame:null,card:null});
 });
 

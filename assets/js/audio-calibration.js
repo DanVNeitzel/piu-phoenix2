@@ -12,7 +12,7 @@
   const mobile = matchMedia('(max-width:1023px),(orientation:portrait),(pointer:coarse)');
 
   function arrow(className, hidden = false) {
-    const art = new URL('piured-engine/noteskins/PHOENIX2/UHD/Center%20TapNote%203x2.PNG',document.baseURI).href;
+    const art = new URL('piured-engine/noteskins/PHOENIX2/UHD/Center%20TapNote%203x2.webp',document.baseURI).href;
     return `<span class="calibration-arrow ${className}" style="--arrow-art:url('${art}')" aria-hidden="true"${hidden ? ' hidden' : ''}></span>`;
   }
 

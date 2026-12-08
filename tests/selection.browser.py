@@ -382,11 +382,11 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(orb.locator('.level-number-art img')).to_have_count(2)
         self.assertEqual(orb.locator('.level-number-art img').evaluate_all('nodes=>nodes.map(e=>e.getAttribute("src").split("/").pop())'),['s_num_1.png','s_num_2.png'])
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
-        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/s_text.png')
+        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/s_text.webp')
         expect(self.page.locator('#ps-level')).to_have_text('12')
         expect(self.page.locator('#ps-level .level-number-art img')).to_have_count(2)
         self.page.locator('#ps-levels .ps-double').click()
-        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.png')
+        expect(self.page.locator('#ps-type .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.webp')
         self.page.wait_for_function("Array.from(document.querySelectorAll('#ps-type img,#ps-level img')).every(e=>e.complete&&e.naturalWidth>0)")
         for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
             self.page.set_viewport_size({'width':width,'height':height})
@@ -400,7 +400,7 @@ class SelectionBrowserTests(unittest.TestCase):
           const config=createSingleConfig();PiuResults.show({...config.record,config,score:970000,
             performance:{p:10,gr:0,go:0,b:0,m:0,maxCombo:10},previousBest:null});PiuResults.finishCount();
         }""")
-        expect(self.page.locator('#stepType .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.png')
+        expect(self.page.locator('#stepType .level-mode-art img')).to_have_attribute('src','assets/img/phx2/levels_numbers/d_text.webp')
         expect(self.page.locator('#songLevel .level-number-art img')).to_have_count(2)
         self.page.evaluate("document.querySelector('#songLevel .level-number-art img').dispatchEvent(new Event('error'))")
         expect(self.page.locator('#songLevel')).to_have_text('12')
@@ -493,7 +493,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 else:
                     page.mouse.click(6,height/2)
                 expect(ready).to_be_visible()
-                expect(ready).to_have_attribute('src','assets/img/phx2/READY.png')
+                expect(ready).to_have_attribute('src','assets/img/phx2/READY.webp')
                 expect(page.locator('#selector')).to_have_count(1)
                 expect(page.locator('#arcade-title .startGameTitle > #btnModalLogin')).to_be_visible()
                 if width < height:
@@ -540,7 +540,7 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
         self.page.wait_for_function("!document.body.classList.contains('arcade-opening-active')")
         expect(self.page.locator('#nameUserGame')).to_have_text('Ana Local')
-        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/03.png')
+        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/03.webp')
         self.page.evaluate("""()=>{
           localStorage.setItem(PiuProfiles.storageKey('last_playCount'),'99');
           play();
@@ -662,7 +662,7 @@ class SelectionBrowserTests(unittest.TestCase):
         expect(rated).to_contain_text('[S] INTERMEDIATE LV.10')
         expect(rated).to_contain_text('14.000 pts')
         expect(rated.locator('.profile-choice-badge')).to_have_attribute('alt','SILVER 4')
-        expect(rated.locator('.profile-choice-avatar')).to_have_attribute('src','assets/img/phx2/avatars/03.png')
+        expect(rated.locator('.profile-choice-avatar')).to_have_attribute('src','assets/img/phx2/avatars/03.webp')
         expect(fresh).to_contain_text('BEGINNER')
         expect(fresh).to_contain_text('0 pts')
         expect(fresh).to_have_attribute('aria-pressed','true')
@@ -895,7 +895,7 @@ class SelectionBrowserTests(unittest.TestCase):
         for item in ['avatar-freedom-dive','avatar-nyan-turne']:
             self.page.locator('[data-item="'+item+'"] button').click()
             self.page.locator('[data-item="'+item+'"] button').click()
-        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/shop/nyan-turne.png')
+        expect(self.page.locator('#profileUserGame')).to_have_attribute('src','assets/img/phx2/avatars/shop/nyan-turne.webp')
         self.page.locator('#shop-category').select_option('frame')
         self.page.locator('[data-item="frame-electric"] button').click()
         self.page.locator('[data-item="frame-electric"] button').click()
@@ -930,7 +930,7 @@ class SelectionBrowserTests(unittest.TestCase):
             self.assertFalse(self.page.evaluate('PiuChannels.isRootPicker()'))
             expect(self.page.locator('#desktop-channel')).to_have_text('ONLINE MATCHING')
             expect(self.page.locator('#desktop-footer')).to_have_text('EVENT')
-            expect(self.page.locator('#matching-featured')).to_have_attribute('src','assets/img/phx2/online_matching/single/s_10_11.png')
+            expect(self.page.locator('#matching-featured')).to_have_attribute('src','assets/img/phx2/online_matching/single/s_10_11.webp')
             expect(self.page.locator('#stage .channel-highlight .matching-card-caption')).to_have_text('001/016')
             expect(self.page.locator('#matching-orbs .matching-current-orb')).to_have_text('??')
             expect(self.page.locator('#desktop-return')).to_be_enabled()
@@ -948,7 +948,7 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.keyboard.press('Enter')
             expect(self.page.locator('#matching-level')).to_have_text('??')
             expect(self.page.locator('#matching-mode')).to_have_text('DOUBLE')
-            expect(self.page.locator('#matching-banner')).to_have_attribute('src','assets/img/phx2/online_matching/double/d_13_14.png')
+            expect(self.page.locator('#matching-banner')).to_have_attribute('src','assets/img/phx2/online_matching/double/d_13_14.webp')
             self.assertEqual(requests,[], 'confirmation must not start matchmaking before the player confirms')
             self.page.keyboard.press('q')
             expect(self.page.locator('#online-matching')).to_be_hidden()
@@ -1078,7 +1078,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.page.evaluate("""phase=>{
                       document.getElementById('online-matching').dataset.phase=phase;
                       for(const who of ['self','rival']){
-                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.png';
+                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.webp';
                         document.getElementById('matching-'+who+'-name').textContent='ABCDEFGHIJKLMNOPQRSTUVWX';
                         PiuFeaturePanels.paint(document.getElementById('matching-'+who+'-avatar').parentElement,{title:'BEGINNER'});
                       }
@@ -1141,7 +1141,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     self.page.evaluate("""phase=>{
                       document.getElementById('online-matching').dataset.phase=phase;
                       for(const who of ['self','rival']){
-                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.png';
+                        document.getElementById('matching-'+who+'-avatar').src='assets/img/phx2/avatars/01.webp';
                         document.getElementById('matching-'+who+'-name').textContent='ABCDEFGHIJKLMNOPQRSTUVWX';
                         PiuFeaturePanels.paint(document.getElementById('matching-'+who+'-avatar').parentElement,{title:'BEGINNER'});
                       }
@@ -1194,14 +1194,14 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_online_results_keep_normal_modifiers_and_restore_the_normal_result(self):
         self.load()
-        state={'status':'finished','outcome':'win','opponent':{'name':'Rival Phoenix','avatar':'assets/img/phx2/avatars/02.png',
+        state={'status':'finished','outcome':'win','opponent':{'name':'Rival Phoenix','avatar':'assets/img/phx2/avatars/02.webp',
           'result':{'p':90,'gr':0,'go':0,'b':0,'m':10,'maxCombo':90}}}
         self.context.route('**/api/online/state',lambda route:route.fulfill(status=200,body=json.dumps(state),content_type='application/json'))
         self.page.evaluate("""()=>{
           PiuGameSettings.apply({...PiuGameSettings.read(),mode:'auto',av:730,skin:'PHOENIX2',bga:'dark',vanish:true,fd:true});
           const config=createSingleConfig();
           window.normalResultFixture={...config.record,config,performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100},score:1000000};
-          const online={server:location.origin,token:'fixture',band:'single:10',opponentProfile:{name:'Rival Phoenix',avatar:'assets/img/phx2/avatars/02.png'}};
+          const online={server:location.origin,token:'fixture',band:'single:10',opponentProfile:{name:'Rival Phoenix',avatar:'assets/img/phx2/avatars/02.webp'}};
           const result={...normalResultFixture,config:{...config,online}};
           PiuResults.show(result);PiuOnline.showResult(result);
         }""")
@@ -1445,7 +1445,7 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_online_result_counters_and_sounds_match_standard_including_late_rival(self):
         self.load()
         rival_perf={'p':4500,'gr':500,'go':200,'b':100,'m':200,'maxCombo':3500,'kcal':11.234}
-        state={'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.png'}}
+        state={'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.webp'}}
         self.context.route('**/api/online/state',lambda route:route.fulfill(status=200,body=json.dumps(state),content_type='application/json'))
         self.page.evaluate("""()=>{
           window.resultSoundEvents=[];
@@ -1462,7 +1462,7 @@ class SelectionBrowserTests(unittest.TestCase):
           };
         }""")
         for availability in ['initial','during-count','late']:
-            state.clear();state.update({'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.png'}})
+            state.clear();state.update({'status':'playing','opponent':{'name':'Rival animado','avatar':'assets/img/phx2/avatars/02.webp'}})
             if availability!='late':state.update({'status':'finished','outcome':'win','opponent':{**state['opponent'],'result':rival_perf}})
             self.page.evaluate('other=>onlineAnimatedSample(other)',rival_perf if availability=='initial' else None)
             expect(self.page.locator('#performance')).to_have_class(re.compile(r'\bawards-pending\b'))
@@ -1523,7 +1523,7 @@ class SelectionBrowserTests(unittest.TestCase):
             page.goto(self.origin+'/index.html?library=local');page.wait_for_function("typeof PiuPeer!=='undefined'")
             setup="""name=>{
               const offers=Array.from({length:700},(_,i)=>({key:'x'.repeat(400)+i,songKey:'s'.repeat(250)+i,chart:0,type:'pump-single',meter:10}));
-              PiuPeer.create('single:10',{name,avatar:'assets/img/avatar/default.png'},offers);
+              PiuPeer.create('single:10',{name,avatar:'assets/img/avatar/default.webp'},offers);
             }"""
             self.page.evaluate(setup,'Chunk Host');page.evaluate(setup,'Chunk Guest')
             offer=self.page.evaluate('PiuPeer.current().createOffer()')
@@ -1655,7 +1655,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 if with_rematch:
                     for page in [self.page,other]:
                         expect(page.locator('.matching-rival')).to_have_attribute('data-cosmetic-card','card-circuit')
-                        expect(page.locator('#matching-rival-avatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.png')
+                        expect(page.locator('#matching-rival-avatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.webp')
                 expect(self.page.locator('#matching-confirm-hint')).to_contain_text('AGUARDANDO O OUTRO JOGADOR')
                 other.locator('#matching-confirm').click()
                 games=[]
@@ -1718,7 +1718,7 @@ class SelectionBrowserTests(unittest.TestCase):
                     expect(page.locator('#online-match-result')).to_contain_text(verdict,timeout=15000)
                     expect(page.locator('#performance .result-stage')).to_be_visible()
                     if with_rematch:
-                        expect(page.locator('#resultRivalAvatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.png')
+                        expect(page.locator('#resultRivalAvatar')).to_have_attribute('src','assets/img/phx2/avatars/shop/freedom-dive.webp')
                         expect(page.locator('.result-best-heading')).to_have_attribute('data-cosmetic-card','card-circuit')
                         expect(page.locator('#resultSkinVariant')).to_have_text('PHOENIX2 Glacial')
                     own=page==self.page
@@ -1787,7 +1787,7 @@ class SelectionBrowserTests(unittest.TestCase):
                 self.page.evaluate('PiuCommand.open("noteskin")')
                 self.page.locator('#cw-choices .is-current').click()
                 card=self.page.locator('#cw-choices .is-current')
-                expect(card).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+                expect(card).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.webp')
                 expect(card.locator('.command-icon-cover')).to_be_visible()
                 expect(card.locator('.command-icon-label')).to_have_count(0)
                 self.assertEqual(card.locator('.command-icon-cover').get_attribute('src'),self.page.evaluate('skin=>PiuGameSettings.skinImage(skin)',skin))
@@ -1797,7 +1797,7 @@ class SelectionBrowserTests(unittest.TestCase):
 
     def test_generic_command_labels_update_and_recover_from_missing_images(self):
         self.load()
-        generic='assets/img/phx2/cmd_window/Generic.png'
+        generic='assets/img/phx2/cmd_window/Generic.webp'
         for width,height in [(1280,800),(390,844)]:
             self.page.set_viewport_size({'width':width,'height':height})
             self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX2',speed:3.5,mode:'multiplier',autoplay:true})")
@@ -1831,15 +1831,15 @@ class SelectionBrowserTests(unittest.TestCase):
     def test_command_icons_are_consistent_in_selection_window_results_and_fallbacks(self):
         self.load()
         self.page.evaluate("PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX',mode:'multiplier',speed:3,bga:'dark',vanish:true,fd:true,hj:true,autoplay:false})")
-        speed='assets/img/phx2/cmd_window/SPEED/Speed_3x.png'
+        speed='assets/img/phx2/cmd_window/SPEED/Speed_3x.webp'
         expect(self.page.locator('#desktop-speed').locator('..')).to_have_attribute('data-command-icon',speed)
-        expect(self.page.locator('#desktop-options [data-active-modifier="hj"] img')).to_have_attribute('src','assets/img/phx2/cmd_window/JUDGE/Judge_HJ.png')
+        expect(self.page.locator('#desktop-options [data-active-modifier="hj"] img')).to_have_attribute('src','assets/img/phx2/cmd_window/JUDGE/Judge_HJ.webp')
         self.page.evaluate('PiuCommand.open("speed")')
         self.page.locator('#cw-choices .is-current').click()
         expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon',speed)
         # Step through 3.5X to 4X and apply using the actual controls.
         self.page.locator('#cw-choices .cw-item').last.click()
-        expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+        expect(self.page.locator('#cw-choices .is-current')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.webp')
         expect(self.page.locator('#cw-choices .is-current .command-icon-label')).to_have_text('3.5X')
         self.page.locator('#cw-choices .cw-item').last.click()
         self.page.locator('#cw-choices .is-current').click()
@@ -1849,8 +1849,8 @@ class SelectionBrowserTests(unittest.TestCase):
           const config=createSingleConfig();window.iconConfig=config;
           PiuResults.show({...config.record,config,previousBest:null,performance:{p:100,gr:1,go:0,b:0,m:0,maxCombo:101}});PiuResults.finishCount();
         }""")
-        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
-        expect(self.page.locator('#resultNoteskin').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/NOTE%20SKIN/NoteSkin_Phoenix.png')
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.webp')
+        expect(self.page.locator('#resultNoteskin').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/NOTE%20SKIN/NoteSkin_Phoenix.webp')
         for key in ['vanish','fd','hj']:
             expect(self.page.locator('#performance [data-active-modifier="'+key+'"]').locator('.command-icon-art')).to_have_count(1)
         for width,height in [(1280,800),(844,390),(390,844),(320,568)]:
@@ -1864,9 +1864,9 @@ class SelectionBrowserTests(unittest.TestCase):
         self.page.evaluate("""()=>{
           PiuGameSettings.apply({...PiuGameSettings.read(),skin:'PHOENIX2',speed:7,bga:'on'});
         }""")
-        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.png')
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/SPEED/Speed_4x.webp')
         self.page.evaluate("document.querySelector('#songSpeed').parentElement.querySelector('.command-icon-art').dispatchEvent(new Event('error'))")
-        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.png')
+        expect(self.page.locator('#songSpeed').locator('..')).to_have_attribute('data-command-icon','assets/img/phx2/cmd_window/Generic.webp')
         expect(self.page.locator('#songSpeed').locator('..').locator('.command-icon-label')).to_have_text('X4')
         expect(self.page.locator('#songSpeed')).to_be_visible()
         expect(self.page.locator('#songSpeed')).to_have_text('X4')

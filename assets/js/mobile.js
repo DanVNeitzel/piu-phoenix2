@@ -94,7 +94,7 @@ var account_status;
 
 // Simulação de Score Perfeito
 // $('.songNoteskin').attr('src', "../../piuweb_phoenix/assets/img/noteskin/PRIME/thumbnail.gif");
-// $('.levelGrade').css('background-image', 'url("../../piuweb_phoenix/assets/img/elements/eval_single.png")');
+// $('.levelGrade').css('background-image', 'url("../../piuweb_phoenix/assets/img/elements/eval_single.webp")');
 // $('#performanceSong').html(' FAKE ARTIST - FAKE SONG');
 // $('#perfect').attr('data-count-to', 9999);
 // $('#great').attr('data-count-to', 0);
@@ -874,8 +874,9 @@ function updatePlayerData(data) {
   // Update profile picture, username, nivel.
   document.querySelector('#nameUserLogin').innerHTML = data.username;
   document.querySelector('#nameUserGame').innerHTML = data.username;
-  document.querySelector("#profileUserLogin").src = "assets/img/avatar/" + data.avatar + ".png";
-  document.querySelector("#profileUserGame").src = "assets/img/avatar/" + data.avatar + ".png";
+  const avatar=window.PiuImageAssets?.resolve("assets/img/avatar/" + data.avatar + ".png")||"assets/img/avatar/" + data.avatar + ".png";
+  document.querySelector("#profileUserLogin").src = avatar;
+  document.querySelector("#profileUserGame").src = avatar;
   // Update Current Level + Exp, Personal Grade and Singel/Double Score and Songs.
   var lvlInfo = getLevelInfo(data.total_exp);
   var remaining2 = lvlInfo.nextExpThreshold ? Math.max(0, lvlInfo.nextExpThreshold - data.total_exp) : 0;
@@ -1477,7 +1478,8 @@ function getPlateImage(plate) {
     'RG': '8_rg.png'
   };
   var filename = plateMap[plate] || plateMap[plate.toUpperCase()] || null;
-  return filename ? 'assets/img/phx2/plates/' + filename : null;
+  const path=filename ? 'assets/img/phx2/plates/' + filename : null;
+  return window.PiuImageAssets?.resolve(path)||path;
 }
 
 document.getElementById('arrowChannelLeft').addEventListener('click', function (e) {

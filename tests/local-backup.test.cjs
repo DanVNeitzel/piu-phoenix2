@@ -5,7 +5,7 @@ function fixture(){
   const storage={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:k=>entries.get(k)??null,
     setItem:(k,v)=>entries.set(k,String(v)),removeItem:k=>entries.delete(k)};
   const root={crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob,localStorage:storage,sessionStorage:storage,Event:class{},dispatchEvent(){}};
-  for(const file of ['local-data','local-profiles','local-records','player-titles','game-shop','ability-goals']){
+  for(const file of ['image-assets','local-data','local-profiles','local-records','player-titles','game-shop','ability-goals']){
     vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/'+file+'.js'),'utf8'),root);
   }
   return {root,entries,storage};

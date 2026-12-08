@@ -14,7 +14,7 @@
         if(!target.contains(art))return;
         target.classList.remove('has-level-'+kind);target.textContent=value;
       };
-      image.src=base+file;art.append(image);
+      image.src=root.PiuImageAssets?.resolve(base+file)||base+file;art.append(image);
     }
     target.replaceChildren(text,art);
   }

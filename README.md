@@ -209,12 +209,17 @@ Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`.
 
 O vídeo de abertura mantém **1920 × 1080, 30 FPS e aproximadamente 14 segundos**, com H.264, sem a faixa de áudio que ficava silenciada, e metadados MP4 no início (`faststart`). O arquivo passou de **17,19 para 7,86 MiB**. A codificação usa `libx264 -preset slow -crf 24 -pix_fmt yuv420p -an -movflags +faststart -g 60`. A comparação com a fonte teve VMAF médio de **91,46**, com inspeção visual de quadros em três momentos; a compressão do vídeo tem perdas.
 
-As 36 imagens otimizadas usam **WebP sem perdas**, mantendo resolução, todos os pixels RGBA e os perfis de cor incorporados. O conjunto passa de **21,89 para 13,28 MiB**. Os PNGs originais continuam disponíveis como fonte; o jogo usa as variantes WebP. Para recriar ou verificar essas variantes com Pillow instalado:
+984 imagens da interface e texturas usam **WebP sem perdas**, mantendo dimensões, todos os pixels RGBA (inclusive transparentes) e perfis de cor. Os arquivos substituídos e suas duplicatas passam de **199,30 para 117,71 MiB**, uma redução de **81,59 MiB**. Os originais substituídos foram removidos. Ícones de instalação, GIFs animados, pacotes-fonte de StepMania em `assets/img/pump/` e JPEGs sem ganho na conversão sem perdas foram mantidos. Miniaturas que diferiam do WebP de mesmo nome ganharam arquivos `thumbnail-static.webp`, preservando as duas artes.
+
+`assets/js/image-assets.js` resolve os caminhos dinâmicos e os avatares PNG de perfis/backups antigos para os novos arquivos; imagens externas da biblioteca de músicas não são alteradas. O manifesto `scripts/image-optimization-manifest.json` registra dimensões, hashes dos pixels/perfis e tamanhos para verificar os WebP mesmo após a remoção dos originais. Com Pillow instalado:
 
 ```sh
-python scripts/optimize-ui-images.py
-python scripts/optimize-ui-images.py --check
+python scripts/optimize-images.py --check
+python scripts/optimize-images.py
+python scripts/optimize-images.py --apply
 ```
+
+O comando sem opções apenas analisa e prepara candidatos em `output/`. Após importar ou gerar novas artes em PNG, execute `--apply`, revise as referências e use `--remove-originals` para remover somente os originais com substituição verificada. O comando antigo `optimize-ui-images.py` continua disponível como entrada para a mesma ferramenta.
 
 As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não são baixados na abertura. A confirmação de música inicia o carregamento durante o banner de três segundos sem prolongá-lo. Ao abrir um resultado diretamente, os mesmos recursos são preparados nesse momento. A gameplay mantém o pré-carregamento das texturas dos julgamentos, evitando downloads a cada acerto ou erro. O gerador `html2canvas` só é solicitado ao exportar a pontuação, e permite tentar novamente se o download falhar.
 

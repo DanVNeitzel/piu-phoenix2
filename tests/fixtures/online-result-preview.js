@@ -19,7 +19,7 @@
     const player=PiuProfiles.list().find(p=>p.name==='SirDaniel')||PiuProfiles.create('SirDaniel',PiuProfiles.avatars[0]);PiuProfiles.select(player.id);
     const config={...createSingleConfig(),playMode:'full',basicDifficulty:'',scrollMode:'auto',autoVelocity:600,noteskin:'PHOENIX2',bga:'dark',playback:1};
     const normal=outcome==='normal',won=outcome!=='loss';
-    const opponent={name:'Jogador Teste',title:'BEGINNER',avatar:'assets/img/phx2/avatars/shop/freedom-dive.png',result:won?failure:success};
+    const opponent={name:'Jogador Teste',title:'BEGINNER',avatar:'assets/img/phx2/avatars/shop/freedom-dive.webp',result:won?failure:success};
     state={status:'finished',round:1,outcome:won?'win':'loss',opponent,rematch:{supported:true,requested:false}};
     PiuPeer.current=()=>({id:'result-preview',closed:false,now:()=>Date.now(),clockOffset:0,request:async action=>{
       if(action==='rematch')state.rematch.requested=true;
