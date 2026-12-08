@@ -2,9 +2,9 @@
 (function(root){
   'use strict';
   function mount(engine,config){
-    if(config.bga!=='on')return null;
+    if(!['on','dark'].includes(config.bga))return null;
     const canvas=engine.renderer.domElement,layer=document.createElement('div'),video=document.createElement('video');
-    layer.id='game-bga';layer.setAttribute('aria-hidden','true');
+    layer.id='game-bga';layer.dataset.mode=config.bga;layer.setAttribute('aria-hidden','true');
     video.id='game-bga-video';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
     video.preload='auto';video.disablePictureInPicture=true;video.setAttribute('playsinline','');
     video.src='assets/videos/bga-phoenix2.mp4?v=0.8.211';

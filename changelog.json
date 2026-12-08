@@ -1,7 +1,15 @@
 {
-  "version": "0.8.211",
+  "version": "0.8.212",
   "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Modos de fundo da gameplay",
+      "items": [
+        "BGA OFF mostra somente o banner estático da música, sem reproduzir vídeo.",
+        "BGA DARK reproduz o vídeo PHOENIX 2 com uma camada preta de 65% sobre o fundo, mantendo o brilho das notas e dos controles.",
+        "Os modos também são respeitados na prévia do touchpad, com liberação do vídeo ao fechar a prévia."
+      ]
+    },
     {
       "category": "Logo do BGA reduzido em 25%",
       "items": [

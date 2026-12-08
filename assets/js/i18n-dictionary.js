@@ -6,6 +6,10 @@
 (function(root){
   'use strict';
   const rows=`
+Modos de fundo da gameplay|Gameplay background modes|Modos de fondo del juego
+BGA OFF mostra somente o banner estático da música, sem reproduzir vídeo.|BGA OFF shows only the static song banner, without playing video.|BGA OFF muestra solamente el banner estático de la canción, sin reproducir vídeo.
+BGA DARK reproduz o vídeo PHOENIX 2 com uma camada preta de 65% sobre o fundo, mantendo o brilho das notas e dos controles.|BGA DARK plays the PHOENIX 2 video with a 65% black overlay on the background, retaining note and control brightness.|BGA DARK reproduce el vídeo PHOENIX 2 con una capa negra del 65% sobre el fondo, conservando el brillo de las notas y los controles.
+Os modos também são respeitados na prévia do touchpad, com liberação do vídeo ao fechar a prévia.|The modes also apply to the touchpad preview, releasing the video when the preview closes.|Los modos también se aplican a la vista previa del touchpad, liberando el vídeo al cerrarla.
 Logo do BGA reduzido em 25%|BGA logo reduced by 25%|Logo BGA reducido un 25%
 Logo do BGA reduzido em 25% em relação ao tamanho anterior, preservando a centralização, o pulso, a transparência e os 30 FPS.|BGA logo reduced by 25% from its previous size, preserving centering, pulsing, transparency and 30 FPS.|Logo BGA reducido un 25% respecto al tamaño anterior, conservando el centrado, el pulso, la transparencia y los 30 FPS.
 Novo ajuste do logo no BGA|Further BGA logo adjustment|Nuevo ajuste del logo BGA

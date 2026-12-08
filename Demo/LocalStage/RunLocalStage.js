@@ -125,7 +125,7 @@ function updateHudLayout(){
 }
 if(touchPreview)document.documentElement.classList.remove('stage-loading');
 let previewDisposed = false;
-function disposePreview() {if (touchPreview && engine && !previewDisposed) {previewDisposed = true;engine.freeEngineResources();}}
+function disposePreview() {if (touchPreview && engine && !previewDisposed) {previewDisposed = true;gameplayBga?.destroy();engine.freeEngineResources();}}
 function previewMessage(value) {if (touchPreview && window.parent !== window) window.parent.postMessage({type:'piu-touch-preview',...value},location.origin);}
 const gameStatus = document.getElementById('game-status');
 const pauseDialog = document.getElementById('game-pause');
@@ -266,7 +266,7 @@ try {
         document.getElementById('game-autoplay').hidden = config.autoplay !== true;
         PiuActiveModifiers.render(document.querySelector('.options-block-r'),config,{tag:'p'});
         window.PIU_SSC = {path:config.resources + config.sscpath, text:config.sscContent};
-        engine = new Engine({transparentBackground:config.bga === 'dark'||config.bga === 'on'&&!touchPreview});
+        engine = new Engine({transparentBackground:true});
         fpsCounter = PiuGameplayFPS.mount(engine,touchPreview);
         const stageConfig = new StageConfig(config.resources + config.sscpath, config.resources + config.mp3path, config.playback,
             config.offset, config.resourcePath, [config.noteskin], () => {
@@ -361,13 +361,13 @@ try {
             if(!config.useTouchInput)engine.stage._playerStages[0].keyListener.configureCoop(coop,
                 PiuCoop.validBindings(config.coopBindings)?config.coopBindings:PiuCoop.bindings());
         }
-        if (config.bga === 'dark') {
-            // The dark layer sits behind the WebGL notes, so it never dims the arrows.
+        if (config.bga === 'off') {
+            // Static song art behind the WebGL notes, without a dark filter.
             if (engine.stage._bg) engine.stage._bg.object.visible = false;
             const banner = config.record.banner_path || config.record.background_path;
             if (banner) {
                 const canvas = engine.renderer.domElement;
-                canvas.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75)),url(' + JSON.stringify(banner) + ')';
+                canvas.style.backgroundImage = 'url(' + JSON.stringify(banner) + ')';
                 canvas.style.backgroundSize = 'cover';
                 canvas.style.backgroundPosition = 'center';
                 canvas.style.backgroundRepeat = 'no-repeat';
@@ -375,7 +375,7 @@ try {
         }
         engine.addToDOM('container');
         if(config.bga!=='on'&&engine.stage._bg)engine.stage._bg.object.visible=false;
-        if(!touchPreview)gameplayBga=PiuGameplayBga.mount(engine,config);
+        gameplayBga=PiuGameplayBga.mount(engine,config);
         const touchControls = config.useTouchInput ? engine.stage._playerStages[0].keyListener : null;
         touchControls?.configureResponsive(config.touchpadSize, config.touchLayout ? PiuTouchLayout.normalize(config.touchLayout) : PiuTouchLayout.read(style));
         if (touchControls) config.touchLayout = touchControls.layoutPreferences;
