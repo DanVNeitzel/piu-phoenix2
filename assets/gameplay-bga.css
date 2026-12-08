@@ -1,4 +1,5 @@
 #game-bga{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#020a09 url('img/mainLogo_phx2.webp') center/37.5% auto no-repeat}
 #game-bga video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 #game-bga.is-ready video{opacity:1}
+#game-bga[data-mode="dark"]::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.65);pointer-events:none}
 #container canvas.game-bga-canvas{position:relative;z-index:1}

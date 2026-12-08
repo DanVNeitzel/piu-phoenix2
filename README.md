@@ -207,7 +207,7 @@ Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`.
 
 ## Carregamento e mídias da interface
 
-Na gameplay, **BGA ON** usa `assets/videos/bga-phoenix2.mp4`: o fundo PHOENIX 2 com o logo pulsando, em loop silencioso atrás das notas. O vídeo acompanha pausa/retomada e é descarregado ao sair ou concluir a partida; se não carregar, permanece um fundo estático com o logo. **BGA DARK** usa o banner escurecido e **BGA OFF** mantém fundo preto. Verifique com `python tests/gameplay-bga.browser.py`.
+Na gameplay, **BGA ON** usa `assets/videos/bga-phoenix2.mp4`: o fundo PHOENIX 2 com o logo pulsando, em loop silencioso atrás das notas. O vídeo acompanha pausa/retomada e é descarregado ao sair ou concluir a partida; se não carregar, permanece um fundo estático com o logo. **BGA DARK** usa o mesmo vídeo com uma camada preta de 65% aplicada apenas ao fundo. **BGA OFF** mostra somente o banner estático da música, usando a imagem de fundo da faixa como alternativa se não houver banner, sem baixar o vídeo. Esses modos também se aplicam à prévia do touchpad. Verifique com `python tests/gameplay-bga.browser.py`.
 
 O BGA é renderizado offline em **1280 × 720, 30 FPS constantes**, H.264 Baseline/yuv420p com `fastdecode` e `faststart`. O logo é composto diretamente pelo canal alfa, sem camada de sombra adicional. Todos os 421 quadros da fonte são preservados; a gravação de esboço pelo navegador foi substituída porque havia produzido somente 103 quadros, cerca de 7,4 FPS. Para regenerar, instale `imageio-ffmpeg` e `opencv-python` e execute `python scripts/render-gameplay-bga.py`. Para verificar o arquivo atual (dimensões, cadência e quadros distintos), use `python scripts/render-gameplay-bga.py --check`.
 

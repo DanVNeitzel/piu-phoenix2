@@ -76,16 +76,47 @@ class GameplayBga(selection.SelectionBrowserTests):
         self.assertLess(metrics['maxInterval'],.2,metrics)
         self.assertFalse(self.errors)
 
-    def test_dark_and_off_do_not_download_or_play_the_video(self):
+    def test_off_shows_the_song_banner_without_downloading_video(self):
         requested=[]
         self.page.on('request',lambda request:requested.append(request.url) if 'bga-phoenix2.mp4' in request.url else None)
-        for mode in ['dark','off']:
-            self.open_game(mode,'on')
-            expect(self.page.locator('#game-bga-video')).to_have_count(0)
-            self.assertTrue(self.page.evaluate('!engine.stage._bg||!engine.stage._bg.object.visible'))
-            self.assertEqual(self.page.evaluate('engine.renderer.getClearAlpha()'),0 if mode=='dark' else 1)
-            if mode=='dark':self.assertIn('linear-gradient',self.page.evaluate('engine.renderer.domElement.style.backgroundImage'))
+        self.open_game('off','on')
+        expect(self.page.locator('#game-bga-video')).to_have_count(0)
+        self.assertTrue(self.page.evaluate('!engine.stage._bg||!engine.stage._bg.object.visible'))
+        self.assertEqual(self.page.evaluate('engine.renderer.getClearAlpha()'),0)
+        image=self.page.evaluate('engine.renderer.domElement.style.backgroundImage')
+        self.assertIn(self.page.evaluate('config.record.banner_path||config.record.background_path'),image)
+        self.assertNotIn('gradient',image)
         self.assertEqual(requested,[])
+        self.assertFalse(self.errors)
+
+    def test_dark_plays_video_with_a_separate_dark_layer_and_follows_pause(self):
+        self.open_game('dark','on')
+        video=self.page.locator('#game-bga-video')
+        self.page.wait_for_function("document.getElementById('game-bga-video')?.currentTime>.1")
+        expect(self.page.locator('#game-bga')).to_have_attribute('data-mode','dark')
+        self.assertEqual(self.page.locator('#game-bga').evaluate("node=>getComputedStyle(node,'::after').backgroundColor"),'rgba(0, 0, 0, 0.65)')
+        self.assertEqual(self.page.evaluate("getComputedStyle(engine.renderer.domElement).filter"),'none')
+        self.assertEqual(self.page.evaluate('engine.renderer.domElement.style.backgroundImage'),'')
+        self.assertTrue(self.page.evaluate("Number(getComputedStyle(engine.renderer.domElement).zIndex)>Number(getComputedStyle(document.getElementById('game-bga')).zIndex)"))
+        self.page.screenshot(path=str(selection.ROOT/'output/bga-dark-gameplay.png'))
+        self.page.locator('#game-pause-button').click()
+        self.page.wait_for_function("document.getElementById('game-bga-video').paused&&engine.paused")
+        before=video.evaluate('video=>video.currentTime')
+        self.page.wait_for_timeout(200)
+        self.assertAlmostEqual(video.evaluate('video=>video.currentTime'),before,places=2)
+        self.page.locator('#game-resume').click()
+        self.page.wait_for_function('(before)=>document.getElementById("game-bga-video").currentTime>before+.1',arg=before)
+        self.assertFalse(self.errors)
+
+    def test_touchpad_preview_uses_dark_video_and_releases_it_when_disposed(self):
+        self.open_frozen_stage('pump-single',True,{'bga':'dark'})
+        expect(self.page.locator('#game-bga')).to_have_attribute('data-mode','dark')
+        self.page.wait_for_function("document.getElementById('game-bga-video').readyState>=2")
+        actual=self.page.evaluate('''()=>{
+          const video=document.getElementById('game-bga-video');disposePreview();
+          return {connected:video.isConnected,paused:video.paused,source:video.getAttribute('src')};
+        }''')
+        self.assertEqual(actual,{'connected':False,'paused':True,'source':None})
         self.assertFalse(self.errors)
 
     def test_failed_video_keeps_the_static_fallback_and_does_not_stop_the_song(self):
