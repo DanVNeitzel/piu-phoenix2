@@ -6,6 +6,8 @@
 (function(root){
   'use strict';
   const rows=`
+Documentação atualizada|Updated documentation|Documentación actualizada
+README atualizado com os modos BGA, a animação de títulos, o backup criptografado, a Game Shop e as informações atuais de versão, mantendo a identificação das capturas históricas.|README updated with BGA modes, title animations, encrypted backups, Game Shop and current version information, while retaining the identification of historical screenshots.|README actualizado con modos BGA, animaciones de títulos, backups cifrados, Game Shop y la versión actual, manteniendo la identificación de las capturas históricas.
 Modos de fundo da gameplay|Gameplay background modes|Modos de fondo del juego
 BGA OFF mostra somente o banner estático da música, sem reproduzir vídeo.|BGA OFF shows only the static song banner, without playing video.|BGA OFF muestra solamente el banner estático de la canción, sin reproducir vídeo.
 BGA DARK reproduz o vídeo PHOENIX 2 com uma camada preta de 65% sobre o fundo, mantendo o brilho das notas e dos controles.|BGA DARK plays the PHOENIX 2 video with a 65% black overlay on the background, retaining note and control brightness.|BGA DARK reproduce el vídeo PHOENIX 2 con una capa negra del 65% sobre el fondo, conservando el brillo de las notas y los controles.
