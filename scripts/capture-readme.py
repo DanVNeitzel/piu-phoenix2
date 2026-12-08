@@ -1,14 +1,16 @@
 """Capture the real app with Final Audition 2 from a sibling piu-songs library.
 
-Requires Playwright Chromium. Playback is advanced deterministically through the
+Requires Playwright Chromium and Pillow. Playback is advanced deterministically through the
 real chart in AUTOPLAY; screenshots never write player records or play history.
 """
 from functools import partial
+from io import BytesIO
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'docs/images'
@@ -52,31 +54,32 @@ def main():
                         new Promise(resolve=>setTimeout(resolve,1500))]);
                 }""")
                 page.wait_for_timeout(300)
-                page.screenshot(path=str(TARGET / name), type='jpeg', quality=90)
-                print('Captured', name, flush=True)
+                target = TARGET / Path(name).with_suffix('.webp')
+                Image.open(BytesIO(page.screenshot(type='png'))).save(target, 'WEBP', quality=88, method=6)
+                print('Captured', target.name, flush=True)
 
             page.goto(base + 'index.html?library=local')
             page.wait_for_function("typeof songsJson!=='undefined' && songsJson?.children.length")
             page.wait_for_timeout(800)
-            shot('tela-inicial.jpg')
+            shot('tela-inicial.webp')
             page.locator('#arcade-insert').click()
             page.evaluate('loginContinue(false)')
             page.set_viewport_size({'width':390,'height':844})
             page.wait_for_function('chart_level!==null')
-            shot('basic-mode.jpg')
+            shot('basic-mode.webp')
             page.set_viewport_size({'width':1280,'height':800})
             page.reload()
             page.wait_for_function('chart_level!==null')
             page.locator('#arcade-insert').click()
             page.locator('#ready-local-profile').click()
             page.locator('#profile-create-open').click()
-            shot('criar-perfil.jpg')
+            shot('criar-perfil.webp')
             page.locator('#local-profile-name').fill('Jogador Phoenix')
             page.get_by_role('radio',name='Avatar 1',exact=True).check()
             page.get_by_role('button',name='Criar e selecionar perfil',exact=True).click()
-            shot('ready.jpg')
+            shot('ready.webp')
             page.locator('#ready-local-profile').click()
-            shot('selecao-perfis.jpg')
+            shot('selecao-perfis.webp')
             page.locator('#local-profile-list button').filter(has_text='Jogador Phoenix').click()
             page.locator('#btnModalLogin').click()
             page.evaluate("soundGame.dispatchEvent(new Event('ended'))")
@@ -93,19 +96,21 @@ def main():
                 stopMusicPreview();
             }""")
             page.wait_for_function('selsong?.levels.length && chart_level!==null')
-            shot('selecao-musica.jpg')
+            shot('selecao-musica.webp')
             page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('playerDetailsWindow')).show()")
-            shot('perfil-jogador.jpg')
+            shot('perfil-jogador.webp')
+            page.locator('#playerDetailsWindow [data-view="shop"]').click()
+            shot('game-shop.webp')
             page.locator('#playerDetailsWindow .pp-close').click()
             page.wait_for_function("!document.getElementById('playerDetailsWindow').classList.contains('show')")
             page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmPlayModal')).show()")
             page.wait_for_timeout(400)
-            shot('selecao-nivel.jpg')
+            shot('selecao-nivel.webp')
             page.evaluate('PiuPrestart.close()')
             page.wait_for_timeout(300)
             page.set_viewport_size({'width': 844, 'height': 390})
             page.evaluate("PiuMobileCommand.open('autoplay')")
-            shot('command-window.jpg')
+            shot('command-window.webp')
             page.evaluate('PiuMobileCommand.close()')
             config = page.evaluate('createSingleConfig()')
             print('Chart:', config['record'], flush=True)
@@ -116,6 +121,10 @@ def main():
                 page.goto(base + 'localStage.html?preview=touchpad')
                 page.wait_for_function("typeof engine!=='undefined'&&engine?.stage?._playerStages[0]?.stepQueue")
                 page.wait_for_function("engine.stage._playerStages[0].padReceptors['0']._receptor.material.uniforms.textureReceptor.value.image?.complete")
+                if config['bga'] != 'off':
+                    page.wait_for_function("document.getElementById('game-bga-video')?.readyState>=2")
+                    page.evaluate("document.getElementById('game-bga-video').currentTime=2.5")
+                    page.wait_for_function("!document.getElementById('game-bga-video').seeking")
                 page.evaluate("""()=>{
                     document.getElementById('touch-editor').close();
                     window.captureTime=-.5;engine.song.getCurrentAudioTime=()=>captureTime;
@@ -146,19 +155,26 @@ def main():
 
             page.set_viewport_size({'width': 1280, 'height': 800})
             stage(False)
-            shot('jogando.jpg')
+            shot('jogando.webp')
             performance = page.evaluate("""()=>{
                 const q=engine.stage._playerStages[0].stepQueue;
                 const end=Math.max(...Object.values(q._stepDict).map(s=>s.endTimeStamp||s.timeStamp||0))+2;
                 return advanceCapture(end);
             }""")
             print('Autoplay performance:', performance, flush=True)
+            config['bga'] = 'on'
+            stage(False)
+            shot('bga-on.webp')
+            config['bga'] = 'off'
+            stage(False)
+            shot('bga-off.webp')
+            config['bga'] = 'dark'
             page.set_viewport_size({'width': 844, 'height': 390})
             stage(True)
-            shot('jogando-mobile.jpg')
+            shot('jogando-mobile.webp')
             page.goto(base + 'index.html?library=local')
             page.wait_for_function("typeof PiuResults!=='undefined'&&typeof songsJson!=='undefined'&&songsJson?.children.length")
-            for width, height, name in [(1280, 800, 'score.jpg'), (844, 390, 'score-mobile.jpg')]:
+            for width, height, name in [(1280, 800, 'score.webp'), (844, 390, 'score-mobile.webp')]:
                 page.set_viewport_size({'width': width, 'height': height})
                 page.evaluate("""({config,performance})=>{
                     PiuOpening.close();loginContinue(false);
@@ -167,6 +183,12 @@ def main():
                 }""", {'config': config, 'performance': performance})
                 page.wait_for_function("document.getElementById('performance').classList.contains('awards-ready')")
                 shot(name)
+            for width, height, name in [(1280, 800, 'novo-titulo.webp'), (390, 844, 'novo-titulo-mobile.webp')]:
+                page.set_viewport_size({'width': width, 'height': height})
+                page.evaluate('PiuTitleUnlock.preview()')
+                page.wait_for_function('PiuTitleUnlock.isOpen()')
+                shot(name)
+                page.evaluate('PiuTitleUnlock.cancel()')
             saved=page.evaluate("""()=>({records:LocalRecords.read().length,history:PiuProfiles.readHistory().length,
                 plays:Number(localStorage.getItem(PiuProfiles.storageKey('last_playCount'))||0)})""")
             if any(saved.values()):
