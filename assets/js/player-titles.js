@@ -33,7 +33,8 @@
     const [name,start,step]=tiers[index],level=step?Math.min(5,1+Math.floor((total-start)/step)):null;
     const number=index===7?36:index*5+level;
     const extension=number<5||number===33?'svg':'png';
-    return {id:name+'-'+(level||''),label:name+(level?' '+level:''),icon:'assets/img/phx2/pumpbility_rank/pumbility_'+String(number).padStart(2,'0')+'.'+extension,
+    const path='assets/img/phx2/pumpbility_rank/pumbility_'+String(number).padStart(2,'0')+'.'+extension;
+    return {id:name+'-'+(level||''),label:name+(level?' '+level:''),icon:root.PiuImageAssets?.resolve(path)||path,
       nextAt:index===7?null:level<5?start+level*step:tiers[index+1][1]};
   }
   function snapshot(){

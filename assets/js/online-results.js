@@ -13,8 +13,8 @@
     const signature=JSON.stringify([profile.name,profile.avatar,profile.title,profile.cosmetics,performance]);if(signature===rivalSignature)return;rivalSignature=signature;
     byId('resultRivalName').textContent=profile.name||'RIVAL';
     byId('resultRivalTitle').textContent=profile.title||'';byId('resultRivalTitle').hidden=!profile.title;
-    byId('resultRivalAvatar').src=profile.avatar||'assets/img/avatar/default.png';
-    byId('resultRivalSummary').querySelector('img').src=profile.avatar||'assets/img/avatar/default.png';
+    byId('resultRivalAvatar').src=profile.avatar||'assets/img/avatar/default.webp';
+    byId('resultRivalSummary').querySelector('img').src=profile.avatar||'assets/img/avatar/default.webp';
     byId('resultRivalSummary').querySelector('strong').textContent=profile.name||'RIVAL';
     root.PiuFeaturePanels.paint(view.querySelector('.result-best-heading'),profile);
     root.PiuFeaturePanels.paint(byId('resultRivalSummary'),profile);

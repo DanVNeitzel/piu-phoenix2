@@ -48,7 +48,7 @@ class TitleUnlock(selection.SelectionBrowserTests):
                 self.assertTrue(screen.evaluate('''node=>{
                   const rect=selector=>node.querySelector(selector).getBoundingClientRect();
                   const scene=rect('.title-unlock-scene'),heading=rect('.title-unlock-heading'),name=rect('.title-unlock-name'),player=rect('.title-unlock-player'),character=rect('.title-unlock-character');
-                  return scene.height===innerHeight&&heading.bottom<name.top&&name.bottom<=player.top+1&&player.bottom<=character.top+1&&character.bottom<=innerHeight+1&&node.querySelector('.title-unlock-character').currentSrc.endsWith('chibi_phoenix_2_mobile.png');
+                  return scene.height===innerHeight&&heading.bottom<name.top&&name.bottom<=player.top+1&&player.bottom<=character.top+1&&character.bottom<=innerHeight+1&&node.querySelector('.title-unlock-character').currentSrc.endsWith('chibi_phoenix_2_mobile.webp');
                 }'''))
         self.assertFalse(self.errors)
 

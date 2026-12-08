@@ -16,10 +16,10 @@ body.arcade-mobile.desktop-song-select #song-coop-link{bottom:calc(max(4px,env(s
 .coop-controls button:focus-visible{outline:3px solid #ffe25a}
 .coop-controls [role=alert]{color:#ffe25a}
 .coop-controls legend{font-weight:800}
-.listStep.circle-coop,#confirmPlayModal .ps-large-level.ps-coop,#resultLevelBadge.coop{background-image:url('img/elements/random_orb_bg.png')!important;background-size:contain;background-position:center;background-repeat:no-repeat}
-[data-coop-players="2"]{--coop-orb:url('img/phx2/Circle_Coop_x2_Diff_Eval.png');--coop-badge:url('img/phx2/bg_co-op_x2.png');--coop-badge-position:40% 51%}
-[data-coop-players="3"]{--coop-orb:url('img/phx2/Circle_Coop_x3_Diff_Eval.png');--coop-badge:url('img/phx2/bg_co-op_x3.png');--coop-badge-position:50% 51%}
-[data-coop-players="4"]{--coop-orb:url('img/phx2/Circle_Coop_x4_Diff_Eval.png');--coop-badge:url('img/phx2/bg_co-op_x4.png');--coop-badge-position:42% 51%}
+.listStep.circle-coop,#confirmPlayModal .ps-large-level.ps-coop,#resultLevelBadge.coop{background-image:url('img/elements/random_orb_bg.webp')!important;background-size:contain;background-position:center;background-repeat:no-repeat}
+[data-coop-players="2"]{--coop-orb:url('img/phx2/Circle_Coop_x2_Diff_Eval.webp');--coop-badge:url('img/phx2/bg_co-op_x2.webp');--coop-badge-position:40% 51%}
+[data-coop-players="3"]{--coop-orb:url('img/phx2/Circle_Coop_x3_Diff_Eval.webp');--coop-badge:url('img/phx2/bg_co-op_x3.webp');--coop-badge-position:50% 51%}
+[data-coop-players="4"]{--coop-orb:url('img/phx2/Circle_Coop_x4_Diff_Eval.webp');--coop-badge:url('img/phx2/bg_co-op_x4.webp');--coop-badge-position:42% 51%}
 .listStep.circle-coop[data-coop-players],#confirmPlayModal .ps-orb.ps-coop[data-coop-players]{background-image:var(--coop-orb)!important;background-size:175%!important;background-position:50% 65%!important;background-repeat:no-repeat;font-size:0!important;color:transparent!important;text-shadow:none!important}
 .listStep.circle-coop[data-coop-players]>div{visibility:hidden}
 #confirmPlayModal .ps-orb.ps-coop[data-coop-players][aria-pressed=true]:before{content:attr(data-coop-players) 'P'}

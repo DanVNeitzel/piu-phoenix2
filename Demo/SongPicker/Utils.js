@@ -470,7 +470,7 @@ function createBattleChannelLink() {
   div1.className = "d-flex w-100 justify-content-center";
 
   img.className = "bannerSong";
-  img.src = "assets/img/elements/battleMode.png";
+  img.src = "assets/img/elements/battleMode.webp";
   img.onerror = function () {
     this.src = "";
   };
@@ -502,7 +502,7 @@ function createChallengeChannelLink() {
   div1.className = "d-flex w-100 justify-content-center";
 
   img.className = "bannerSong";
-  img.src = "assets/img/elements/challengeMode.png";
+  img.src = "assets/img/elements/challengeMode.webp";
   img.onerror = function () {
     this.src = "";
   };
@@ -533,7 +533,7 @@ function createFavoritesChannelLink() {
   div1.className = "d-flex w-100 justify-content-center";
 
   img.className = "bannerSong";
-  img.src = "assets/img/elements/favoritesMode.png";
+  img.src = "assets/img/elements/favoritesMode.webp";
   img.alt = "Favorites";
   img.onerror = function () {
     // Se a imagem não existir, criar um banner com emoji de coração

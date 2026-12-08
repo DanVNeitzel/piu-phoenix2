@@ -29,7 +29,7 @@
     if(file && image && !image.dataset.channelArtwork){
       const original=image.src;image.dataset.channelArtwork='true';
       image.onerror=()=>{image.onerror=null;if(original)image.src=original;else image.hidden=true;};
-      image.src='assets/img/phx2/channels/'+file;
+      image.src=root.PiuImageAssets?.resolve('assets/img/phx2/channels/'+file)||'assets/img/phx2/channels/'+file;
     }
     if(image)image.alt=title(card);
   }

@@ -121,7 +121,7 @@ input[type="checkbox"]:checked::before {
   height: 100vh;
   width: 100vw;
   position: fixed;
-  background-image: url('../img/bg-static.png');
+  background-image: url('../img/bg-static.webp');
   background-position: top center;
   background-size: cover;
   animation: brightness-fade 2s ease-in-out infinite alternate;
@@ -140,7 +140,7 @@ input[type="checkbox"]:checked::before {
 }
 
 .screenshotShare {
-  /* background-image: url('../img/fondo.png'); */
+  /* background-image: url('../img/fondo.webp'); */
   background-position: top center;
 }
 
@@ -251,7 +251,7 @@ input[type="checkbox"]:checked::before {
   height: 100vh;
   width: 100vw;
   position: fixed;
-  background-image: url(../img/bg-static.png);
+  background-image: url(../img/bg-static.webp);
   background-position: top center;
   background-size: cover;
   z-index: 99;
@@ -1294,7 +1294,7 @@ body {
   .levelGrade {
     width: 125px;
     height: 110px;
-    background-image: url('../img/elements/eval_null.png');
+    background-image: url('../img/elements/eval_null.webp');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -1545,7 +1545,7 @@ body {
 
   .circle-default {
     color: #fff;
-    background-image: url('../img/elements/random_orb_bg.png');
+    background-image: url('../img/elements/random_orb_bg.webp');
     background-size: cover;
     background-color: transparent !important;
   }

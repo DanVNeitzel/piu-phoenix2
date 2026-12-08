@@ -1,3 +1,4 @@
+require('../assets/js/image-assets.js');
 ﻿const assert = require('node:assert/strict');
 const {existsSync} = require('node:fs');
 const {resolve} = require('node:path');

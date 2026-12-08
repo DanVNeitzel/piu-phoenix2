@@ -17,8 +17,8 @@
   #matching-close-right{right:var(--safe-r);top:max(0px,env(safe-area-inset-top))}
 }
 #matching-banner,#matching-band,.matching-explanation{display:none}
-#matching-random{position:fixed;left:20vw;bottom:9svh;width:22svh;height:22svh;background:url('img/phx2/bg_single.png') center/contain no-repeat;text-align:center;text-shadow:0 2px #000;pointer-events:none}
-#matching-random[data-mode=double]{background-image:url('img/phx2/bg_double.png')}
+#matching-random{position:fixed;left:20vw;bottom:9svh;width:22svh;height:22svh;background:url('img/phx2/bg_single.webp') center/contain no-repeat;text-align:center;text-shadow:0 2px #000;pointer-events:none}
+#matching-random[data-mode=double]{background-image:url('img/phx2/bg_double.webp')}
 #matching-mode{position:absolute;left:10%;top:17%;width:80%;font:italic 900 clamp(12px,3svh,26px)/1 PhoenixCommandLabel,system-ui}
 #matching-level{position:absolute;left:10%;top:35%;width:80%;font:900 clamp(26px,7svh,70px)/1 numberLevelV2,system-ui}
 #matching-random::after{content:'READY';position:absolute;top:99%;left:-5%;width:110%;color:#f4ff4c;font:italic 900 clamp(16px,4svh,38px)/1 PhoenixCommandLabel,system-ui;text-shadow:0 0 10px #e5fa00}

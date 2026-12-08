@@ -1,7 +1,15 @@
 {
-  "version": "0.8.203",
+  "version": "0.8.204",
   "date": "2026-12-07",
   "updates": [
+    {
+      "category": "Imagens mais leves sem perdas",
+      "items": [
+        "984 imagens da interface e texturas da gameplay substituídas por WebP menores, com dimensões, transparência, pixels e perfis de cor verificados.",
+        "Originais substituídos removidos após a atualização dos usos diretos e dos caminhos dinâmicos. Perfis e backups antigos continuam reconhecendo os avatares em PNG.",
+        "Ícones de instalação, fontes originais das noteskins, animações e imagens sem redução de tamanho mantidos para preservar a compatibilidade."
+      ]
+    },
     {
       "category": "Controles da demonstração durante a animação",
       "items": [
