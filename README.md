@@ -1,12 +1,12 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.194 · Atualizado em 07/12/2026**
+**Versão 0.8.213 · Atualizado em 08/12/2026**
 
-Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
+Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
 ## Preview
 
-Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e os resultados do Full Mode usam **Final Audition 2**, de **BanYa**, com a noteskin **PHOENIX 2**. O perfil **Jogador Phoenix** é criado somente na sessão de demonstração, começando com **0 pontos de Pumbility** e o título **BEGINNER**. A gameplay e o resultado usam **AUTOPLAY**, sem gravar recordes, histórico ou contador de partidas.
+Capturas históricas da **versão 0.8.120**, executada localmente; os recursos atuais estão descritos nas seções abaixo. A seleção, a gameplay e os resultados do Full Mode usam **Final Audition 2**, de **BanYa**, com a noteskin **PHOENIX 2**. O perfil **Jogador Phoenix** é criado somente na sessão de demonstração, começando com **0 pontos de Pumbility** e o título **BEGINNER**. A gameplay e o resultado usam **AUTOPLAY**, sem gravar recordes, histórico ou contador de partidas.
 
 ### Tela inicial
 
@@ -64,7 +64,7 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 
 - Idioma da interface nas Configurações: **Português (Brasil)** por padrão, **English** e **Español**, com troca imediata e escolha salva no navegador.
 - Abertura arcade com tela Ready, efeitos sonoros e seleção de jogadores.
-- Perfis locais com nome e 40 avatares; criação em uma modal separada da seleção. Cada jogador mantém seus recordes, histórico, contador e conquistas.
+- Perfis locais com nome e 30 avatares iniciais, além de avatares adicionais na Game Shop; criação em uma modal separada da seleção. Cada jogador mantém seus recordes, histórico, contador e conquistas.
 - **PIUWeb** inicia em **Basic Mode**, com catálogo inicial PHOENIX 2 e até três dificuldades Single: **EASY**, **NORMAL** e **HARD**. Os orbs identificam as dificuldades por cor e o ajuste de velocidade começa em X2.
 - Perfis criados entram diretamente no **Full Mode**. PIUWeb também pode desbloquear o Full Mode com a sequência **Z, Q, S, E, C, E, S, Q, Z** ou pelo botão de desbloqueio. Selecionar PIUWeb novamente reinicia o Basic Mode.
 - Pumbility, emblemas, títulos equipáveis e ranking local são exclusivos dos perfis criados. PIUWeb não tem título inicial, pontos de Pumbility ou promoções.
@@ -78,6 +78,7 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Noteskins **PHOENIX** e **PHOENIX 2**, com receptores, notas, corpos e pontas próprios para os longs. A PHOENIX 2 inclui movimento contínuo da arte interna das setas azuis e vermelhas.
 - Controles por teclado e touchpad com ajustes de layout para dispositivos móveis.
 - Pausa e retomada da partida, com confirmação para abandonar.
+- Fundo da gameplay: **BGA ON** com vídeo PHOENIX 2 e logo pulsante, **BGA DARK** com o mesmo vídeo escurecido e **BGA OFF** com o banner estático da música.
 - Movimento das setas com relógio visual contínuo sincronizado ao áudio e renderização acompanhando a frequência disponível da tela, sem o limite experimental de 60 FPS. Os julgamentos continuam usando o relógio de áudio.
 - Contador de FPS opcional nas Configurações, exibido no canto inferior esquerdo durante a gameplay.
 - Efeito elétrico na barra de vida quando o combo atual ultrapassa 90, com animação pré-renderizada para reduzir o trabalho durante a gameplay.
@@ -88,12 +89,14 @@ Capturas da **versão 0.8.120**, executada localmente. A seleção, a gameplay e
 - Partida atual e recorde anterior separados em painéis, com colunas identificadas e valores atuais destacados. Modificadores e controles ajustados para telas estreitas e celulares em paisagem.
 - Contagem de score e julgamentos a cada quadro da tela; grade e plate entram juntos assim que ela termina, com animação de 0,45 segundo.
 - Promoção de Pumbility no Full Mode dos perfis criados, com novo emblema, ganho de pontos e efeito sonoro de subida de nível.
+- Conquista de títulos com **NEW TITLE**, personagem PHOENIX 2 e layout próprio para celular. A apresentação aguarda a contagem, as artes e animações do resultado e a promoção de Pumbility, quando houver.
 - **Note Timing** no Full Mode: OFF, FAST/LATE ou milissegundos, com resumo dos desvios no resultado.
 - Resultado em paisagem ajustado à altura da tela, sem rolagem nem rodapé cobrindo informações. Sem recorde anterior, aparece “Primeira partida neste step”.
 - Botão **Jogar novamente**, mantendo o step e as configurações da partida.
 - **Próxima música** faz fade out da pontuação e apresenta **NEXT STAGE** entrando pela esquerda, centralizado, enquanto o logo PHOENIX 2 menor sobe pela parte inferior. O fundo pulsa, com feixes de luz, blocos digitais, grade em perspectiva. A transição acompanha o áudio `PHOENIX_2_NEXT_STAGE.mp3` por aproximadamente cinco segundos, incluindo a saída de NEXT STAGE pela direita e o fade out antes de retornar à seleção. A preferência de movimento reduzido desativa os movimentos e o pulse, mantendo a duração e o áudio.
 - **AUTOPLAY** acerta notas, acordes e longs com PERFECT. A pontuação aparece no resultado, mas não gera recordes, histórico ou contagem de partidas.
 - Histórico com filtros e paginação, limitado ao perfil selecionado, e opção de compartilhar a pontuação como imagem.
+- Backup completo em JSON criptografado, com validação de integridade antes da restauração e compatibilidade com avatares antigos após a migração para WebP.
 - Manifest e ícones para adicionar o aplicativo à tela inicial.
 - Aviso de nova versão nos menus de canais, músicas e níveis, com atualização que preserva os dados locais.
 
@@ -125,7 +128,7 @@ Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-v
 
 - **Revanche online:** os dois jogadores confirmam no resultado para uma nova rodada na mesma faixa, usando a mesma conexão WebRTC.
 - **Metas de Pumbility:** no perfil, escolha um objetivo sugerido a partir dos seus recordes e acompanhe o score-alvo e o ganho estimado no Top 50.
-- **Game Shop:** no perfil, use moedas ganhas em novos Stage Pass para comprar e equipar molduras e temas. Saldo e itens são locais e individuais; não há pagamento em dinheiro real.
+- **Game Shop:** no perfil, use moedas ganhas em novos Stage Pass para comprar e equipar avatares, molduras, cartões, temas e acabamentos de noteskin. Saldo e itens são locais e individuais; não há pagamento em dinheiro real.
 
 Veja [as regras, os limites e os testes das melhorias](docs/progression-features.md).
 
@@ -158,6 +161,20 @@ No **Full Mode**, para assistir a um chart, abra **Command Window → AUTOPLAY �
 
 Nos menus de seleção, o jogo verifica novas versões a cada minuto e ao voltar ao aplicativo. **Atualizar agora** baixa os arquivos e reinicia o jogo, preservando recordes, histórico e preferências. **Agora não** recolhe o aviso para um botão discreto; uma nova versão publicada faz o aviso aparecer novamente. Durante a partida, o aviso fica oculto.
 
+### Fundo da gameplay (BGA)
+
+No Full Mode, escolha o BGA no **Command Window** antes de confirmar a partida:
+
+| Modo | Fundo exibido |
+| --- | --- |
+| **BGA ON** | Vídeo PHOENIX 2 com logo centralizado pulsando para frente e para trás. |
+| **BGA DARK** | O mesmo vídeo com uma camada preta de 65%, aplicada apenas ao fundo; notas e controles mantêm seu brilho. |
+| **BGA OFF** | Somente o banner estático da música, sem vídeo e sem filtro escuro. Se não houver banner, usa a imagem de fundo da faixa. |
+
+O vídeo é silencioso, repete em loop e acompanha pausa e retomada. Ao concluir ou abandonar a partida, o recurso é liberado. Os modos também são respeitados na prévia do touchpad. O logo usa transparência, sem sombra adicional; o vídeo mantém **720p e 30 FPS constantes**.
+
+Para conferir a composição isoladamente, abra [a prévia do BGA](bga-preview.html). Após uma atualização, recarregue a página de seleção antes de iniciar outra música.
+
 ### Perfis, Pumbility e títulos
 
 Perfis são locais, sem senha ou conta online. A seleção mostra avatar, nome, título equipado, pontos e emblema de cada perfil criado. O histórico troca junto com o jogador, reiniciando busca, filtros e paginação; as novas partidas guardam o ID do perfil usado na partida. O histórico mantém até 200 registros por jogador. Dados antigos sem identificação permanecem no espaço em que já estavam salvos.
@@ -169,6 +186,8 @@ Os emblemas vão de **Bronze** a **Abyss Absolute**, começando em 10.000 pontos
 Para avaliar resultados antigos, abra **Perfil → Títulos → Recalcular conquistas**. A seção permite consultar requisitos e progresso, filtrar conquistados ou bloqueados e equipar títulos já conquistados. **[TWIST S] LV.1** exige SSS ou melhor em Scorpion King S15; **GOLD MEMBER** usa o contador de 100 partidas. Os títulos de CO-OP, Legacy e Canon D S20 permanecem indisponíveis pelos motivos apresentados na interface e em [Perfis locais e títulos](docs/perfis-e-titulos.md).
 
 Novos títulos exibem uma celebração com a personagem PHOENIX 2 após a apresentação completa do resultado: contagem, carregamento das artes, entrada da grade/plate e promoção de Pumbility, quando houver. Várias conquistas aparecem em sequência; Enter, Escape ou S dispensam a apresentação atual. Sair do resultado cancela conquistas ainda em apresentação. A preferência de movimento reduzido mantém as artes sem as animações. Abra [a prévia de novo título](title-preview.html) para reproduzir a apresentação sem alterar os dados dos jogadores.
+
+No celular em retrato, a celebração ocupa toda a tela. Na saída, **NEW TITLE** segue para a direita, a personagem sai pela esquerda e PLAYER 1, título e fundo desaparecem em fade. A tela fecha automaticamente, sem botão X.
 
 ### Controles padrão
 
@@ -207,9 +226,9 @@ Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`.
 
 ## Carregamento e mídias da interface
 
-Na gameplay, **BGA ON** usa `assets/videos/bga-phoenix2.mp4`: o fundo PHOENIX 2 com o logo pulsando, em loop silencioso atrás das notas. O vídeo acompanha pausa/retomada e é descarregado ao sair ou concluir a partida; se não carregar, permanece um fundo estático com o logo. **BGA DARK** usa o mesmo vídeo com uma camada preta de 65% aplicada apenas ao fundo. **BGA OFF** mostra somente o banner estático da música, usando a imagem de fundo da faixa como alternativa se não houver banner, sem baixar o vídeo. Esses modos também se aplicam à prévia do touchpad. Verifique com `python tests/gameplay-bga.browser.py`.
+Os modos ON e DARK usam [`assets/videos/bga-phoenix2.mp4`](assets/videos/bga-phoenix2.mp4). O vídeo fica em uma camada abaixo do canvas WebGL, sem aplicar filtros às notas; se não carregar, permanece um fundo estático com o logo. OFF não baixa esse vídeo. Consulte [o funcionamento dos modos BGA](#fundo-da-gameplay-bga) e verifique com `python tests/gameplay-bga.browser.py`.
 
-O BGA é renderizado offline em **1280 × 720, 30 FPS constantes**, H.264 Baseline/yuv420p com `fastdecode` e `faststart`. O logo é composto diretamente pelo canal alfa, sem camada de sombra adicional. Todos os 421 quadros da fonte são preservados; a gravação de esboço pelo navegador foi substituída porque havia produzido somente 103 quadros, cerca de 7,4 FPS. Para regenerar, instale `imageio-ffmpeg` e `opencv-python` e execute `python scripts/render-gameplay-bga.py`. Para verificar o arquivo atual (dimensões, cadência e quadros distintos), use `python scripts/render-gameplay-bga.py --check`.
+O BGA é renderizado offline em **1280 × 720, 30 FPS constantes**, H.264 Baseline/yuv420p com `fastdecode` e `faststart`. O logo é composto diretamente pelo canal alfa. Todos os **421 quadros** da fonte são preservados, com duração aproximada de **14 segundos**. Para regenerar, instale `imageio-ffmpeg` e `opencv-python` e execute `python scripts/render-gameplay-bga.py`. Para verificar o arquivo atual (dimensões, cadência e quadros distintos), use `python scripts/render-gameplay-bga.py --check`.
 
 O vídeo de abertura mantém **1920 × 1080, 30 FPS e aproximadamente 14 segundos**, com H.264, sem a faixa de áudio que ficava silenciada, e metadados MP4 no início (`faststart`). O arquivo passou de **17,19 para 7,86 MiB**. A codificação usa `libx264 -preset slow -crf 24 -pix_fmt yuv420p -an -movflags +faststart -g 60`. A comparação com a fonte teve VMAF médio de **91,46**, com inspeção visual de quadros em três momentos; a compressão do vídeo tem perdas.
 
@@ -229,7 +248,7 @@ As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não sã
 
 Verificações: `python tests/loading-performance.browser.py`, `python tests/next-stage.browser.py` e `python tests/judgment-art.browser.py`. A primeira grava a medição local em `output/loading-optimization/initial-load.json`; o total depende do catálogo, do cache e do servidor.
 
-Na comparação local com Chromium, sessão nova e o mesmo catálogo de teste, os corpos dos recursos concluídos na abertura passaram de aproximadamente **35,55 para 16,03 MiB (55% a menos)**. Esse número mede volume de dados, não tempo de carregamento nem desempenho em uma rede real.
+Em uma medição anterior com Chromium, sessão nova e o mesmo catálogo de teste, os corpos dos recursos concluídos na abertura passaram de aproximadamente **35,55 para 16,03 MiB (55% a menos)**. Esses valores são históricos e medem volume de dados, não tempo de carregamento nem desempenho em uma rede real. Execute o teste de carregamento para medir a versão atual.
 
 ## Engine
 
@@ -251,7 +270,7 @@ A implementação incluída em [`piured-engine/`](piured-engine/) deriva da **[p
 
 [`Demo/DemoLogic.js`](Demo/DemoLogic.js) prepara a configuração da música e do jogador. [`Demo/LocalStage/RunLocalStage.js`](Demo/LocalStage/RunLocalStage.js) cria a instância de `Engine`, configura o palco com `StageConfig`, adiciona o jogador com `PlayerConfig` e conecta os controles. Ao concluir a música, a aplicação retorna à interface de resultados e registra a jogada no armazenamento local, exceto quando o AUTOPLAY está ativo.
 
-O ponto principal da engine é [`piured-engine/js/Engine.js`](piured-engine/js/Engine.js). A existência de abstrações para múltiplos jogadores na engine não implica que esta interface single player ofereça partidas online.
+O ponto principal da engine é [`piured-engine/js/Engine.js`](piured-engine/js/Engine.js). As partidas online desta aplicação são integradas pela camada WebRTC em `assets/js/online-*.js`, que conecta os jogadores e troca os dados da partida enquanto a engine executa o chart em cada navegador.
 
 ### Fluidez e sincronização da gameplay
 

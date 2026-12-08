@@ -1,7 +1,13 @@
 {
-  "version": "0.8.212",
+  "version": "0.8.213",
   "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Documentação atualizada",
+      "items": [
+        "README atualizado com os modos BGA, a animação de títulos, o backup criptografado, a Game Shop e as informações atuais de versão, mantendo a identificação das capturas históricas."
+      ]
+    },
     {
       "category": "Modos de fundo da gameplay",
       "items": [
