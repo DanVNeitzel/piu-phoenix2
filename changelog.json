@@ -1,7 +1,13 @@
 {
-  "version": "0.8.213",
+  "version": "0.8.214",
   "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Documentação atualizada",
+      "items": [
+        "Capturas do README renovadas com a interface atual, incluindo os modos de BGA e a apresentação de novos títulos no desktop e no celular."
+      ]
+    },
     {
       "category": "Documentação atualizada",
       "items": [

@@ -1,64 +1,86 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.213 · Atualizado em 08/12/2026**
+**Versão 0.8.214 · Atualizado em 08/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
 ## Preview
 
-Capturas históricas da **versão 0.8.120**, executada localmente; os recursos atuais estão descritos nas seções abaixo. A seleção, a gameplay e os resultados do Full Mode usam **Final Audition 2**, de **BanYa**, com a noteskin **PHOENIX 2**. O perfil **Jogador Phoenix** é criado somente na sessão de demonstração, começando com **0 pontos de Pumbility** e o título **BEGINNER**. A gameplay e o resultado usam **AUTOPLAY**, sem gravar recordes, histórico ou contador de partidas.
+Capturas da **versão 0.8.214**, geradas localmente em **08/12/2026** com um navegador isolado. A seleção, a gameplay e os resultados do Full Mode usam **Final Audition 2**, de **BanYa**, com a noteskin **PHOENIX 2**. O perfil **Jogador Phoenix** é criado somente na sessão de demonstração, começando com **0 pontos de Pumbility** e o título **BEGINNER**. A gameplay e o resultado usam **AUTOPLAY**, sem gravar recordes, histórico ou contador de partidas. A conquista de título é uma demonstração visual, sem conceder progresso ao perfil.
 
 ### Tela inicial
 
-![Tela inicial do PIUWeb Phoenix com logo e botão para ativar](docs/images/tela-inicial.jpg)
+![Tela inicial do PIUWeb Phoenix com logo e botão para ativar](docs/images/tela-inicial.webp)
 
 ### Ready e jogador selecionado
 
-![Tela Ready com o perfil local selecionado e entrada no jogo](docs/images/ready.jpg)
+![Tela Ready com o perfil local selecionado e entrada no jogo](docs/images/ready.webp)
 
 ### Seleção de perfis
 
-![Seleção com avatar, nome, título e Pumbility do perfil criado; PIUWeb sem progressão](docs/images/selecao-perfis.jpg)
+![Seleção com avatar, nome, título e Pumbility do perfil criado; PIUWeb sem progressão](docs/images/selecao-perfis.webp)
 
 ### Criação de perfil
 
-![Modal separada para criar perfil com nome e escolha entre 40 avatares](docs/images/criar-perfil.jpg)
+![Modal separada para criar perfil com nome e escolha entre 30 avatares iniciais](docs/images/criar-perfil.webp)
 
 ### Basic Mode no celular
 
-![Basic Mode em retrato, com os rótulos EASY, NORMAL e HARD em uma linha](docs/images/basic-mode.jpg)
+![Basic Mode em retrato, com os rótulos EASY, NORMAL e HARD em uma linha](docs/images/basic-mode.webp)
 
 ### Seleção de música
 
-![Carrossel de músicas com Final Audition 2 selecionada](docs/images/selecao-musica.jpg)
+![Carrossel de músicas com Final Audition 2 selecionada](docs/images/selecao-musica.webp)
 
 ### Perfil, Pumbility e títulos
 
-![Perfil local com Pumbility, título equipado e seção de títulos conquistados](docs/images/perfil-jogador.jpg)
+![Perfil local com Pumbility, título equipado e acesso às abas de títulos, ranking, metas e Game Shop](docs/images/perfil-jogador.webp)
+
+### Game Shop
+
+![Game Shop com catálogo de avatares e saldo do perfil local](docs/images/game-shop.webp)
 
 ### Seleção de nível
 
-![Seleção de dificuldade Single e Double com confirmação da partida](docs/images/selecao-nivel.jpg)
+![Seleção de dificuldade Single e Double com confirmação da partida](docs/images/selecao-nivel.webp)
 
-### Jogando
+### Jogando com BGA DARK
 
-![Partida em execução com notas, julgamento e barra de vida](docs/images/jogando.jpg)
+![Partida com vídeo PHOENIX 2 escurecido, notas, julgamento e barra de vida](docs/images/jogando.webp)
+
+### BGA ON
+
+![Gameplay com vídeo PHOENIX 2 e logo pulsante, sem a camada escura do modo DARK](docs/images/bga-on.webp)
+
+### BGA OFF
+
+![Gameplay com o banner estático de Final Audition 2 no fundo](docs/images/bga-off.webp)
 
 ### Score
 
-![Resultado da partida com pontuação, julgamentos e comparação com recorde pessoal](docs/images/score.jpg)
+![Resultado da partida com pontuação, julgamentos e comparação com recorde pessoal](docs/images/score.webp)
 
 ### Command Window e AUTOPLAY
 
-![Opção AUTOPLAY no Command Window do celular](docs/images/command-window.jpg)
+![Opção AUTOPLAY no Command Window do celular](docs/images/command-window.webp)
 
 ### Gameplay no celular em paisagem
 
-![Touchpads nas laterais, noteskin PHOENIX 2 e indicação de AUTOPLAY abaixo do combo](docs/images/jogando-mobile.jpg)
+![Touchpads nas laterais, noteskin PHOENIX 2 e indicação de AUTOPLAY abaixo do combo](docs/images/jogando-mobile.webp)
 
 ### Resultado no celular em paisagem
 
-![Pontuação, precisão, grade, julgamentos e ações visíveis sem rolagem](docs/images/score-mobile.jpg)
+![Pontuação, precisão, grade, julgamentos e ações visíveis sem rolagem](docs/images/score-mobile.webp)
+
+### Novo título no desktop
+
+![Apresentação NEW TITLE com título centralizado e personagem PHOENIX 2](docs/images/novo-titulo.webp)
+
+### Novo título no celular
+
+![Apresentação de novo título em retrato com personagem na parte inferior](docs/images/novo-titulo-mobile.webp)
+
+As capturas são geradas por `python scripts/capture-readme.py` (requer Playwright, Chromium, Pillow e a biblioteca local `../piu-songs`). O script usa um perfil de navegador temporário e não grava recordes, histórico ou partidas. As imagens são salvas em WebP em `docs/images/`.
 
 ## Recursos
 

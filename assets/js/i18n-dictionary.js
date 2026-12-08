@@ -6,6 +6,7 @@
 (function(root){
   'use strict';
   const rows=`
+Capturas do README renovadas com a interface atual, incluindo os modos de BGA e a apresentação de novos títulos no desktop e no celular.|README screenshots refreshed with the current interface, including BGA modes and new title presentations on desktop and mobile.|Capturas del README renovadas con la interfaz actual, incluidos los modos BGA y la presentación de nuevos títulos en escritorio y móvil.
 Documentação atualizada|Updated documentation|Documentación actualizada
 README atualizado com os modos BGA, a animação de títulos, o backup criptografado, a Game Shop e as informações atuais de versão, mantendo a identificação das capturas históricas.|README updated with BGA modes, title animations, encrypted backups, Game Shop and current version information, while retaining the identification of historical screenshots.|README actualizado con modos BGA, animaciones de títulos, backups cifrados, Game Shop y la versión actual, manteniendo la identificación de las capturas históricas.
 Modos de fundo da gameplay|Gameplay background modes|Modos de fondo del juego
