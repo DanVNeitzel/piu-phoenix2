@@ -1,7 +1,53 @@
 {
-  "version": "0.8.204",
-  "date": "2026-12-07",
+  "version": "0.8.211",
+  "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Logo do BGA reduzido em 25%",
+      "items": [
+        "Logo do BGA reduzido em 25% em relação ao tamanho anterior, preservando a centralização, o pulso, a transparência e os 30 FPS."
+      ]
+    },
+    {
+      "category": "Novo ajuste do logo no BGA",
+      "items": [
+        "Logo do BGA reduzido em mais aproximadamente 8%, preservando o pulso, a transparência e os 30 FPS."
+      ]
+    },
+    {
+      "category": "Logo menor no BGA",
+      "items": [
+        "Logo do BGA reduzido em aproximadamente 9%, mantendo a centralização, o pulso e os 30 FPS."
+      ]
+    },
+    {
+      "category": "Logo do BGA sem vulto preto",
+      "items": [
+        "Removida a camada de sombra adicionada ao logo na composição do BGA, preservando sua transparência durante a aproximação e o recuo.",
+        "Vídeo regenerado com composição alfa explícita, mantendo 720p e 30 FPS constantes."
+      ]
+    },
+    {
+      "category": "BGA com reprodução fluida",
+      "items": [
+        "Vídeo do BGA refeito a partir da fonte original, com 30 FPS constantes e todos os quadros preservados; a exportação anterior tinha aproximadamente 7,4 FPS.",
+        "BGA em 720p, H.264 Baseline e formato de cor compatível, com metadados no início do arquivo e codificação voltada à decodificação leve.",
+        "Verificação reproduzível da quantidade de quadros, dos intervalos entre eles e da cadência de reprodução dentro da gameplay."
+      ]
+    },
+    {
+      "category": "BGA PHOENIX 2 na gameplay",
+      "items": [
+        "BGA ON reproduz o vídeo PHOENIX 2 com o logo pulsando para frente e para trás, em loop e sem áudio próprio.",
+        "Vídeo acompanha pausa e retomada e é liberado ao concluir ou abandonar a partida. BGA DARK mantém o banner escurecido e BGA OFF mantém o fundo preto."
+      ]
+    },
+    {
+      "category": "Esboço de BGA PHOENIX 2",
+      "items": [
+        "Prévia local combina mainBg2.mp4 com o logo PHOENIX 2 pulsando para frente e para trás, com pausa e visualização em tela cheia."
+      ]
+    },
     {
       "category": "Imagens mais leves sem perdas",
       "items": [

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esboço BGA · PHOENIX 2</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#03080a;color:#e9ffdf;font:15px Arial,sans-serif;min-height:100svh;display:grid;grid-template-rows:1fr auto}
+  .bga-preview{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 76px);align-self:center;overflow:hidden;isolation:isolate;background:#000;perspective:1100px}
+  .bga-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+  .bga-preview::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 25%,#0007 100%)}
+  .bga-logo-frame{position:absolute;inset:0;display:grid;place-items:center;perspective:1100px;z-index:2}
+  .bga-logo{display:block;width:41.25%;height:auto;max-height:76%;object-fit:contain;filter:drop-shadow(0 12px 22px #000b) drop-shadow(0 0 18px #b4ff3329);animation:bga-logo-depth 2.4s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+  @keyframes bga-logo-depth{0%,100%{transform:translateZ(-145px)}50%{transform:translateZ(65px)}}
+  footer{min-height:76px;display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 20px;flex-wrap:wrap;border-top:1px solid #b9ff4726;background:#071015}
+  footer p{margin:0;line-height:1.4}footer small{display:block;color:#a1b6aa}
+  button,a{border:1px solid #91c94c;background:#101f19;color:#d9ffac;padding:10px 16px;border-radius:6px;font:inherit;text-decoration:none;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+  .bga-preview:fullscreen{aspect-ratio:auto;max-height:none;height:100%;width:100%}
+  @media(orientation:portrait){.bga-preview{aspect-ratio:9/16;max-height:calc(100svh - 130px)}.bga-logo{width:54%;max-height:50%}footer{min-height:130px;gap:10px}}
+  @media(prefers-reduced-motion:reduce){.bga-logo{animation:none;transform:none}}
+</style>
+<main class="bga-preview" aria-label="Prévia animada do BGA PHOENIX 2">
+  <video id="bga-video" src="assets/videos/mainBg2.mp4" autoplay muted playsinline loop preload="auto" aria-hidden="true"></video>
+  <div class="bga-logo-frame"><img class="bga-logo" src="assets/img/mainLogo_phx2.webp" alt="Pump It Up 2026 PHOENIX 2" draggable="false"></div>
+</main>
+<footer><p><strong>ESBOÇO · BGA PHOENIX 2</strong><small>Logo pulsando para frente e para trás.</small></p><button id="bga-pause" type="button">Pausar</button><button id="bga-fullscreen" type="button">Tela cheia</button></footer>
+<script>
+  const video=document.getElementById('bga-video'),logo=document.querySelector('.bga-logo'),pause=document.getElementById('bga-pause');
+  pause.onclick=async()=>{
+    if(video.paused){try{await video.play();logo.style.animationPlayState='running';pause.textContent='Pausar';}catch(_){pause.textContent='Reproduzir';}}
+    else{video.pause();logo.style.animationPlayState='paused';pause.textContent='Reproduzir';}
+  };
+  document.getElementById('bga-fullscreen').onclick=()=>document.querySelector('.bga-preview').requestFullscreen().catch(()=>{});
+  video.play().catch(()=>{pause.textContent='Reproduzir';});
+</script>
+</html>

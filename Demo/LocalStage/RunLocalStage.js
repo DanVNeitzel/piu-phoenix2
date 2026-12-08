@@ -20,6 +20,7 @@
 'use strict';
 let engine = null;
 let fpsCounter = null;
+let gameplayBga = null;
 let config = null;
 let finished = false;
 let onlineGame = null;
@@ -48,6 +49,7 @@ function showStageLoadError(message){
     if (finished && config?.online) return;
     onlineGame?.cancel();
     fpsCounter?.stop();
+    gameplayBga?.destroy();
     gameplayProtected = false;
     document.documentElement.classList.remove('stage-loading');
     gameStatus.textContent=message;
@@ -145,6 +147,7 @@ function pauseGame() {
     if(config?.online){if(!finished&&!abandonDialog.open)abandonDialog.showModal();return;}
     if (finished || pauseDialog.open) return;
     if (engine) engine.paused = true;
+    gameplayBga?.pause();
     hideNoteTiming();
     fpsCounter?.reset();
     clearGameInput();
@@ -166,6 +169,7 @@ async function resumeGame() {
         if (context && context.state !== 'closed') await context.resume();
         if (finished) return;
         clearGameInput(); fpsCounter?.reset(); if (engine) engine.paused = false;
+        gameplayBga?.resume();
         pauseDialog.close(); document.getElementById('game-pause-button').focus();
         if (pendingClear) {const result = pendingClear; pendingClear = null; completeStage(result);}
         else if (startWhenReady) await startWhenReady();
@@ -181,6 +185,7 @@ function returnFromOnlineBattle() {
     location.replace('index.html#selection');
 }
 function endOnlineBattle() {
+    gameplayBga?.destroy();
     finished=true;gameplayProtected=false;pendingClear=null;startWhenReady=null;
     clearGameInput();fpsCounter?.stop();hideNoteTiming();
     if(engine)engine.paused=true;
@@ -194,6 +199,7 @@ function leaveGame() {
     if (finished) return;
     finished = true; onlineGame?.leave(); clearGameInput();
     fpsCounter?.stop();
+    gameplayBga?.destroy();
     if (touchPreview) {disposePreview();previewMessage({closed:true,saved:false});return;}
     if (engine) engine.paused = true;
     const context = engine?.song?.context;
@@ -225,6 +231,7 @@ window.addEventListener('keydown', event => {
     } else if (pauseDialog.open) event.stopImmediatePropagation();
 }, true);
 window.addEventListener('pagehide', () => {
+    gameplayBga?.destroy();
     fpsCounter?.stop();
     disposePreview();
     onlineGame?.leave();
@@ -259,7 +266,7 @@ try {
         document.getElementById('game-autoplay').hidden = config.autoplay !== true;
         PiuActiveModifiers.render(document.querySelector('.options-block-r'),config,{tag:'p'});
         window.PIU_SSC = {path:config.resources + config.sscpath, text:config.sscContent};
-        engine = new Engine({transparentBackground:config.bga === 'dark'});
+        engine = new Engine({transparentBackground:config.bga === 'dark'||config.bga === 'on'&&!touchPreview});
         fpsCounter = PiuGameplayFPS.mount(engine,touchPreview);
         const stageConfig = new StageConfig(config.resources + config.sscpath, config.resources + config.mp3path, config.playback,
             config.offset, config.resourcePath, [config.noteskin], () => {
@@ -274,6 +281,7 @@ try {
                     const startDate=onlineGame?await onlineGame.waitReady():new Date(Date.now()+1500);
                     if(finished)return;
                     engine.startPlayBack(startDate);
+                    gameplayBga?.resume();
                     onlineGame?.scheduleReveal(startDate);
                     revealGameScreen();
                     gameStatus.textContent = '';
@@ -366,6 +374,8 @@ try {
             }
         }
         engine.addToDOM('container');
+        if(config.bga!=='on'&&engine.stage._bg)engine.stage._bg.object.visible=false;
+        if(!touchPreview)gameplayBga=PiuGameplayBga.mount(engine,config);
         const touchControls = config.useTouchInput ? engine.stage._playerStages[0].keyListener : null;
         touchControls?.configureResponsive(config.touchpadSize, config.touchLayout ? PiuTouchLayout.normalize(config.touchLayout) : PiuTouchLayout.read(style));
         if (touchControls) config.touchLayout = touchControls.layoutPreferences;
@@ -394,6 +404,7 @@ try {
             if (finished) return;
             if (engine.paused) {pendingClear = performances; return;}
             finished = true;
+            gameplayBga?.destroy();
             hideNoteTiming();
             fpsCounter?.stop();
             const perf = performances[0], outcome = LocalRecords.evaluate(perf), points = outcome.score;
