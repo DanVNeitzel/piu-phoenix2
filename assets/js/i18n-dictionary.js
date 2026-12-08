@@ -6,6 +6,11 @@
 (function(root){
   'use strict';
   const rows=`
+BGA PHOENIX 2 na gameplay|PHOENIX 2 BGA in gameplay|BGA PHOENIX 2 durante el juego
+BGA ON reproduz o vídeo PHOENIX 2 com o logo pulsando para frente e para trás, em loop e sem áudio próprio.|BGA ON plays the PHOENIX 2 video with the logo pulsing forward and backward, looping without its own audio.|BGA ON reproduce el vídeo PHOENIX 2 con el logo pulsando hacia delante y atrás, en bucle y sin audio propio.
+Vídeo acompanha pausa e retomada e é liberado ao concluir ou abandonar a partida. BGA DARK mantém o banner escurecido e BGA OFF mantém o fundo preto.|Video follows pause and resume and is released when the game ends or is abandoned. BGA DARK retains the dimmed banner and BGA OFF retains the black background.|El vídeo sigue la pausa y la reanudación y se libera al terminar o abandonar la partida. BGA DARK conserva el banner oscurecido y BGA OFF conserva el fondo negro.
+Esboço de BGA PHOENIX 2|PHOENIX 2 BGA draft|Boceto de BGA PHOENIX 2
+Prévia local combina mainBg2.mp4 com o logo PHOENIX 2 pulsando para frente e para trás, com pausa e visualização em tela cheia.|A local preview combines mainBg2.mp4 with the PHOENIX 2 logo pulsing forward and backward, with pause and fullscreen viewing.|Una vista previa local combina mainBg2.mp4 con el logo PHOENIX 2 pulsando hacia delante y atrás, con pausa y pantalla completa.
 Imagens mais leves sem perdas|Lighter lossless images|Imágenes más ligeras sin pérdidas
 984 imagens da interface e texturas da gameplay substituídas por WebP menores, com dimensões, transparência, pixels e perfis de cor verificados.|984 interface images and gameplay textures replaced by smaller WebP files, with dimensions, transparency, pixels and color profiles verified.|984 imágenes de interfaz y texturas de juego sustituidas por WebP más pequeños, con dimensiones, transparencia, píxeles y perfiles de color verificados.
 Originais substituídos removidos após a atualização dos usos diretos e dos caminhos dinâmicos. Perfis e backups antigos continuam reconhecendo os avatares em PNG.|Replaced originals removed after updating direct uses and dynamic paths. Old profiles and backups still recognize PNG avatars.|Los originales sustituidos se eliminaron tras actualizar los usos directos y las rutas dinámicas. Los perfiles y backups antiguos siguen reconociendo los avatares PNG.

@@ -1,7 +1,20 @@
 {
-  "version": "0.8.204",
-  "date": "2026-12-07",
+  "version": "0.8.206",
+  "date": "2026-12-08",
   "updates": [
+    {
+      "category": "BGA PHOENIX 2 na gameplay",
+      "items": [
+        "BGA ON reproduz o vídeo PHOENIX 2 com o logo pulsando para frente e para trás, em loop e sem áudio próprio.",
+        "Vídeo acompanha pausa e retomada e é liberado ao concluir ou abandonar a partida. BGA DARK mantém o banner escurecido e BGA OFF mantém o fundo preto."
+      ]
+    },
+    {
+      "category": "Esboço de BGA PHOENIX 2",
+      "items": [
+        "Prévia local combina mainBg2.mp4 com o logo PHOENIX 2 pulsando para frente e para trás, com pausa e visualização em tela cheia."
+      ]
+    },
     {
       "category": "Imagens mais leves sem perdas",
       "items": [
