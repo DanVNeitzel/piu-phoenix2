@@ -28,7 +28,7 @@ class GameplayBga(selection.SelectionBrowserTests):
         video=self.page.locator('#game-bga-video')
         self.page.wait_for_function("document.getElementById('game-bga-video')?.currentTime>.1")
         actual=video.evaluate('video=>({muted:video.muted,loop:video.loop,inline:video.playsInline,width:video.videoWidth,height:video.videoHeight,fit:getComputedStyle(video).objectFit})')
-        self.assertEqual(actual,{'muted':True,'loop':True,'inline':True,'width':1920,'height':1080,'fit':'cover'})
+        self.assertEqual(actual,{'muted':True,'loop':True,'inline':True,'width':1280,'height':720,'fit':'cover'})
         self.assertEqual(self.page.evaluate('engine.renderer.getClearAlpha()'),0)
         self.assertTrue(self.page.evaluate('!engine.stage._bg||!engine.stage._bg.object.visible'))
         self.assertTrue(self.page.evaluate("Number(getComputedStyle(engine.renderer.domElement).zIndex)>Number(getComputedStyle(document.getElementById('game-bga')).zIndex)"))
@@ -52,6 +52,28 @@ class GameplayBga(selection.SelectionBrowserTests):
           return {connected:video.isConnected,paused:video.paused,source:video.getAttribute('src')};
         }''')
         self.assertEqual(actual,{'connected':False,'paused':True,'source':None})
+        self.assertFalse(self.errors)
+
+    def test_video_delivers_regular_frames_during_gameplay(self):
+        self.open_game('on')
+        self.page.wait_for_function("document.getElementById('game-bga-video')?.currentTime>.1")
+        metrics=self.page.evaluate('''()=>new Promise(resolve=>{
+          const video=document.getElementById('game-bga-video'),samples=[];
+          function frame(now,metadata){
+            samples.push(metadata.mediaTime);
+            if(samples.length>1&&metadata.mediaTime-samples[0]>=3){
+              const gaps=samples.slice(1).map((time,i)=>time-samples[i]);
+              const sorted=[...gaps].sort((a,b)=>a-b);
+              resolve({fps:(samples.length-1)/(samples.at(-1)-samples[0]),
+                medianInterval:sorted[Math.floor(sorted.length/2)],maxInterval:Math.max(...gaps),samples:samples.length});
+            }else video.requestVideoFrameCallback(frame);
+          }
+          video.requestVideoFrameCallback(frame);
+        })''')
+        print('BGA frame cadence:',metrics)
+        self.assertGreaterEqual(metrics['fps'],24,metrics)
+        self.assertLess(metrics['medianInterval'],.04,metrics)
+        self.assertLess(metrics['maxInterval'],.2,metrics)
         self.assertFalse(self.errors)
 
     def test_dark_and_off_do_not_download_or_play_the_video(self):

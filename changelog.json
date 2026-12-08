@@ -1,7 +1,22 @@
 {
-  "version": "0.8.206",
+  "version": "0.8.208",
   "date": "2026-12-08",
   "updates": [
+    {
+      "category": "Logo do BGA sem vulto preto",
+      "items": [
+        "Removida a camada de sombra adicionada ao logo na composição do BGA, preservando sua transparência durante a aproximação e o recuo.",
+        "Vídeo regenerado com composição alfa explícita, mantendo 720p e 30 FPS constantes."
+      ]
+    },
+    {
+      "category": "BGA com reprodução fluida",
+      "items": [
+        "Vídeo do BGA refeito a partir da fonte original, com 30 FPS constantes e todos os quadros preservados; a exportação anterior tinha aproximadamente 7,4 FPS.",
+        "BGA em 720p, H.264 Baseline e formato de cor compatível, com metadados no início do arquivo e codificação voltada à decodificação leve.",
+        "Verificação reproduzível da quantidade de quadros, dos intervalos entre eles e da cadência de reprodução dentro da gameplay."
+      ]
+    },
     {
       "category": "BGA PHOENIX 2 na gameplay",
       "items": [
