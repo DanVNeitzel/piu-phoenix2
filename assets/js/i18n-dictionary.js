@@ -6,6 +6,18 @@
 (function(root){
   'use strict';
   const rows=`
+1. Baixe a interface|1. Download the interface|1. Descarga la interfaz
+Baixe a interface para liberar os downloads de músicas e canais.|Download the interface to enable song and channel downloads.|Descarga la interfaz para habilitar las descargas de canciones y canales.
+Baixe a interface antes de baixar músicas ou canais.|Download the interface before downloading songs or channels.|Descarga la interfaz antes de descargar canciones o canales.
+Baixar interface|Download interface|Descargar interfaz
+Interface baixada|Interface downloaded|Interfaz descargada
+Baixando interface…|Downloading interface…|Descargando interfaz…
+Download da interface cancelado. Tente novamente.|Interface download canceled. Try again.|Descarga de la interfaz cancelada. Inténtalo de nuevo.
+Selecionar todas|Select all|Seleccionar todas
+Remover selecionadas|Remove selected|Eliminar seleccionadas
+{0} selecionadas|{0} selected|{0} seleccionadas
+{0} downloads removidos. Seus recordes foram mantidos.|{0} downloads removed. Your records were kept.|{0} descargas eliminadas. Tus récords se han conservado.
+Removendo downloads…|Removing downloads…|Eliminando descargas…
 Não foi possível carregar os recursos gráficos (HTTP {0}).|Unable to load graphics resources (HTTP {0}).|No se pudieron cargar los recursos gráficos (HTTP {0}).
 Um arquivo de recursos gráficos está inválido. Tente novamente.|A graphics resource file is invalid. Try again.|Un archivo de recursos gráficos no es válido. Inténtalo de nuevo.
 Dispensar aviso de conexão|Dismiss connection notice|Descartar aviso de conexión

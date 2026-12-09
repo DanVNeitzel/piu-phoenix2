@@ -1,6 +1,6 @@
 /* Explicit offline downloads. Never cache signaling, credentials or player data. */
 'use strict';
-const VERSION='0.8.220';
+const VERSION='0.8.224';
 const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
 const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
 let shellController=null;
@@ -47,8 +47,18 @@ self.addEventListener('message',event=>{
   if(event.data?.type==='piu:prepare-shell')event.waitUntil(prepareShell().then(()=>event.ports[0]?.postMessage({ok:true}),error=>event.ports[0]?.postMessage({error:error.message})));
   if(event.data?.type==='piu:activate-offline-update')self.skipWaiting();
   if(event.data?.type==='piu:downloads-changed'){
-    mediaIndex=null;
-    event.waitUntil((async()=>{for(const client of await self.clients.matchAll())client.postMessage({type:'piu:refresh-downloads'});})());
+    const added=event.data.added;
+    let updated=Promise.resolve();
+    if(added?.cacheName?.startsWith(PREFIX+'song:')&&Array.isArray(added.files)){
+      if(mediaIndex)updated=mediaIndex.then(index=>{for(const file of added.files)index.set(file.url,added.cacheName);});
+    }else if(!event.data.refreshOnly)mediaIndex=null;
+    event.waitUntil((async()=>{
+      await updated;
+      if(event.data.silent)return;
+      for(const client of await self.clients.matchAll()){
+        if(client.id!==event.source?.id)client.postMessage({type:'piu:refresh-downloads'});
+      }
+    })());
   }
 });
 async function downloaded(request){

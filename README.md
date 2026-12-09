@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.220 · Atualizado em 09/12/2026**
+**Versão 0.8.224 · Atualizado em 09/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -157,7 +157,7 @@ Veja [as regras, os limites e os testes das melhorias](docs/progression-features
 
 ## Downloads e jogo offline
 
-Em **Configurações → Downloads offline**, escolha os canais e clique em **Baixar canais selecionados**. O primeiro download prepara a interface; músicas compartilhadas entre canais são baixadas uma vez. Também é possível baixar uma música por vez, consultar o espaço utilizado, cancelar e remover downloads sem apagar recordes.
+Em **Configurações → Downloads offline**, clique primeiro em **Baixar interface**. Os downloads de músicas e canais ficam bloqueados até a preparação terminar. Depois, escolha os canais e clique em **Baixar canais selecionados**; músicas compartilhadas entre canais são baixadas uma vez. Também é possível baixar uma música por vez, consultar o espaço utilizado, cancelar e selecionar várias músicas — ou todas — para remover downloads sem apagar recordes.
 
 Depois da confirmação, reabra o mesmo endereço no mesmo navegador para jogar sem internet. O selo **OFFLINE** identifica músicas completas; sem rede, o catálogo mostra apenas as baixadas. Consulte [o guia de uso, limitações e manutenção](docs/offline.md).
 
@@ -237,7 +237,7 @@ O editor permite encostar os touchpads nas quatro bordas da tela. No celular em 
 
 O índice publicado em `assets/data/coop-index.json` é gerado pela leitura das notas dos arquivos SSC. Após atualizar a biblioteca, regenere-o com `node scripts/build-coop-index.cjs`. O comando aceita a URL da biblioteca e a data local `YYYY-MM-DD` como argumentos opcionais; arquivos indisponíveis são registrados no índice e não impedem sua geração.
 
-O CO-OP usa a base **FIESTA**, com setas clássicas, centro com pés, receptores cinza e contornos brancos. Cada participante tem sua cor nas notas e nos holds: **P1 vermelho, P2 azul, P3 amarelo e P4 verde**. A base é aplicada automaticamente neste modo; a preferência de noteskin dos modos individuais continua salva. A plataforma, a vida e a pontuação são compartilhadas pela equipe. Abra **CONTROLES CO-OP** na confirmação da música ou no menu de pausa para consultar e alterar as teclas dos participantes. Os controles CO-OP são salvos separadamente dos controles individuais. No toque, os participantes compartilham os sensores do modo e seu perfil de touchpad.
+O CO-OP x2, x3 e x4 usa a base **PHOENIX 2**, com suas notas, holds, animação das setas, receptores cinza e contornos brancos. Cada participante tem sua cor nas notas e nos holds: **P1 vermelho, P2 azul, P3 amarelo e P4 verde**. A base é aplicada automaticamente neste modo; a preferência de noteskin dos modos individuais continua salva. A plataforma, a vida e a pontuação são compartilhadas pela equipe. Abra **CONTROLES CO-OP** na confirmação da música ou no menu de pausa para consultar e alterar as teclas dos participantes. Os controles CO-OP são salvos separadamente dos controles individuais. No toque, os participantes compartilham os sensores do modo e seu perfil de touchpad.
 
 O suporte inclui as notas cooperativas do StepF2 e charts `pump-routine` com campos separados por `&`, para até quatro participantes. Routine com notas sobrepostas no mesmo sensor retorna uma mensagem de formato não suportado.
 

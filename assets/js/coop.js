@@ -5,7 +5,7 @@
 (function(root){
   'use strict';
   const colors=['#ff3030','#00bfff','#ffe230','#35ed65'];
-  const noteskin='FIESTA';
+  const noteskin='PHOENIX2';
   const kinds=['dl','ul','c','ur','dr'];
   const symbols={X:1,x:1,Y:2,y:2,Z:3,z:3};
   const type=note=>typeof note==='object' && note ? note.type : note;
@@ -139,18 +139,26 @@
         let cache=tintCache.get(source);if(!cache){cache=new Map();tintCache.set(source,cache);}
         if(!cache.has(player)){
           const value=source.clone();value.color.set(colors[player-1]);
-          value.onBeforeCompile=shader=>{
+          const compile=source.onBeforeCompile,key=source.customProgramCacheKey();
+          if(source.userData.phoenixArrowClock)value.userData.phoenixArrowClock=source.userData.phoenixArrowClock;
+          value.onBeforeCompile=(shader,renderer)=>{
+            compile.call(value,shader,renderer);
+            // Animate the original art before applying ownership colors so the
+            // PHOENIX 2 motion never paints over the participant's color.
             shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
               '#ifdef USE_MAP\n'+
               'vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));\n'+
-              'float hi=max(max(texelColor.r,texelColor.g),texelColor.b);\n'+
-              'float lo=min(min(texelColor.r,texelColor.g),texelColor.b);\n'+
+              'diffuseColor.rgb=texelColor.rgb;diffuseColor.a*=texelColor.a;\n#endif');
+            shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
+              '#ifdef USE_MAP\n'+
+              'float hi=max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b);\n'+
+              'float lo=min(min(diffuseColor.r,diffuseColor.g),diffuseColor.b);\n'+
               'float fill=smoothstep(0.08,0.28,(hi-lo)/max(hi,0.0001));\n'+
-              'vec3 neutral=vec3(dot(texelColor.rgb,vec3(0.299,0.587,0.114)));\n'+
-              'diffuseColor.rgb=mix(neutral,diffuseColor.rgb*(0.35+0.65*hi),fill);\n'+
-              'diffuseColor.a*=texelColor.a;\n#endif');
+              'vec3 neutral=vec3(dot(diffuseColor.rgb,vec3(0.299,0.587,0.114)));\n'+
+              'diffuseColor.rgb=mix(neutral,diffuse*(0.35+0.65*hi),fill);\n#endif\n'+
+              '#include <alphamap_fragment>');
           };
-          value.customProgramCacheKey=()=> 'coop-white-outline-v2';cache.set(player,value);
+          value.customProgramCacheKey=()=>key+'|coop-phoenix2-ownership-v3';cache.set(player,value);
         }
         return cache.get(player);
       }

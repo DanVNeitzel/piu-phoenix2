@@ -1,15 +1,19 @@
 # Jogar sem internet
 
 1. Com internet, abra **Configurações → Downloads offline**.
-2. Marque os canais desejados e clique em **Baixar canais selecionados**. Músicas que aparecem em vários canais são baixadas uma vez. Também é possível baixar apenas a música selecionada.
-3. Aguarde a confirmação. O primeiro download prepara a interface; o tamanho dessa etapa aparece antes de baixar. Depois são salvos catálogo, charts, áudio, capas e a skin selecionada.
-4. Abra o mesmo endereço no mesmo navegador, mesmo sem rede. O catálogo offline mostra somente músicas com download completo. O selo **OFFLINE** identifica essas músicas.
+2. Clique em **Baixar interface** e aguarde a confirmação. O tamanho dessa etapa aparece antes de baixar. A seleção de canais e os botões de download de músicas ficam ocultos até a interface estar pronta, inclusive se a preparação falhar ou for cancelada.
+3. Marque os canais desejados e clique em **Baixar canais selecionados**. Músicas que aparecem em vários canais são baixadas uma vez. Também é possível baixar apenas a música selecionada. São salvos catálogo, charts, áudio, imagens disponíveis e a skin selecionada.
+4. Após a confirmação, abra o mesmo endereço no mesmo navegador, mesmo sem rede. O catálogo offline mostra somente músicas com download completo. O selo **OFFLINE** identifica essas músicas.
 
-O filtro **Mostrar só músicas baixadas** também pode ser usado com internet. Nas zonas de dificuldade, os níveis são verificados nos charts baixados, sem depender dos índices remotos. Skins que ainda não foram baixadas usam PHOENIX 2 sem alterar a preferência salva; CO-OP mantém a FIESTA.
+O filtro **Mostrar só músicas baixadas** também pode ser usado com internet. Nas zonas de dificuldade, os níveis são verificados nos charts baixados, sem depender dos índices remotos. Skins que ainda não foram baixadas usam PHOENIX 2 sem alterar a preferência salva; CO-OP usa a PHOENIX 2, já incluída na interface offline.
 
 O gerenciador mostra o tamanho das músicas e uma estimativa de espaço livre. Cada música pode ser removida individualmente; recordes, perfis e preferências permanecem. Cancelamentos, falhas de rede e falta de espaço preservam as músicas já concluídas. Ao tentar novamente, o jogo pula as músicas completas. A indicação de disponibilidade só é gravada depois de chart e áudio terem sido salvos. Imagens são salvas quando disponíveis; uma imagem ausente não impede jogar. Falhas temporárias recebem até três tentativas. Se um arquivo essencial falhar, a mensagem identifica a música, o arquivo e o motivo.
 
 Os arquivos ficam neste navegador e dispositivo, compartilhados entre os perfis locais. O navegador pode removê-los ao precisar liberar espaço; o jogo solicita armazenamento persistente quando disponível. **Apagar dados e cache** remove também os downloads. O backup dos jogadores não inclui as músicas. É necessário HTTPS ou localhost; abrir o HTML diretamente ou usar HTTP em um endereço de rede não permite registrar o Service Worker. As bibliotecas externas precisam permitir downloads via CORS.
+
+Os downloads transferem até três músicas simultaneamente, com limite de memória e conexões. O progresso conta músicas concluídas. Atualizações da lista e do cache são agrupadas para evitar verificações completas a cada arquivo. Arquivos HTTP já disponíveis podem ser reaproveitados na primeira tentativa; imagens antigas não listadas no catálogo são ignoradas quando há arte publicada para a música.
+
+Para remover várias músicas, abra **Músicas baixadas**, marque as desejadas e clique em **Remover selecionadas**. Use **Selecionar todas** para marcar a lista inteira. A interface e os dados dos jogadores permanecem salvos.
 
 ## Atualizações e manutenção
 

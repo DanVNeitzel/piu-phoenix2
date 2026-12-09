@@ -1,7 +1,35 @@
 {
-  "version": "0.8.220",
+  "version": "0.8.224",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Visual PHOENIX 2 no CO-OP",
+      "items": [
+        "CO-OP x2, x3 e x4 usam notas, holds e receptores da PHOENIX 2, com receptores neutros e cores próprias de cada participante.",
+        "Animação original das setas preservada antes de aplicar as cores P1 vermelho, P2 azul, P3 amarelo e P4 verde; a preferência de skin dos modos individuais permanece salva."
+      ]
+    },
+    {
+      "category": "Downloads de músicas mais rápidos",
+      "items": [
+        "Até três músicas baixadas simultaneamente, com progresso por conclusão e preservação dos arquivos completos em cancelamentos ou falhas.",
+        "Atualizações da lista e avisos de cache agrupados, evitando varrer todos os downloads a cada música; listagem detalhada montada apenas quando aberta.",
+        "Cache HTTP reaproveitado na primeira tentativa e buscas por imagens antigas fora do catálogo evitadas quando já existe arte publicada para a música."
+      ]
+    },
+    {
+      "category": "Canais ocultos antes da preparação offline",
+      "items": [
+        "Seleção de canais e botões de download de músicas só aparecem depois que a interface offline termina de baixar; preparação, progresso e cancelamento continuam acessíveis."
+      ]
+    },
+    {
+      "category": "Preparação offline e remoção em lote",
+      "items": [
+        "Interface deve ser baixada primeiro; downloads de canais e músicas permanecem desabilitados durante a preparação e em caso de falha ou cancelamento.",
+        "Lista de músicas baixadas permite selecionar várias ou todas para remoção em lote, com atualização do espaço utilizado e preservação da interface, dos perfis e dos recordes."
+      ]
+    },
     {
       "category": "Receptores disponíveis offline",
       "items": [
