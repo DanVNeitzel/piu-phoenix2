@@ -237,6 +237,7 @@ window.addEventListener('pagehide', () => {
     onlineGame?.leave();
     if (engine?.song?.context && engine.song.context.state !== 'closed') engine.song.context.close();
 });
+(async function () {
 try {
     config = window.config || JSON.parse(sessionStorage.getItem(touchPreview ? 'piu_touch_preview_config' : 'piu_single_config') || 'null');
     if(config?.profileId)PiuProfiles.select(config.profileId);
@@ -262,6 +263,8 @@ try {
     if (!config?.record || !config.sscpath || !config.mp3path) {
         location.replace('index.html');
     } else {
+        await preloadEngineShaders(config.resourcePath);
+        if (finished) return;
         gameplayProtected = true;
         document.getElementById('game-autoplay').hidden = config.autoplay !== true;
         PiuActiveModifiers.render(document.querySelector('.options-block-r'),config,{tag:'p'});
@@ -463,3 +466,4 @@ try {
         if (touchPreview) {gameStatus.textContent='';PiuTouchEditor.open();}
     }
 } catch (error) { showStageLoadError('Não foi possível iniciar a partida: ' + error.message);previewMessage({error:gameStatus.textContent}); }
+})();

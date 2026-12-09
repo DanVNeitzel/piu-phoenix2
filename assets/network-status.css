@@ -3,8 +3,10 @@
 #network-status button{pointer-events:auto;margin-left:10px;padding:4px 8px;border:1px solid #eac366;border-radius:4px;background:#382c12;color:inherit;font:inherit;cursor:pointer}
 #network-status button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #network-status button[hidden]{display:none}
+#network-status{padding-right:56px;min-height:52px}
+#network-status #network-status-dismiss{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;font:26px/1 system-ui,sans-serif}
 /* A loaded song keeps all of its controls; notices do not cover the playfield. */
-body:has(#game-status) #network-status{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:10px;padding:3px 8px}
+body:has(#game-status) #network-status{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:10px;padding:3px 56px 3px 8px}
 
 body.index-gameplay-suspended #network-status,body:has(#online-game-frame) #network-status{display:none}
 body:has(.modal.show) #network-status,body:has(dialog[open]) #network-status{display:none}

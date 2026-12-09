@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),version=JSON.parse(fs.readFileSync(path.
 function files(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(item=>item.isDirectory()?files(dir+'/'+item.name):[dir+'/'+item.name]);}
 const skins={},shell=[];
 for(const file of ['index.html','localStage.html','changelog.json','manifest.json',...['assets','Demo','icon','piured-engine'].flatMap(files)]){
-  if(!/\.(html|json|js|css|svg|png|jpe?g|webp|gif|woff2?|ttf|otf|mp3|wav|ogg|mp4|glsl)$/i.test(file))continue;
+  if(!/\.(html|json|js|css|svg|png|jpe?g|webp|gif|woff2?|ttf|otf|mp3|wav|ogg|mp4|glsl|vert|frag)$/i.test(file))continue;
   if(/\.(png|jpe?g|gif)$/i.test(file)&&fs.existsSync(path.join(root,file.replace(/\.[^.]+$/,'.webp'))))continue;
   // Old pump art and matchmaking portraits are not required for local play.
   if(file.startsWith('assets/img/pump/')||file.startsWith('assets/img/phx2/online_matching/'))continue;
