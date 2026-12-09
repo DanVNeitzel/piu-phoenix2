@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.214 · Atualizado em 08/12/2026**
+**Versão 0.8.215 · Atualizado em 08/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -91,6 +91,7 @@ As capturas são geradas por `python scripts/capture-readme.py` (requer Playwrig
 - Perfis criados entram diretamente no **Full Mode**. PIUWeb também pode desbloquear o Full Mode com a sequência **Z, Q, S, E, C, E, S, Q, Z** ou pelo botão de desbloqueio. Selecionar PIUWeb novamente reinicia o Basic Mode.
 - Pumbility, emblemas, títulos equipáveis e ranking local são exclusivos dos perfis criados. PIUWeb não tem título inicial, pontos de Pumbility ou promoções.
 - Seleção de músicas por canais, com preview de áudio e favoritos.
+- Ao avançar ou voltar entre músicas, **NEXT / PREVIOUS** aparece com um feixe elétrico direcional inspirado no PHOENIX 2. O efeito acompanha a navegação e é desativado com a preferência de movimento reduzido.
 - Canais e níveis vazios do Difficulty Zone aparecem com cadeado vermelho e não permitem entrada por clique, toque ou teclado.
 - SERIES ZONE reúne 1ST~ZERO, NX~NXA, FIESTA~FIESTA2, PRIME, PRIME 2, XX, PHOENIX e PHOENIX 2. Escolha a série para acessar suas músicas; voltar segue o caminho músicas → séries → canais principais.
 - Escolha de charts Single, Double e Half Double, quando disponíveis na música.

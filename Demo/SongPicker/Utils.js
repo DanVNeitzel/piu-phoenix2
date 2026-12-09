@@ -994,7 +994,17 @@ async function readSongList() {
   } catch (error) {
     const address = new URL(resources + 'songs.json', location.href).href;
     console.error('Falha ao carregar a biblioteca:', {address,error});
-    holder.textContent = 'Não foi possível carregar a biblioteca. Verifique a conexão e recarregue. Catálogo: ' + address;
+    window.PiuNetwork?.reportFailure(error);
+    const message=document.createElement('p');message.setAttribute('role','alert');
+    message.textContent=window.PiuNetwork?.isOffline()
+      ? 'Sem internet. Reconecte para carregar a biblioteca.'
+      : 'Não foi possível carregar a biblioteca. Verifique a conexão e tente novamente.';
+    const retry=document.createElement('button');retry.type='button';retry.className='btn btn-warning';retry.textContent='Tentar novamente';
+    retry.dataset.networkRetry='true';
+    retry.onclick=async()=>{retry.disabled=true;try{await readSongList();}finally{retry.disabled=false;}};
+    holder.replaceChildren(message,retry);
+    blockSelectSong.classList.add('hide');btnSelectMusic.classList.add('hide');
+    blockSelectChannel.classList.remove('hide');
   }
 }
 

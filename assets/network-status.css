@@ -1,0 +1,9 @@
+#network-status{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:2147483646;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 12px;border:1px solid #eac366;border-radius:6px;background:#211a0cf2;color:#fff1cc;font:12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}
+#network-status[hidden]{display:none!important}
+#network-status button{pointer-events:auto;margin-left:10px;padding:4px 8px;border:1px solid #eac366;border-radius:4px;background:#382c12;color:inherit;font:inherit;cursor:pointer}
+#network-status button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#network-status button[hidden]{display:none}
+/* A loaded song keeps all of its controls; notices do not cover the playfield. */
+body:has(#game-status) #network-status{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:10px;padding:3px 8px}
+
+body.index-gameplay-suspended #network-status,body:has(#online-game-frame) #network-status{display:none}

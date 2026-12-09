@@ -6,6 +6,16 @@
 (function(root){
   'use strict';
   const rows=`
+Sem internet. Alguns recursos estão indisponíveis.|No internet connection. Some features are unavailable.|Sin conexión a internet. Algunas funciones no están disponibles.
+Não foi possível verificar a conexão. Tente novamente.|Unable to verify the connection. Try again.|No se pudo verificar la conexión. Inténtalo de nuevo.
+Conexão restabelecida.|Connection restored.|Conexión restablecida.
+Verificar conexão|Check connection|Verificar conexión
+Sem internet. Reconecte para carregar a biblioteca.|No internet connection. Reconnect to load the library.|Sin conexión a internet. Vuelve a conectarte para cargar la biblioteca.
+Não foi possível carregar a biblioteca. Verifique a conexão e tente novamente.|Unable to load the library. Check your connection and try again.|No se pudo cargar la biblioteca. Comprueba la conexión e inténtalo de nuevo.
+Sem internet. Reconecte e tente carregar esta música novamente.|No internet connection. Reconnect and try loading this song again.|Sin conexión a internet. Vuelve a conectarte e intenta cargar esta canción de nuevo.
+Transição entre músicas|Song transitions|Transición entre canciones
+Seleção de músicas com NEXT e PREVIOUS acompanhados de um feixe elétrico direcional, inspirado na referência do PHOENIX 2.|Song selection with NEXT and PREVIOUS accompanied by a directional electric beam, inspired by the PHOENIX 2 reference.|Selección de canciones con NEXT y PREVIOUS acompañados de un haz eléctrico direccional, inspirado en la referencia de PHOENIX 2.
+O efeito acompanha teclado, setas, clique e toque, sem bloquear a navegação ou aguardar os charts; movimento reduzido desativa a animação.|The effect follows keyboard, arrows, clicks and touch without blocking navigation or waiting for charts; reduced motion disables the animation.|El efecto sigue teclado, flechas, clic y toque sin bloquear la navegación ni esperar los charts; el movimiento reducido desactiva la animación.
 Capturas do README renovadas com a interface atual, incluindo os modos de BGA e a apresentação de novos títulos no desktop e no celular.|README screenshots refreshed with the current interface, including BGA modes and new title presentations on desktop and mobile.|Capturas del README renovadas con la interfaz actual, incluidos los modos BGA y la presentación de nuevos títulos en escritorio y móvil.
 Documentação atualizada|Updated documentation|Documentación actualizada
 README atualizado com os modos BGA, a animação de títulos, o backup criptografado, a Game Shop e as informações atuais de versão, mantendo a identificação das capturas históricas.|README updated with BGA modes, title animations, encrypted backups, Game Shop and current version information, while retaining the identification of historical screenshots.|README actualizado con modos BGA, animaciones de títulos, backups cifrados, Game Shop y la versión actual, manteniendo la identificación de las capturas históricas.

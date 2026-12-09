@@ -70,6 +70,7 @@
   function moveSong(delta) {
     window.PiuArrowFeedback?.flash(delta<0?'arrowSongLeft':'arrowSongRight');
     const links = songLinks(); if (!links.length) return;
+    window.PiuSongTransition?.setDirection(delta);
     links[(activeIndex(links) + delta + links.length) % links.length].click();
   }
   function arrangeEdges() {

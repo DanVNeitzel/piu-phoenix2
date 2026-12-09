@@ -1,7 +1,22 @@
 {
-  "version": "0.8.214",
-  "date": "2026-12-08",
+  "version": "0.8.216",
+  "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Tratamento de perda de conexão",
+      "items": [
+        "Aviso discreto de falta de internet e recuperação sem recarregar a página ou interromper a música.",
+        "Novas buscas online e convites bloqueados sem rede; busca em andamento cancelada ao perder a conexão.",
+        "Biblioteca com nova tentativa na própria tela e áudio com orientação específica quando offline; falhas de requisição verificam a conexão sem assumir que erros do servidor são falta de internet."
+      ]
+    },
+    {
+      "category": "Transição entre músicas",
+      "items": [
+        "Seleção de músicas com NEXT e PREVIOUS acompanhados de um feixe elétrico direcional, inspirado na referência do PHOENIX 2.",
+        "O efeito acompanha teclado, setas, clique e toque, sem bloquear a navegação ou aguardar os charts; movimento reduzido desativa a animação."
+      ]
+    },
     {
       "category": "Documentação atualizada",
       "items": [
