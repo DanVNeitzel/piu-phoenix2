@@ -6,6 +6,25 @@
 (function(root){
   'use strict';
   const rows=`
+Músicas com falha|Failed songs|Canciones con errores
+Download concluído: 1 música baixada.|Download complete: 1 song downloaded.|Descarga completada: 1 canción descargada.
+Tentar novamente as músicas com falha|Retry failed songs|Reintentar canciones con errores
+Download concluído: {0} músicas baixadas.|Download complete: {0} songs downloaded.|Descarga completada: {0} canciones descargadas.
+Download finalizado: {0} músicas baixadas e {1} com falha. Consulte a lista e tente novamente as músicas com falha.|Download finished: {0} songs downloaded and {1} failed. Check the list and retry the failed songs.|Descarga finalizada: {0} canciones descargadas y {1} con errores. Consulta la lista y reintenta las canciones con errores.
+chart inválido|invalid chart|chart no válido
+áudio não informado|audio not specified|audio no especificado
+1. Baixe a interface|1. Download the interface|1. Descarga la interfaz
+Baixe a interface para liberar os downloads de músicas e canais.|Download the interface to enable song and channel downloads.|Descarga la interfaz para habilitar las descargas de canciones y canales.
+Baixe a interface antes de baixar músicas ou canais.|Download the interface before downloading songs or channels.|Descarga la interfaz antes de descargar canciones o canales.
+Baixar interface|Download interface|Descargar interfaz
+Interface baixada|Interface downloaded|Interfaz descargada
+Baixando interface…|Downloading interface…|Descargando interfaz…
+Download da interface cancelado. Tente novamente.|Interface download canceled. Try again.|Descarga de la interfaz cancelada. Inténtalo de nuevo.
+Selecionar todas|Select all|Seleccionar todas
+Remover selecionadas|Remove selected|Eliminar seleccionadas
+{0} selecionadas|{0} selected|{0} seleccionadas
+{0} downloads removidos. Seus recordes foram mantidos.|{0} downloads removed. Your records were kept.|{0} descargas eliminadas. Tus récords se han conservado.
+Removendo downloads…|Removing downloads…|Eliminando descargas…
 Não foi possível carregar os recursos gráficos (HTTP {0}).|Unable to load graphics resources (HTTP {0}).|No se pudieron cargar los recursos gráficos (HTTP {0}).
 Um arquivo de recursos gráficos está inválido. Tente novamente.|A graphics resource file is invalid. Try again.|Un archivo de recursos gráficos no es válido. Inténtalo de nuevo.
 Dispensar aviso de conexão|Dismiss connection notice|Descartar aviso de conexión

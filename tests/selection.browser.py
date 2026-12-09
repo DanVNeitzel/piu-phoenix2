@@ -2411,10 +2411,11 @@ class SelectionBrowserTests(unittest.TestCase):
         self.assertFalse(self.errors)
 
     def test_coop_noteskin_white_borders_gray_receptors_and_vanish(self):
-        ssc='''#TITLE:CO-OP;\n#MUSIC:Test0.wav;\n#BPMS:0=120;\n#OFFSET:0;
-          #NOTEDATA:;\n#STEPSTYPE:pump-double;\n#METER:18;\n#DESCRIPTION:Team;\n#DIFFICULTY:Edit;
-          #NOTES:\nXY00000000\nxy00000000\n3300000000\n;'''
-        for vanish in [False,True]:
+        for owners,vanish in [('XY',False),('XYZ',False),('XYZ1',False),('XY',True)]:
+            holds=owners.translate(str.maketrans('XYZ1','xyz2'))
+            ssc='#TITLE:CO-OP;\n#MUSIC:Test0.wav;\n#BPMS:0=120;\n#OFFSET:0;\n'+\
+                '#NOTEDATA:;\n#STEPSTYPE:pump-double;\n#METER:18;\n#DESCRIPTION:Team;\n#DIFFICULTY:Edit;\n#NOTES:\n'+\
+                owners.ljust(10,'0')+'\n'+holds.ljust(10,'0')+'\n'+('3'*len(owners)).ljust(10,'0')+'\n;'
             self.open_frozen_stage('pump-double',False,{'sscContent':ssc,'noteskin':'PRIME','vanish':vanish})
             self.page.wait_for_function("engine.stage._playerStages[0]._steps.stepList[0].object.material.map.image?.complete")
             self.page.wait_for_function("engine.stage._playerStages[0].padReceptors['0']._receptor.material.uniforms.textureReceptor.value.image?.complete")
@@ -2438,14 +2439,26 @@ class SelectionBrowserTests(unittest.TestCase):
                 }
                 return {white,red,blue,colored};
               }
-              return {skin:stage._noteskin,configured:config.noteskin,red:sample(taps[0].object),blue:sample(taps[1].object),
+              const shader={uniforms:{},vertexShader:'void main() {}',fragmentShader:`#include <map_fragment>
+                #include <alphamap_fragment>`};
+              taps[0].object.material.onBeforeCompile(shader,renderer);
+              return {skin:stage._noteskin,configured:config.noteskin,owners:taps.map(note=>note.player),
+                colors:taps.map(note=>note.object.material.color.getHexString()),
+                motion:shader.uniforms.phoenixArrowTime===stage._resourceManager.phoenixArrowClock('dl'),
+                capColors:stage._steps.stepList.filter(step=>step instanceof StepHold).map(step=>step._holdCap.material.color.getHexString()),
+                red:sample(taps[0].object),blue:sample(taps[1].object),
                 receptor:sample(stage.padReceptors['0']._receptor,true)};
             }""")
-            self.assertEqual(actual['skin'],'FIESTA')
-            self.assertEqual(actual['configured'],'FIESTA')
-            self.assertGreater(actual['red']['white'],100)
+            self.assertEqual(actual['skin'],'PHOENIX2')
+            self.assertEqual(actual['configured'],'PHOENIX2')
+            self.assertEqual(actual['owners'],list(range(1,len(owners)+1)))
+            self.assertEqual(actual['colors'],['ff3030','00bfff','ffe230','35ed65'][:len(owners)])
+            self.assertEqual(actual['capColors'],actual['colors'])
+            self.assertTrue(actual['motion'])
+            # PHOENIX 2 has a thinner chrome outline than the old FIESTA atlas.
+            self.assertGreater(actual['red']['white'],50)
             self.assertGreater(actual['red']['red'],100)
-            self.assertGreater(actual['blue']['white'],100)
+            self.assertGreater(actual['blue']['white'],50)
             self.assertGreater(actual['blue']['blue'],100)
             self.assertGreater(actual['receptor']['white'],100)
             self.assertEqual(actual['receptor']['colored'],0)

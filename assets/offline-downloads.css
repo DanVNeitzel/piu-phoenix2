@@ -13,6 +13,17 @@
 #offline-list{max-height:300px;overflow:auto}
 .offline-saved-song{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #43593c;font:13px/1.5 system-ui}
 .offline-saved-song span{min-width:0;overflow-wrap:anywhere}
+.offline-saved-song label{display:flex;align-items:center;gap:10px;min-width:0;margin:0;cursor:pointer}
+.offline-saved-song input{flex:0 0 auto;width:18px;height:18px;accent-color:#a8dc51}
+.offline-removal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 0}
+.offline-removal-actions button{margin:0!important}
+.offline-interface-step{padding:12px 0 16px}
+#offline-channel-picker:disabled{opacity:.55}
 .offline-saved-song button{flex:0 0 auto;margin:0!important}
 #offline-downloads .offline-help{margin-top:14px;font:12px/1.5 system-ui;color:#c2c9bb}
 .offline-song-badge{position:absolute;right:4px;top:4px;z-index:4;padding:3px 5px;border:1px solid #c7f078;background:#182b12ed;color:#dfff9c;font:700 9px/1 system-ui;pointer-events:none}
+#offline-failures{border:1px solid #b68038;border-radius:6px;padding:10px;margin:12px 0;color:#ffe0a6}
+#offline-failures summary{cursor:pointer}
+#offline-failure-list{max-height:230px;overflow:auto;padding-left:20px;font:13px/1.5 system-ui}
+#offline-failure-list li{padding:6px 0;overflow-wrap:anywhere}
+#offline-retry-failed{max-width:100%;white-space:normal}

@@ -45,7 +45,7 @@
       const owner=row.profileId??row.config?.profileId;
       // Untagged records from earlier builds belong only to their existing namespace.
       return owner===undefined||owner===id;
-    });
+    }).map(row=>root.LocalRecords?.withCurrentPlate(row)??row);
   }
   function appendHistory(entry,id=entry.profileId??entry.config?.profileId??current().id){
     if(!get(id))throw new Error('Perfil da partida não encontrado.');

@@ -20,7 +20,7 @@
     const key=storageKey(profileId),data=root.PiuLocalData;
     const records=data.readJSON(key,[],Array.isArray);
     if(!records.every(valid))data.report(key);
-    return records.filter(valid);
+    return records.filter(valid).map(withCurrentPlate);
   }
   root.PiuLocalData.register(key=>/^piu_single_records_v1(?::player:[a-zA-Z0-9-]+)?$/.test(key),
     rows=>Array.isArray(rows)&&rows.length<=10000&&rows.every(valid),
@@ -31,7 +31,8 @@
       throw new Error('Arquivo de recordes inválido.');
     }
     const records = new Map(read().map(r => [key(r), r]));
-    for (const r of incoming) {
+    for (const source of incoming) {
+      const r = withCurrentPlate(source);
       if (r.autoplay === true || r.config?.autoplay === true || isBroken(r) || r.passed === false) continue;
       const previous = records.get(key(r));
       if (!previous || r.score > previous.score) records.set(key(r), r);
@@ -60,8 +61,8 @@
   function judgments(perf) { return ['p','gr','go','b','m'].reduce((sum,name) => sum + (Number(perf[name]) || 0), 0); }
   function plate(perf) {
     if (isBroken(perf) || judgments(perf) === 0) return '';
-    if (perf.gr === 0 && perf.go === 0 && perf.b === 0 && perf.m === 0) return 'UG';
-    if (perf.go === 0 && perf.b === 0 && perf.m === 0) return 'PG';
+    if (perf.gr === 0 && perf.go === 0 && perf.b === 0 && perf.m === 0) return 'PG';
+    if (perf.go === 0 && perf.b === 0 && perf.m === 0) return 'UG';
     if (perf.b === 0 && perf.m === 0) return 'EG';
     if (perf.m === 0) return 'SG';
     return perf.m <= 5 ? 'MG' : perf.m <= 10 ? 'TG' : perf.m <= 20 ? 'FG' : 'RG';
@@ -70,6 +71,19 @@
     const points = score(perf), broken = isBroken(perf);
     return {score:points, grade:grade(points), combo:perf.maxCombo, plate:plate(perf), broken,
       passed:judgments(perf) > 0 && !broken};
+  }
+  // Only reclassify legacy plates when every judgment count is available.
+  function withCurrentPlate(record) {
+    const names = ['p','gr','go','b','m'];
+    const aliases = ['perfects','greats','goods','bads','misses'];
+    const count = value => (typeof value === 'number' || typeof value === 'string' && /^\d+$/.test(value)) &&
+      Number.isSafeInteger(Number(value)) && Number(value) >= 0;
+    const counts = [names.map(name => record.performance?.[name]), aliases.map(name => record[name])]
+      .find(values => values.every(count));
+    if (!counts) return record;
+    const perf = Object.fromEntries(names.map((name,i) => [name,Number(counts[i])]));
+    const current = plate({...perf,broken:isBroken(record) || record.passed === false});
+    return current === record.plate ? record : {...record,plate:current};
   }
   function best(chart) {
     const record = read().find(record => key(record) === key(chart) && !isBroken(record) && record.passed !== false);
@@ -102,5 +116,5 @@
     return root.PiuTitles?.badge(total) || null;
   }
   function ratings(records){return Object.fromEntries(['single','double','total'].map(mode=>[mode,ability(records,mode)]));}
-  root.LocalRecords = { read, merge, score, grade, key, isBroken, judgments, plate, evaluate, best, ability, abilityPoints, abilityRank, ratings };
+  root.LocalRecords = { read, merge, score, grade, key, isBroken, judgments, plate, evaluate, withCurrentPlate, best, ability, abilityPoints, abilityRank, ratings };
 })(globalThis);

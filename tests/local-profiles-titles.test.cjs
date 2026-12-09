@@ -10,6 +10,46 @@ function app(){
   return ctx;
 }
 const record=(chart,level=10,other={})=>({ssc:'song.ssc',chart,title:'Song',type:'pump-single',level:String(level),score:1000000,combo:100,grade:'SSS+',date:'2026-12-01T10:00:00Z',...other});
+test('PG requires only Perfects; UG accepts Perfects and Greats, with other plates unchanged',()=>{
+  const {LocalRecords:r}=app();
+  const perfect={p:100,gr:0,go:0,b:0,m:0,maxCombo:100};
+  for(const [changes,expected] of [
+    [{},'PG'],[{p:90,gr:10},'UG'],[{p:0,gr:100},'UG'],[{go:1},'EG'],
+    [{b:1},'SG'],[{m:1},'MG'],[{m:6},'TG'],[{m:11},'FG'],[{m:21},'RG'],
+    [{p:0,maxCombo:0},''],[{broken:true},'']
+  ]){
+    const perf={...perfect,...changes};
+    assert.equal(r.plate(perf),expected);
+    assert.equal(r.evaluate(perf).plate,expected);
+  }
+});
+test('legacy records and history reclassify known judgments without changing stored data or incomplete rows',()=>{
+  const {PiuProfiles:p,LocalRecords:r,localStorage:s}=app();
+  const perfect={p:100,gr:0,go:0,b:0,m:0};
+  const rows=[record(0,10,{plate:'UG',performance:perfect}),
+    record(1,10,{plate:'PG',performance:{...perfect,p:90,gr:10}}),
+    record(2,10,{plate:'UG'}),record(3,10,{plate:'PG',performance:{p:100}})];
+  const raw=JSON.stringify(rows);s.setItem('piu_single_records_v1',raw);
+  assert.equal(JSON.stringify(r.read().map(row=>row.plate)),JSON.stringify(['PG','UG','UG','PG']));
+  assert.equal(r.best(rows[0]).plate,'PG');assert.equal(s.getItem('piu_single_records_v1'),raw);
+  const history=JSON.stringify([
+    {title:'Perfect',plate:'UG',perfects:100,greats:0,goods:0,bads:0,misses:0},
+    {title:'Great',plate:'PG',perfects:'90',greats:'10',goods:'0',bads:'0',misses:'0'},
+    {title:'Unknown',plate:'UG',perfects:100,greats:0,goods:null,bads:0,misses:0},
+    {title:'Foreign',profileId:'other',plate:'UG',performance:perfect}
+  ]);s.setItem('piu_history',history);
+  assert.equal(JSON.stringify(p.readHistory().map(row=>row.plate)),JSON.stringify(['PG','UG','UG']));
+  assert.equal(s.getItem('piu_history'),history);
+  assert.equal(r.withCurrentPlate({...rows[0],passed:false}).plate,'');
+  assert.equal(r.withCurrentPlate({...rows[0],performance:{...perfect,m:-1}}).plate,'UG');
+});
+test('imported records persist corrected plates without mutating their source',()=>{
+  const {LocalRecords:r,localStorage:s}=app();
+  const source=record(0,10,{plate:'UG',performance:{p:100,gr:0,go:0,b:0,m:0}});
+  r.merge([source]);
+  assert.equal(source.plate,'UG');
+  assert.equal(JSON.parse(s.getItem('piu_single_records_v1'))[0].plate,'PG');
+});
 test('PIUWeb has no Pumbility or titles, including legacy grants, while created players progress',()=>{
   const {PiuProfiles:p,LocalRecords:r,PiuTitles:t,localStorage:s}=app();
   r.merge(Array.from({length:50},(_,i)=>record(i,28)));s.setItem('last_playCount','100');

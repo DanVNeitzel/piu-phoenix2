@@ -79,6 +79,7 @@ class StepHold extends GameObject {
         this._object.add(this._holdExtensible.object) ;
         this._holdCap=this._resourceManager.constructHoldCap(this._stepNote.kind,noteskin);
         if(this._holdCap){
+            if(this._stepNote.player)PiuCoop.tint(this._holdCap,this._stepNote.player);
             this._holdCap.position.x=this._stepNote.object.position.x;
             this._holdCap.position.z=this.holdZDepth+.00001;
             this._capAnimation=this._resourceManager.getHoldExtensibleTexture(this._stepNote.kind,noteskin);

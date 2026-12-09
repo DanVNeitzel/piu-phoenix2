@@ -2,11 +2,15 @@
 (function(root){
   'use strict';
   const base=new URL('../../',document.currentScript.src),prefix='piu-offline:'+encodeURIComponent(base.pathname)+':';
+  const loadedVersion=new URL(document.currentScript.src).searchParams.get('v');
   const marker=new URL('__offline__/record',base).href;
   const supported=isSecureContext&&'serviceWorker' in navigator&&'caches' in root;
-  let records=[],manifest=null,preparing=null,operation=null,ready=false,filtered=false,catalogue=null;
+  let records=[],manifest=null,preparing=null,preparationController=null,operation=null,removing=false,ready=false,readyVersion=loadedVersion,filtered=false,catalogue=null;
+  let lastReport=null;
   const fallbackLibraries=new Set();
   const availableSkins=new Set(['PHOENIX2','FIESTA']);
+  const availableSongs=new Set();
+  let changeTimer=null,workerNotifyTimer=null,refreshTimer=null;
   const absolute=value=>new URL(value,base).href;
   async function fetchComplete(address,options={}){
     const controller=new AbortController(),parent=options.signal;
@@ -24,7 +28,20 @@
       throw error;
     }finally{clearTimeout(timeout);parent?.removeEventListener('abort',abort);}
   }
-  const emit=()=>root.dispatchEvent(new CustomEvent('piu:downloadschange'));
+  function emit(immediate=false){
+    if(operation&&!immediate){
+      if(changeTimer===null)changeTimer=setTimeout(()=>{changeTimer=null;root.dispatchEvent(new CustomEvent('piu:downloadschange'));},500);
+      return;
+    }
+    clearTimeout(changeTimer);changeTimer=null;
+    root.dispatchEvent(new CustomEvent('piu:downloadschange'));
+  }
+  function announceDownloads(){
+    emit();
+    if(workerNotifyTimer===null)workerNotifyTimer=setTimeout(()=>{
+      workerNotifyTimer=null;void notifyWorker(false).catch(error=>console.warn('Não foi possível atualizar a lista de downloads:',error));
+    },500);
+  }
   const chartURL=(entry,library)=>{
     const file=entry?.children?.find(item=>/\.ssc$/i.test(item.name));
     return file?new URL(file.path.split('/').map(encodeURIComponent).join('/'),library).href:null;
@@ -53,17 +70,24 @@
         return {...record,cacheName:name};
       }catch(_){return null;}
     }));
-    records=entries.filter(Boolean);emit();return records;
+    records=entries.filter(Boolean);
+    availableSongs.clear();records.forEach(record=>availableSongs.add(record.library+'\n'+record.chart));
+    emit();return records;
   }
   async function init(){
     await refresh();
-    const names=supported?await caches.keys():[];
-    ready=(await Promise.all(names.filter(name=>name.startsWith(prefix+'shell:')).map(async name=>!!await (await caches.open(name)).match(absolute('offline-manifest.json'))))).some(Boolean);emit();
+    ready=!!await preparedManifest();emit();
+  }
+  async function preparedManifest(){
+    if(!supported||!readyVersion||!await caches.has(prefix+'shell:'+readyVersion))return null;
+    const response=await (await caches.open(prefix+'shell:'+readyVersion)).match(absolute('offline-manifest.json'));
+    if(!response)return null;
+    const data=await response.json();return data.version===readyVersion?data:null;
   }
   const initialized=init().catch(()=>{});
-  async function getManifest(force=false){
+  async function getManifest(force=false,signal=operation?.signal){
     if(manifest&&!force)return manifest;
-    const response=await fetchComplete(absolute('offline-manifest.json'),{cache:'no-cache',signal:operation?.signal});
+    const response=await fetchComplete(absolute('offline-manifest.json'),{cache:'no-cache',signal});
     if(!response.ok)throw new Error('Não foi possível consultar os arquivos offline. Tente novamente.');
     manifest=await response.json();return manifest;
   }
@@ -76,8 +100,11 @@
   async function prepare(){
     if(!supported)throw new Error('Downloads offline exigem HTTPS ou localhost e um navegador com suporte a armazenamento offline.');
     if(preparing)return preparing;
+    if(operation||removing)throw new Error('Já existe um download em andamento.');
+    const controller=preparationController=new AbortController();
     preparing=(async()=>{
-      const data=await getManifest(true);
+      await initialized;
+      const data=await getManifest(true,controller.signal);
       const existing=await (await caches.open(prefix+'shell:'+data.version)).match(absolute('offline-manifest.json'));
       const registration=await navigator.serviceWorker.register(absolute('sw.js?v='+data.version),{scope:base.pathname,updateViaCache:'none'});
       if(!existing){
@@ -99,9 +126,14 @@
       if(!await (await caches.open(prefix+'shell:'+data.version)).match(absolute('offline-manifest.json')))throw new Error('A preparação offline não foi concluída. Tente novamente.');
       // First installation takes control without reloading or interrupting playback.
       await navigator.serviceWorker.ready;
-      ready=true;emit();
+      controller.signal.throwIfAborted();
+      readyVersion=data.version;ready=true;emit();
       return data;
-    })().finally(()=>{preparing=null;});
+    })().catch(error=>{
+      if(controller.signal.aborted)throw new Error('Download da interface cancelado. Tente novamente.');
+      throw error;
+    }).finally(()=>{preparing=null;preparationController=null;emit();});
+    emit();
     return preparing;
   }
   async function fetchCatalogue(address,options){
@@ -118,11 +150,11 @@
     for(const stage of copy.children?.[0]?.children||[])stage.children=(stage.children||[]).filter(entry=>available.has(chartURL(entry,library)));
     return copy;
   }
-  function has(entry,library){return records.some(record=>record.library===library&&record.chart===chartURL(entry,library));}
+  function has(entry,library){return availableSongs.has(library+'\n'+chartURL(entry,library));}
   async function notifyWorker(rescan=true){
     if(!supported)return;
     const registration=await navigator.serviceWorker.getRegistration(base.href);
-    for(const worker of [registration?.active,registration?.waiting])worker?.postMessage({type:'piu:downloads-changed'});
+    for(const worker of [registration?.active,registration?.waiting])worker?.postMessage({type:'piu:downloads-changed',refreshOnly:!rescan});
     if(rescan)await refresh();else emit();
   }
   async function saveCatalogue(library,signal){
@@ -133,6 +165,7 @@
     if(!Array.isArray(data.children?.[0]?.children))throw new Error('Catálogo da biblioteca inválido.');
     const name=prefix+'library:'+encodeURIComponent(library);
     await (await caches.open(name)).put(new URL('songs.json',library),response);
+    return data;
   }
   async function ensureSkin(data,skin,signal){
     if(['PHOENIX2','FIESTA'].includes(skin))return null;
@@ -151,7 +184,7 @@
       availableSkins.add(skin);return name;
     }catch(error){await caches.delete(name);throw error;}
   }
-  async function storeSong(entry,library,skin,skinCache,signal){
+  async function storeSong(entry,library,skin,skinCache,signal,forceReload=false){
     const chart=chartURL(entry,library);if(!chart||has(entry,library))return;
     const name=prefix+'song:'+crypto.randomUUID(),cache=await caches.open(name),files=[];
     const urls=new Map(),omittedImages=[];
@@ -166,7 +199,7 @@
       const filename=decodeURIComponent(new URL(address).pathname.split('/').pop());
       const reason=detail||(response?(response.status===200?'resposta inválida':'HTTP '+response.status):'falha de conexão');
       const error=new Error('Não foi possível baixar "'+entry.name+'": '+filename+' ('+reason+'). Tente novamente.');
-      error.cause=cause;return error;
+      error.cause=cause;error.networkFailure=!!cause;error.downloadFile=true;error.status=response?.status||null;error.url=address;error.file=filename;return error;
     }
     async function fileResponse(address){
       for(let attempt=0;attempt<3;attempt++){
@@ -178,7 +211,7 @@
         signal.throwIfAborted();
         let response;
         try{
-          response=await fetchComplete(address,{cache:'reload',signal,mode:'cors',credentials:'omit'});
+          response=await fetchComplete(address,{cache:attempt||forceReload?'reload':'default',signal,mode:'cors',credentials:'omit'});
         }catch(error){
           if(signal.aborted||error.name==='QuotaExceededError')throw error;
           if(attempt===2)throw failure(address,null,error);
@@ -192,7 +225,7 @@
     try{
       // Read metadata first: MUSIC and BANNER can exist without catalogue entries.
       const response=await fileResponse(chart);
-      const text=await response.text();if(!/#NOTES\s*:/i.test(text))throw new Error('O arquivo da música não contém um chart válido.');
+      const text=await response.text();if(!/#NOTES\s*:/i.test(text))throw failure(chart,null,null,'chart inválido');
       for(const key of ['MUSIC','BANNER','BACKGROUND']){
         const value=text.match(new RegExp('#'+key+'\\s*:\\s*([^;]+);','i'))?.[1]?.trim();
         if(!value)continue;
@@ -202,11 +235,14 @@
           // Old SSC headers can still name PNGs replaced by WebP in the catalogue.
           const stem=name=>name.replace(/\.[^.]+$/,'').toLowerCase();
           const published=images.find(file=>stem(file.name)===stem(value.split(/[\\/]/).pop()));
-          add(published?encoded(published.path):new URL(encoded(value),new URL('.',chart)).href);
+          const address=new URL(encoded(value),new URL('.',chart)).href;
+          if(published)add(encoded(published.path));
+          else if(!images.length)add(address);
+          else omittedImages.push(address); // Published artwork already supplies the picker and background.
         }
       }
       urls.delete(chart);
-      if(![...urls.values()].some(Boolean))throw new Error('A música não possui áudio para download.');
+      if(![...urls.values()].some(Boolean))throw failure(chart,null,null,'áudio não informado');
       const chartResponse=new Response(text,{headers:{'Content-Type':'text/plain;charset=utf-8'}});
       await cache.put(chart,chartResponse);files.push({url:chart,bytes:new TextEncoder().encode(text).length});
       for(const [address,required] of urls){
@@ -226,47 +262,96 @@
       const record={schema:1,title:entry.name,entry,library,chart,skin,skinCache,files,omittedImages,bytes:files.reduce((total,file)=>total+file.bytes,0),date:new Date().toISOString()};
       // The completion marker is written last. Failed downloads never get a badge.
       await cache.put(marker,new Response(JSON.stringify(record),{headers:{'Content-Type':'application/json'}}));
-      records.push({...record,cacheName:name});
+      const completed={...record,cacheName:name};records.push(completed);
+      availableSongs.add(library+'\n'+chart);
+      return completed;
     }catch(error){await caches.delete(name);throw error;}
   }
-  async function download(entries,library){
-    if(operation)throw new Error('Já existe um download em andamento.');
+  async function download(entries,library,{forceReload=false}={}){
+    if(operation||preparing||removing)throw new Error('Já existe um download em andamento.');
+    await initialized;
+    const data=await preparedManifest();
+    if(!data){ready=false;emit();throw new Error('Baixe a interface antes de baixar músicas ou canais.');}
     if(navigator.onLine===false)throw new Error('Conecte-se à internet para baixar músicas.');
-    const controller=operation=new AbortController();emit();
+    const controller=operation=new AbortController();let firstFailure=null;
+    const report=lastReport={library,downloaded:0,processed:0,total:0,failed:[],finished:false};emit(true);
     try{
-      const data=await prepare();controller.signal.throwIfAborted();
       await refresh();
       const unique=new Map(entries.map(entry=>[chartURL(entry,library),entry]));unique.delete(null);
-      const songs=[...unique.values()].filter(entry=>!has(entry,library));
+      let songs=[...unique.values()].filter(entry=>!has(entry,library));
+      report.total=songs.length;
+      if(!songs.length){report.finished=true;return 0;}
       const space=await navigator.storage?.estimate?.();
       if(space?.quota&&space.quota-space.usage<5*1048576)throw Object.assign(new Error('Espaço insuficiente.'),{name:'QuotaExceededError'});
-      await saveCatalogue(library,controller.signal);
+      const freshCatalogue=await saveCatalogue(library,controller.signal),freshEntries=new Map();
+      for(const stage of freshCatalogue.children[0].children)for(const entry of stage.children||[]){
+        const chart=chartURL(entry,library);if(chart)freshEntries.set(chart,entry);
+      }
+      songs=songs.map(entry=>freshEntries.get(chartURL(entry,library))||entry);
       const skin=root.PiuGameSettings?.read().skin||'PHOENIX2';
       const skinCache=songs.length?await ensureSkin(data,skin,controller.signal):null;
-      for(let index=0;index<songs.length;index++){
-        progress('Baixando: '+songs[index].name,index,songs.length);
-        await storeSong(songs[index],library,skin,skinCache,controller.signal);
-        await notifyWorker(false);
-        progress('Baixando músicas…',index+1,songs.length);
-      }
+      const registration=await navigator.serviceWorker.getRegistration(base.href);
+      const workers=[registration?.active,registration?.waiting].filter(Boolean);
+      workers.forEach(worker=>worker.postMessage({type:'piu:downloads-changed',silent:true}));
+      let next=0;
+      progress('Baixando músicas…',0,songs.length);
+      // Three complete songs at a time bound memory and connection use.
+      // Drain all workers before returning so cancellation cannot leave late writes.
+      await Promise.allSettled(Array.from({length:Math.min(3,songs.length)},async()=>{
+        while(next<songs.length&&!controller.signal.aborted){
+          const entry=songs[next++];
+          try{
+            const stored=await storeSong(entry,library,skin,skinCache,controller.signal,forceReload);
+            if(stored)workers.forEach(worker=>worker.postMessage({type:'piu:downloads-changed',silent:true,added:{cacheName:stored.cacheName,files:stored.files}}));
+            report.downloaded++;report.processed++;
+          }catch(error){
+            if(controller.signal.aborted)break;
+            if(error.downloadFile){
+              report.failed.push({entry,chart:chartURL(entry,library),title:entry.name,message:error.message,file:error.file,url:error.url,status:error.status});
+              report.processed++;
+            }
+            // Missing/corrupt song files are isolated. Cancellation, storage
+            // failures and a lost network still stop the batch safely.
+            const unavailable=navigator.onLine===false||(error.networkFailure&&await root.PiuNetwork?.check()===false);
+            if(!error.downloadFile||unavailable||error.status===429){
+              firstFailure=error;controller.abort(error);break;
+            }
+          }
+          progress('Baixando músicas…',report.processed,songs.length);announceDownloads();
+        }
+      }));
+      if(firstFailure)throw firstFailure;
+      controller.signal.throwIfAborted();
+      report.finished=true;
       // Ask for persistence after the user explicitly requested downloads.
       try{await navigator.storage?.persist?.();}catch(_){}
-      return songs.length;
+      return report.downloaded;
     }catch(error){
       if(error.name==='QuotaExceededError')throw new Error('Espaço insuficiente. Remova downloads e tente novamente. As músicas concluídas foram mantidas.');
-      if(controller.signal.aborted||error.name==='AbortError')throw new Error('Download cancelado. As músicas concluídas foram mantidas.');
+      if(!firstFailure&&(controller.signal.aborted||error.name==='AbortError'))throw new Error('Download cancelado. As músicas concluídas foram mantidas.');
       root.PiuNetwork?.reportFailure(error);throw error;
-    }finally{operation=null;await notifyWorker();emit();}
-  }
-  async function remove(record){
-    if(operation)throw new Error('Aguarde ou cancele o download antes de remover músicas.');
-    if(!record.cacheName?.startsWith(prefix+'song:'))return;
-    await caches.delete(record.cacheName);await notifyWorker();
-    for(const name of (await caches.keys()).filter(name=>name.startsWith(prefix+'skin:'))){
-      if(!records.some(item=>item.skinCache===name))await caches.delete(name);
+    }finally{
+      clearTimeout(workerNotifyTimer);workerNotifyTimer=null;
+      try{await notifyWorker();}finally{operation=null;emit(true);}
     }
-    await notifyWorker();
   }
+  async function removeMany(selected){
+    if(operation||preparing||removing)throw new Error('Aguarde ou cancele o download antes de remover músicas.');
+    const current=new Set(records.map(record=>record.cacheName));
+    const names=new Set(selected.map(record=>record.cacheName).filter(name=>name?.startsWith(prefix+'song:')&&current.has(name)));
+    removing=true;emit();let removed=0;
+    try{
+      for(const name of names)if(await caches.delete(name))removed++;
+      await refresh();
+      for(const name of (await caches.keys()).filter(name=>name.startsWith(prefix+'skin:'))){
+        if(!records.some(item=>item.skinCache===name))await caches.delete(name);
+      }
+      return removed;
+    }finally{
+      try{await notifyWorker();}finally{removing=false;emit();}
+    }
+  }
+  async function remove(record){return removeMany([record]);}
   async function storage(){
     const estimate=await navigator.storage?.estimate?.();
     return {downloads:records.reduce((sum,item)=>sum+item.bytes,0),...estimate};
@@ -282,17 +367,23 @@
       registration.waiting.postMessage({type:'piu:activate-offline-update'});
     });
   }
-  root.PiuOffline={supported,initialized,prepare,download,remove,storage,has,chartURL,fetchCatalogue,filterCatalogue,resolveSkin,activateUpdate,getManifest,
+  root.PiuOffline={supported,initialized,prepare,download,remove,removeMany,storage,has,chartURL,fetchCatalogue,filterCatalogue,resolveSkin,activateUpdate,getManifest,
+    lastDownloadReport:()=>lastReport?{...lastReport,failed:lastReport.failed.map(item=>({...item}))}:null,
     catalogue:()=>catalogue,
-    list:()=>records.slice(),isReady:()=>ready,isBusy:()=>!!operation,isFiltered:()=>filtered,isOffline:offline,onlyDownloaded,
+    list:()=>records.slice(),isReady:()=>ready,isBusy:()=>!!operation||!!preparing||removing,canCancel:()=>!!operation||!!preparing,isFiltered:()=>filtered,isOffline:offline,onlyDownloaded,
     cancel(){
       operation?.abort();
+      preparationController?.abort();
       if(preparing&&supported)void navigator.serviceWorker.getRegistration(base.href).then(registration=>{
         for(const worker of [registration?.installing,registration?.active])worker?.postMessage({type:'piu:cancel-shell'});
       });
     },setOnlyDownloaded(value){try{localStorage.setItem('piu_offline_only',String(value));}catch(_){}}};
   if(supported){
     root.addEventListener('online',()=>{fallbackLibraries.clear();emit();});
-    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='piu:refresh-downloads')void refresh();});
+    navigator.serviceWorker.addEventListener('message',event=>{
+      // This tab maintains its in-flight records and validates once at the end.
+      if(event.data?.type!=='piu:refresh-downloads'||operation)return;
+      if(refreshTimer===null)refreshTimer=setTimeout(()=>{refreshTimer=null;if(!operation)void refresh();},500);
+    });
   }
 })(globalThis);
