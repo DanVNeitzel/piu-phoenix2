@@ -19,6 +19,8 @@ Se um áudio ou chart estiver ausente ou inválido, a fila continua com as outra
 
 ## Atualizações e manutenção
 
+A interface carrega do seu próprio cache antes da indexação das músicas: imagens, animações e sons compartilhados não aguardam a leitura da biblioteca inteira. O índice de mídia usa até 12 leituras simultâneas e é reaproveitado enquanto o Service Worker estiver ativo. A verificação dos downloads também limita as leituras simultâneas, mantendo a conferência dos arquivos completos. Quando o navegador informa que está sem conexão, páginas e catálogo salvos são abertos diretamente do cache. Para receber essas melhorias, atualize a interface com internet; as músicas já baixadas são preservadas.
+
 O Service Worker `sw.js` tem escopo relativo à instalação, incluindo hospedagens em subdiretórios. Cada versão mantém sua interface em um cache separado dos downloads e dos dados dos jogadores. Uma instalação incompleta é descartada. A versão seguinte aguarda o fechamento das abas; o botão existente de atualização/reinício também pode ativá-la explicitamente. A interface anterior é preservada durante a transição.
 
 Depois de alterar a versão e os arquivos da aplicação, execute:

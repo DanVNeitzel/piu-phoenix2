@@ -1,7 +1,15 @@
 {
-  "version": "0.8.226",
+  "version": "0.8.227",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Carregamento offline mais fluido",
+      "items": [
+        "Tela inicial, imagens, efeitos e sons da interface carregam do cache sem aguardar a indexação das músicas baixadas.",
+        "Leitura dos caches de músicas em até 12 operações simultâneas, com índice reaproveitado pelo service worker e verificação dos downloads sem sobrecarregar o armazenamento.",
+        "Sem conexão, navegação e catálogo salvos são atendidos diretamente pelo cache, incluindo recarregamentos e trechos de áudio."
+      ]
+    },
     {
       "category": "Critérios dos plates PG e UG corrigidos",
       "items": [
