@@ -6,6 +6,10 @@
 (function(root){
   'use strict';
   const rows=`
+Não foi possível baixar "{0}": {1} ({2}). Tente novamente.|Unable to download "{0}": {1} ({2}). Try again.|No se pudo descargar "{0}": {1} ({2}). Inténtalo de nuevo.
+falha de conexão|connection failure|fallo de conexión
+resposta inválida|invalid response|respuesta no válida
+arquivo vazio|empty file|archivo vacío
 Downloads offline|Offline downloads|Descargas sin conexión
 Baixe os canais que deseja jogar sem internet. Músicas repetidas entre canais são baixadas uma só vez.|Download the channels you want to play without internet. Songs shared by multiple channels are downloaded only once.|Descarga los canales que quieras jugar sin internet. Las canciones compartidas entre canales se descargan una sola vez.
 Escolha os canais|Choose channels|Elige los canales
