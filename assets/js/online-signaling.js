@@ -17,7 +17,7 @@
         const response=await fetch(this.url+'/api/signaling/'+action,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(this.token?{Authorization:'Bearer '+this.token}:{})},body:data===undefined?undefined:JSON.stringify(data),signal:controller.signal,cache:'no-store',credentials:'omit'});
         let value;try{value=await response.json();}catch{throw new Error('Serviço de busca indisponível. Tente novamente.');}
         if(!response.ok)throw new Error(value.error||'Serviço de busca indisponível.');return value;
-      }catch(error){if(error.name==='AbortError'||error instanceof TypeError)throw new Error('Não foi possível acessar a busca automática. Tente novamente em instantes.');throw error;}
+      }catch(error){root.PiuNetwork?.reportFailure(error);if(error.name==='AbortError'||error instanceof TypeError)throw new Error('Não foi possível acessar a busca automática. Tente novamente em instantes.');throw error;}
       finally{clearTimeout(timeout);}
     }
     async find(band,player,offers,onStatus=()=>{}){

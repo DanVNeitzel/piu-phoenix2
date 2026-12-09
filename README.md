@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.214 · Atualizado em 08/12/2026**
+**Versão 0.8.217 · Atualizado em 09/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -91,6 +91,7 @@ As capturas são geradas por `python scripts/capture-readme.py` (requer Playwrig
 - Perfis criados entram diretamente no **Full Mode**. PIUWeb também pode desbloquear o Full Mode com a sequência **Z, Q, S, E, C, E, S, Q, Z** ou pelo botão de desbloqueio. Selecionar PIUWeb novamente reinicia o Basic Mode.
 - Pumbility, emblemas, títulos equipáveis e ranking local são exclusivos dos perfis criados. PIUWeb não tem título inicial, pontos de Pumbility ou promoções.
 - Seleção de músicas por canais, com preview de áudio e favoritos.
+- Ao avançar ou voltar entre músicas, **NEXT / PREVIOUS** aparece com um feixe elétrico direcional inspirado no PHOENIX 2. O efeito acompanha a navegação e é desativado com a preferência de movimento reduzido.
 - Canais e níveis vazios do Difficulty Zone aparecem com cadeado vermelho e não permitem entrada por clique, toque ou teclado.
 - SERIES ZONE reúne 1ST~ZERO, NX~NXA, FIESTA~FIESTA2, PRIME, PRIME 2, XX, PHOENIX e PHOENIX 2. Escolha a série para acessar suas músicas; voltar segue o caminho músicas → séries → canais principais.
 - Escolha de charts Single, Double e Half Double, quando disponíveis na música.
@@ -153,6 +154,12 @@ Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-v
 - **Game Shop:** no perfil, use moedas ganhas em novos Stage Pass para comprar e equipar avatares, molduras, cartões, temas e acabamentos de noteskin. Saldo e itens são locais e individuais; não há pagamento em dinheiro real.
 
 Veja [as regras, os limites e os testes das melhorias](docs/progression-features.md).
+
+## Downloads e jogo offline
+
+Em **Configurações → Downloads offline**, escolha os canais e clique em **Baixar canais selecionados**. O primeiro download prepara a interface; músicas compartilhadas entre canais são baixadas uma vez. Também é possível baixar uma música por vez, consultar o espaço utilizado, cancelar e remover downloads sem apagar recordes.
+
+Depois da confirmação, reabra o mesmo endereço no mesmo navegador para jogar sem internet. O selo **OFFLINE** identifica músicas completas; sem rede, o catálogo mostra apenas as baixadas. Consulte [o guia de uso, limitações e manutenção](docs/offline.md).
 
 ## Online Matching
 
@@ -244,7 +251,7 @@ A biblioteca fornece `songs.json`, charts `.ssc`, arquivos de áudio e imagens. 
 
 Os banners dos canais usam as imagens incluídas em `assets/img/phx2/channels/`. Para usar um catálogo local em `localhost` ou `127.0.0.1`, abra `index.html?library=local`: o carregador tenta `/piu-songs/songs.json` no mesmo servidor e usa a biblioteca publicada como alternativa. Sem esse parâmetro, usa diretamente o catálogo publicado.
 
-É necessária conexão para acessar as mídias da biblioteca remota. O manifest e os recordes locais, por si só, não garantem que todas as músicas estejam disponíveis offline. Recordes e preferências ficam associados ao navegador e à origem utilizada; limpar os dados do site remove esses dados.
+É necessária conexão para baixar novas mídias da biblioteca remota. Músicas com download completo em **Configurações → Downloads offline** podem ser jogadas sem internet. Recordes, preferências e downloads ficam associados ao navegador e à origem utilizada; limpar os dados do site remove esses dados.
 
 ## Carregamento e mídias da interface
 

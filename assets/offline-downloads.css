@@ -1,0 +1,18 @@
+#offline-downloads{min-width:0;grid-column:1/-1}
+#offline-channel-picker{border:1px solid #43593c;padding:10px;border-radius:8px;min-width:0}
+#offline-channel-picker legend{float:none;width:auto;padding:0 6px;font-size:14px;color:#e1f0be}
+#offline-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;max-height:260px;overflow:auto}
+#offline-channels label,.offline-filter{display:flex;align-items:center;gap:10px;cursor:pointer;font:13px/1.5 system-ui,sans-serif}
+#offline-channels input,.offline-filter input{flex:0 0 auto;width:18px;height:18px;accent-color:#a8dc51}
+.offline-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.offline-actions button{margin:0!important}
+#offline-downloads [hidden]{display:none!important}
+#offline-progress{width:100%;height:12px;accent-color:#a8dc51}
+#offline-progress-text{overflow-wrap:anywhere}
+#offline-saved summary{cursor:pointer;padding:12px 0;color:#e1f0be}
+#offline-list{max-height:300px;overflow:auto}
+.offline-saved-song{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #43593c;font:13px/1.5 system-ui}
+.offline-saved-song span{min-width:0;overflow-wrap:anywhere}
+.offline-saved-song button{flex:0 0 auto;margin:0!important}
+#offline-downloads .offline-help{margin-top:14px;font:12px/1.5 system-ui;color:#c2c9bb}
+.offline-song-badge{position:absolute;right:4px;top:4px;z-index:4;padding:3px 5px;border:1px solid #c7f078;background:#182b12ed;color:#dfff9c;font:700 9px/1 system-ui;pointer-events:none}

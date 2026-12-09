@@ -11,6 +11,7 @@
     } finally {clearTimeout(timeout);}
   }
   async function update(onProgress) {
+    if(root.PiuOffline?.isReady())await root.PiuOffline.prepare();
     const entry=new URL('index.html',location.href),stage=new URL('localStage.html',entry);
     const assets=new Set([new URL('manifest.json',entry).href,new URL('changelog.json',entry).href]);
     for(const page of [entry,stage]){
@@ -30,6 +31,7 @@
     // Discard only transient stage state; local records and preferences are untouched.
     for(const key of ['piu_single_config','piu_single_result','piu_touch_preview_config'])sessionStorage.removeItem(key);
     entry.search=location.search;entry.searchParams.set('update',String(Date.now()));entry.hash='';
+    await root.PiuOffline?.activateUpdate();
     location.replace(entry.href);
   }
   root.PiuAppUpdate={restart(onProgress){

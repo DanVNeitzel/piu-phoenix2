@@ -276,6 +276,8 @@ class Song {
                 return data;
             } catch (error) {
                 if (this.context.state === 'closed') throw error;
+                window.PiuNetwork?.reportFailure(error);
+                if (window.PiuNetwork?.isOffline()) throw new Error('Sem internet. Reconecte e tente carregar esta música novamente.');
                 if (error.invalidAudio || (error.status && error.status < 500)) throw error;
                 if (attempt === 1) {
                     if (error.status) throw error;

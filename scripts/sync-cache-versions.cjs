@@ -21,3 +21,4 @@ for(const name of ['index.html','localStage.html']){
   }
 }
 if(process.argv.includes('--check')&&stale){console.error('Versões desatualizadas. Execute node scripts/sync-cache-versions.cjs.');process.exitCode=1;}
+require('./build-offline-manifest.cjs');

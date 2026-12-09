@@ -64,7 +64,7 @@
     root.PiuCommand?.close();build();band=bands.find(item=>item.id===bandId)||band;renderBand();
     document.body.classList.add('matching-level-screen');const footer=byId('desktop-footer');if(footer)footer.textContent='FREE PLAY';
     dialog.dataset.phase='select';matchState=null;byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;
-    status('Confirme para buscar outro jogador nesta faixa de nível.');if(!dialog.open)dialog.showModal();byId('matching-search').focus();
+    status(root.PiuNetwork?.isOffline()?root.PiuNetwork.offlineText:'Confirme para buscar outro jogador nesta faixa de nível.',!!root.PiuNetwork?.isOffline());if(!dialog.open)dialog.showModal();byId('matching-search').focus();
   }
   function showMatch(state){
     const first=matchState?.status!=='matched';matchState=state;
@@ -134,6 +134,7 @@
   function inviteStatus(message,error=false){byId('invite-status').textContent=message;byId('invite-status').dataset.error=String(error);}
   async function search(){
     if(!canAccess()||searching)return;
+    if(root.PiuNetwork?.isOffline()){status(root.PiuNetwork.offlineText,true);return;}
     const version=++generation;busy(true);matchState=null;
     dialog.dataset.phase='searching';byId('matching-search').hidden=true;byId('matching-confirm').hidden=true;
     stopSearchTimer();searchTimer=setTimeout(()=>{
@@ -154,6 +155,7 @@
       stopSearchTimer();connection=peer;queue=null;showMatch(await peer.request('state'));await watchMatch(version);
     }catch(error){
       if(version===generation)stopSearchTimer();
+      root.PiuNetwork?.reportFailure(error);
       await activeQueue?.cancel();
       if(version===generation){queue=null;connection=null;matchState=null;dialog.dataset.phase='select';busy(false);byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;status(error.message,true);byId('matching-search').focus();}
     }
@@ -170,6 +172,7 @@
   }
   async function startInvite(role){
     if(!canAccess()||searching)return;
+    if(root.PiuNetwork?.isOffline()){status(root.PiuNetwork.offlineText,true);return;}
     const version=++generation;busy(true);inviteRole=role;
     byId('invite-create').disabled=true;byId('invite-join').disabled=true;
     try{
@@ -256,6 +259,16 @@
     if(canAccess())return;
     if(dialog?.open)close();
     if(gameFrame)gameFrame.contentWindow.leaveGame();
+  });
+  root.addEventListener('offline',()=>{
+    if(!dialog?.open || dialog.dataset.phase!=='searching')return;
+    void cancel();dialog.dataset.phase='select';byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;
+    status(root.PiuNetwork?.offlineText||'Sem internet. Tente novamente quando a conexão voltar.',true);
+  });
+  root.addEventListener('piu:networkchange',event=>{
+    if(event.detail.state!=='recovered'||!dialog?.open||searching||connection)return;
+    if(dialog.dataset.phase==='select')status('Confirme para buscar outro jogador nesta faixa de nível.');
+    else if(dialog.dataset.phase==='invite')inviteStatus('Escolham a mesma faixa nos dois navegadores.');
   });
   root.addEventListener('pagehide',()=>queue?.cancel());
 })(globalThis);

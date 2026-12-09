@@ -115,6 +115,7 @@ function createSingleConfig(settings = null) {
     config.record.playback = config.playback;
     config.noteskin = PiuGameSettings.resolveNoteskin({skin:config.noteskin,randomNote:config.randomNote});
     if(level.COOP){config.noteskin=PiuCoop.noteskin;config.randomNote=false;}
+    if(window.PiuOffline)config.noteskin=PiuOffline.resolveSkin(config.noteskin);
     if(config.noteskin==='PHOENIX2'&&!level.COOP&&PiuProfiles.hasProgression(config.profileId))config.noteskinVariant=PiuShop.read(config.profileId).equipped.skin;
     return config;
 }
