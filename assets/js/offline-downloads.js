@@ -58,7 +58,14 @@
         if(record.files?.every(file=>keys.has(file.url)))availableSkins.add(record.skin);
       }catch(_){}
     }
-    const entries=await Promise.all((await caches.keys()).filter(name=>name.startsWith(prefix+'song:')).map(async name=>{
+    const queue=(await caches.keys()).filter(name=>name.startsWith(prefix+'song:')),entries=[];
+    await Promise.all(Array.from({length:Math.min(12,queue.length)},async()=>{
+      while(queue.length){
+        const name=queue.shift(),record=await readSong(name);
+        if(record)entries.push(record);
+      }
+    }));
+    async function readSong(name){
       const cache=await caches.open(name),response=await cache.match(marker);
       if(!response)return null;
       try{
@@ -69,8 +76,8 @@
         if(!record.files.every(file=>addresses.has(file.url)))return null;
         return {...record,cacheName:name};
       }catch(_){return null;}
-    }));
-    records=entries.filter(Boolean);
+    }
+    records=entries.sort((a,b)=>a.cacheName.localeCompare(b.cacheName));
     availableSongs.clear();records.forEach(record=>availableSongs.add(record.library+'\n'+record.chart));
     emit();return records;
   }

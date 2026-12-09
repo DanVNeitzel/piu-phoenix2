@@ -1,6 +1,6 @@
 /* Explicit offline downloads. Never cache signaling, credentials or player data. */
 'use strict';
-const VERSION='0.8.226';
+const VERSION='0.8.227';
 const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
 const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
 let shellController=null;
@@ -64,11 +64,14 @@ self.addEventListener('message',event=>{
 async function downloaded(request){
   if(!mediaIndex)mediaIndex=(async()=>{
     const index=new Map();
-    for(const name of await caches.keys()){
-      if(!name.startsWith(PREFIX+'song:')&&!name.startsWith(PREFIX+'skin:'))continue;
-      const record=await (await caches.open(name)).match(RECORD);if(!record)continue;
-      try{for(const file of (await record.json()).files||[])index.set(file.url,name);}catch(_){}
-    }
+    const queue=(await caches.keys()).filter(name=>name.startsWith(PREFIX+'song:')||name.startsWith(PREFIX+'skin:'));
+    await Promise.all(Array.from({length:Math.min(12,queue.length)},async()=>{
+      while(queue.length){
+        const name=queue.shift(),record=await (await caches.open(name)).match(RECORD);
+        if(!record)continue;
+        try{for(const file of (await record.json()).files||[])index.set(file.url,name);}catch(_){}
+      }
+    }));
     return index;
   })();
   const address=new URL(request.url);address.search='';
@@ -106,9 +109,6 @@ self.addEventListener('fetch',event=>{
   const local=address.origin===BASE.origin&&address.pathname.startsWith(BASE.pathname);
   const catalogue=/\/songs\.json$/.test(address.pathname);
   event.respondWith((async()=>{
-    // Downloaded music is immutable until the user removes and downloads it again.
-    const media=await downloaded(new Request(request.url));
-    if(media)return rangeResponse(request,media);
     let shellName=SHELL;
     const requestedVersion=/\.(js|css)$/.test(address.pathname)?address.searchParams.get('v'):null;
     if(requestedVersion&&/^\d+\.\d+\.\d+$/.test(requestedVersion)&&await caches.has(PREFIX+'shell:'+requestedVersion))shellName=PREFIX+'shell:'+requestedVersion;
@@ -117,8 +117,18 @@ self.addEventListener('fetch',event=>{
     const page=navigation&&local?(address.pathname===BASE.pathname||address.pathname===new URL('index.html',BASE).pathname?url('index.html'):address.pathname===new URL('localStage.html',BASE).pathname?url('localStage.html'):null):null;
     const cached=local?await cache.match(page||request,{ignoreSearch:!navigation,ignoreVary:true}):null;
     const differentBuild=requestedVersion&&shellName!==PREFIX+'shell:'+requestedVersion;
+    const offline=self.navigator.onLine===false;
+    // Interface assets must never wait for indexing hundreds of song caches.
+    if(cached&&!differentBuild&&offline)return rangeResponse(request,cached);
     // Network-first navigation keeps update checks and fresh releases visible.
     if(cached&&!navigation&&!differentBuild&&!['reload','no-cache','no-store'].includes(request.cache))return rangeResponse(request,cached);
+    if(catalogue&&offline){const fallback=await libraryFallback(request);if(fallback)return fallback;}
+    // Downloaded music is immutable until the user removes and downloads it again.
+    // Shell misses alone need the media index; shared UI effects load independently.
+    if(!cached&&!catalogue){
+      const media=await downloaded(new Request(request.url));
+      if(media)return rangeResponse(request,media);
+    }
     try{
       const response=await networkResponse(request,navigation||catalogue);
       if(response.ok||(!navigation&&!catalogue))return response;
