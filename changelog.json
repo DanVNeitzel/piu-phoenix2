@@ -1,7 +1,14 @@
 {
-  "version": "0.8.218",
+  "version": "0.8.219",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Aviso de conexão dispensável",
+      "items": [
+        "Aviso de falta de internet pode ser fechado pelo botão × ou pela tecla Escape quando está em foco, liberando os elementos da interface.",
+        "A dispensa é mantida durante a mesma queda de rede nesta aba, inclusive ao navegar para a gameplay; uma nova queda volta a mostrar o aviso sem alterar a detecção de conexão."
+      ]
+    },
     {
       "category": "Correção dos downloads de músicas",
       "items": [

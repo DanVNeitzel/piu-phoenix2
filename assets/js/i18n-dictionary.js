@@ -6,6 +6,7 @@
 (function(root){
   'use strict';
   const rows=`
+Dispensar aviso de conexão|Dismiss connection notice|Descartar aviso de conexión
 Não foi possível baixar "{0}": {1} ({2}). Tente novamente.|Unable to download "{0}": {1} ({2}). Try again.|No se pudo descargar "{0}": {1} ({2}). Inténtalo de nuevo.
 falha de conexão|connection failure|fallo de conexión
 resposta inválida|invalid response|respuesta no válida
