@@ -18,7 +18,36 @@
  *
  */
 
+const engineShaderSources = new Map();
+
+async function preloadEngineShaders(resourcePath) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+        const files = ['receptor.vert', 'receptor.frag', 'strc-background.vert', 'strc-background.frag'];
+        const sources = await Promise.all(files.map(async file => {
+            const address = new URL(resourcePath + 'shaders/' + file, document.baseURI).href;
+            const response = await fetch(address, {signal: controller.signal});
+            if (!response.ok) throw new Error('Não foi possível carregar os recursos gráficos (HTTP ' + response.status + ').');
+            const source = await response.text();
+            if (!/void\s+main\s*\(/.test(source)) throw new Error('Um arquivo de recursos gráficos está inválido. Tente novamente.');
+            return [address, source];
+        }));
+        sources.forEach(([address, source]) => engineShaderSources.set(address, source));
+    } finally {
+        clearTimeout(timeout);
+        controller.abort();
+    }
+}
+
 function readFileContent (pathToFile, callbackFunction) {
+    // Shaders are fetched before creating the stage. Synchronous XHR can bypass
+    // the service worker when offline, even when the file is already cached.
+    const shader = engineShaderSources.get(new URL(pathToFile, document.baseURI).href);
+    if (shader !== undefined) {
+        callbackFunction(shader);
+        return;
+    }
     // Reuse the chart fetched by the picker instead of repeating a blocking remote request.
     if (window.PIU_SSC?.path === pathToFile && typeof window.PIU_SSC.text === 'string') {
         callbackFunction(window.PIU_SSC.text);

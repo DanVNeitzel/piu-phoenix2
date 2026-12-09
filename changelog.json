@@ -1,7 +1,15 @@
 {
-  "version": "0.8.219",
+  "version": "0.8.220",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Receptores disponíveis offline",
+      "items": [
+        "Shaders .vert e .frag incluídos na preparação da interface offline, corrigindo receptores invisíveis quando o jogo está sem internet.",
+        "Recursos gráficos carregados antes de montar a partida, evitando requisições síncronas que o navegador bloqueia sem rede mesmo quando os arquivos estão no cache.",
+        "Verificação offline passa a validar os shaders e os pixels renderizados dos receptores na skin padrão e em uma skin baixada, incluindo instalações em subdiretórios."
+      ]
+    },
     {
       "category": "Aviso de conexão dispensável",
       "items": [

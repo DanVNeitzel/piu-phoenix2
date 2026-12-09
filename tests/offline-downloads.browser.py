@@ -52,6 +52,8 @@ def offline_get(self):
         self.send_error(404)
     elif getattr(self.server,'fail_shell',False) and path=='/assets/js/next-stage.js':
         self.send_error(503)
+    elif getattr(self.server,'fail_graphics',False) and path=='/piured-engine/shaders/receptor.frag':
+        self.send_error(503)
     else:
         original_get(self)
 
@@ -69,6 +71,7 @@ class OfflineTests(unittest.TestCase):
         fixture.SelectionBrowserTests.setUp(self)
         self.server.broken_audio=False
         self.server.fail_shell=False
+        self.server.fail_graphics=False
         self.server.release=None
         self.server.remote_library=None
         self.server.missing_art=False
@@ -82,6 +85,25 @@ class OfflineTests(unittest.TestCase):
     def settings(self):
         self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsMenu')).show()")
         expect(self.page.locator('#offline-channels input')).not_to_have_count(0)
+
+    def assert_receptors_render(self):
+        self.page.wait_for_function("engine.stage._playerStages[0].padReceptors['0']._receptor.material.uniforms.textureReceptor.value.image?.complete")
+        actual=self.page.evaluate("""()=>{
+          const mesh=engine.stage._playerStages[0].padReceptors['0']._receptor;
+          const material=mesh.material,renderer=engine.renderer;
+          const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2.5,2.5,.5,-.5,.1,10);
+          camera.position.z=2;scene.add(new THREE.Mesh(mesh.geometry,material));
+          const target=new THREE.WebGLRenderTarget(256,128),previous=renderer.getRenderTarget();
+          const color=renderer.getClearColor(new THREE.Color()).clone(),alpha=renderer.getClearAlpha();
+          renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);
+          const pixels=new Uint8Array(256*128*4);renderer.readRenderTargetPixels(target,0,0,256,128,pixels);
+          renderer.setRenderTarget(previous);renderer.setClearColor(color,alpha);target.dispose();
+          let visible=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>0&&Math.max(pixels[i],pixels[i+1],pixels[i+2])>30)visible++;
+          return {vertex:material.vertexShader,fragment:material.fragmentShader,visible};
+        }""")
+        self.assertIn('gl_Position',actual['vertex'])
+        self.assertIn('textureReceptor',actual['fragment'])
+        self.assertGreater(actual['visible'],100,'Offline receptors must produce visible pixels')
 
     def test_channels_download_once_reopen_offline_play_and_remove(self):
         self.server.difficulty_style='pump-single'
@@ -117,6 +139,7 @@ class OfflineTests(unittest.TestCase):
         self.page.evaluate('play()')
         self.page.wait_for_url('**/localStage.html')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && engine.stage?._playerStages[0]",timeout=25000)
+        self.assert_receptors_render()
         self.assertFalse(self.errors)
         self.page.goto(self.origin+'/index.html?library=local')
         self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
@@ -204,6 +227,11 @@ class OfflineTests(unittest.TestCase):
         self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
         expect(self.page.locator('[data-app-version]').first).to_have_text('v'+self.server.release)
         self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate('loginContinue(false);play()')
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.stage?._playerStages[0]",timeout=25000)
+        self.assert_receptors_render()
         self.assertFalse(self.errors)
 
     def test_subdirectory_and_selected_skin_are_available_offline(self):
@@ -224,6 +252,7 @@ class OfflineTests(unittest.TestCase):
         self.page.wait_for_url('**/game/localStage.html')
         self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && !document.documentElement.classList.contains('stage-loading')",timeout=25000)
         self.assertEqual(self.page.evaluate('config.noteskin'),'FIESTA2')
+        self.assert_receptors_render()
         self.assertFalse(self.errors)
 
     def test_cancel_during_interface_preparation_cleans_partial_cache(self):
@@ -315,6 +344,15 @@ class OfflineTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate("PiuOffline.list()[0].files.some(file=>file.url.endsWith('/Title.webp'))"))
         self.assertFalse(any(path.endswith('/Title.PNG') for path in self.server.art_requests))
         self.assertTrue(any(path.endswith('/Missing-wide.png') for path in self.server.art_requests))
+        self.assertFalse(self.errors)
+
+    def test_missing_graphics_shows_load_error_instead_of_an_invisible_receptor(self):
+        self.load()
+        self.server.fail_graphics=True
+        self.page.evaluate('play()')
+        self.page.wait_for_url('**/localStage.html')
+        expect(self.page.locator('#game-status')).to_contain_text('recursos gráficos (HTTP 503)')
+        self.assertTrue(self.page.evaluate('engine===null && !gameplayProtected'))
         self.assertFalse(self.errors)
 
 

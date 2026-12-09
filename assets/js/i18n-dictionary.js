@@ -6,6 +6,8 @@
 (function(root){
   'use strict';
   const rows=`
+Não foi possível carregar os recursos gráficos (HTTP {0}).|Unable to load graphics resources (HTTP {0}).|No se pudieron cargar los recursos gráficos (HTTP {0}).
+Um arquivo de recursos gráficos está inválido. Tente novamente.|A graphics resource file is invalid. Try again.|Un archivo de recursos gráficos no es válido. Inténtalo de nuevo.
 Dispensar aviso de conexão|Dismiss connection notice|Descartar aviso de conexión
 Não foi possível baixar "{0}": {1} ({2}). Tente novamente.|Unable to download "{0}": {1} ({2}). Try again.|No se pudo descargar "{0}": {1} ({2}). Inténtalo de nuevo.
 falha de conexão|connection failure|fallo de conexión
