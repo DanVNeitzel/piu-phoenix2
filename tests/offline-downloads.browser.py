@@ -19,7 +19,23 @@ def offline_get(self):
         self.path=self.path[len('/game'):]
     path=fixture.urlparse(self.path).path
     release=getattr(self.server,'release',None)
-    if getattr(self.server,'remote_library',None) and path=='/Demo/SongPicker/Utils.js':
+    if getattr(self.server,'legacy_art',False) and path=='/piu-songs/songs.json':
+        data=fixture.catalog(self.server.empty)
+        for stage in data['children'][0]['children']:
+            for song in stage['children']:
+                for file in song.get('children',[]):
+                    if file['name']=='Title.PNG' and 'path' in file:file['name']='Title.webp';file['path']=file['path'].replace('Title.PNG','Title.webp')
+        self.send(json.dumps(data),'application/json')
+    elif getattr(self.server,'legacy_art',False) and path.endswith('.ssc'):
+        send=self.send
+        self.send=lambda data,kind:send(data.replace('#BACKGROUND:Title.PNG;','#BACKGROUND:Missing-wide.png;'),kind)
+        try:original_get(self)
+        finally:self.send=send
+    elif getattr(self.server,'legacy_art',False) and path.startswith('/piu-songs/') and path.endswith(('.PNG','.png','.webp')):
+        self.server.art_requests.append(path)
+        if path.endswith('/Title.webp'):self.send((fixture.ROOT/'favicon.png').read_bytes(),'image/png')
+        else:self.send_error(404)
+    elif getattr(self.server,'remote_library',None) and path=='/Demo/SongPicker/Utils.js':
         content=(fixture.ROOT/'Demo/SongPicker/Utils.js').read_text(encoding='utf-8').replace('https://danvneitzel.github.io/piu-songs/',self.server.remote_library+'/piu-songs/')
         self.send(content,'application/javascript')
     elif release and path in ['/offline-manifest.json','/sw.js','/index.html','/localStage.html']:
@@ -28,6 +44,12 @@ def offline_get(self):
         self.send(content,'application/json' if path.endswith('.json') else 'application/javascript' if path.endswith('.js') else 'text/html')
     elif getattr(self.server,'broken_audio',False) and path.endswith('Test1.wav'):
         self.send_error(503)
+    elif getattr(self.server,'transient_audio',False) and path.endswith('Test0.wav'):
+        self.server.transient_attempts+=1
+        if self.server.transient_attempts<3:self.send_error(503)
+        else:original_get(self)
+    elif getattr(self.server,'missing_art',False) and path.endswith('/Title.PNG'):
+        self.send_error(404)
     elif getattr(self.server,'fail_shell',False) and path=='/assets/js/next-stage.js':
         self.send_error(503)
     else:
@@ -49,6 +71,11 @@ class OfflineTests(unittest.TestCase):
         self.server.fail_shell=False
         self.server.release=None
         self.server.remote_library=None
+        self.server.missing_art=False
+        self.server.transient_audio=False
+        self.server.transient_attempts=0
+        self.server.legacy_art=False
+        self.server.art_requests=[]
         # SW fetches intentionally use the real HTTP server, not page.route mocks.
         self.page.set_default_timeout(20000)
 
@@ -116,7 +143,8 @@ class OfflineTests(unittest.TestCase):
         self.page.evaluate("window.downloadResult=PiuOffline.download(songsJson.children[0].children.slice(0,2),resources).then(()=> 'success',error=>error.message)")
         # evaluate waits for promises; the full interface has now been installed.
         self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
-        self.assertIn('indisponível',self.page.evaluate('downloadResult'))
+        self.assertIn('Test1.wav (HTTP 503)',self.page.evaluate('downloadResult'))
+        self.assertIn('Test 1',self.page.evaluate('downloadResult'))
         self.assertEqual(self.page.evaluate("PiuOffline.list()[0].title"),'Test 0')
         self.server.broken_audio=False
         self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,2),resources)')
@@ -253,6 +281,40 @@ class OfflineTests(unittest.TestCase):
         expect(self.page.locator('#offline-download-channels')).to_be_enabled()
         self.page.keyboard.press('Escape')
         expect(self.page.locator('#settingsMenu')).to_be_hidden()
+        self.assertFalse(self.errors)
+
+    def test_missing_art_does_not_block_song(self):
+        self.load()
+        self.server.missing_art=True
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertEqual(self.page.evaluate('PiuOffline.list()[0].omittedImages.length'),1)
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate('loginContinue(false);play()')
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && !document.documentElement.classList.contains('stage-loading')",timeout=25000)
+        self.assertFalse(self.errors)
+
+    def test_transient_audio_failure_retries_before_completing(self):
+        self.load()
+        self.server.transient_audio=True
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertEqual(self.server.transient_attempts,3)
+        self.assertFalse(self.errors)
+
+    def test_old_png_header_uses_published_webp_and_missing_background_is_optional(self):
+        self.server.legacy_art=True
+        self.load()
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertEqual(self.page.evaluate('PiuOffline.list()[0].omittedImages.length'),1)
+        self.assertTrue(self.page.evaluate("PiuOffline.list()[0].files.some(file=>file.url.endsWith('/Title.webp'))"))
+        self.assertFalse(any(path.endswith('/Title.PNG') for path in self.server.art_requests))
+        self.assertTrue(any(path.endswith('/Missing-wide.png') for path in self.server.art_requests))
         self.assertFalse(self.errors)
 
 

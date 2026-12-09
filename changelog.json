@@ -1,7 +1,14 @@
 {
-  "version": "0.8.217",
+  "version": "0.8.218",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Correção dos downloads de músicas",
+      "items": [
+        "Imagens opcionais ausentes não interrompem o download; referências antigas a PNG usam a imagem publicada no catálogo quando disponível.",
+        "Download usa o mesmo áudio e chart da seleção, tenta novamente em falhas temporárias e identifica música, arquivo e motivo quando um arquivo essencial falha. Downloads já concluídos são preservados."
+      ]
+    },
     {
       "category": "Downloads e jogo offline",
       "items": [

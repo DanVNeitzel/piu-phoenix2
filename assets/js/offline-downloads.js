@@ -154,33 +154,76 @@
   async function storeSong(entry,library,skin,skinCache,signal){
     const chart=chartURL(entry,library);if(!chart||has(entry,library))return;
     const name=prefix+'song:'+crypto.randomUUID(),cache=await caches.open(name),files=[];
-    const urls=new Set();
-    function add(value){const target=new URL(value,library);if(!['https:','http:'].includes(target.protocol))throw new Error('Endereço de arquivo inválido.');urls.add(target.href);}
+    const urls=new Map(),omittedImages=[];
+    function add(value,required=false){const target=new URL(value,library);if(!['https:','http:'].includes(target.protocol))throw new Error('Endereço de arquivo inválido.');urls.set(target.href,required||urls.get(target.href)||false);}
     const encoded=path=>path.split('/').map(encodeURIComponent).join('/');
-    entry.children.filter(file=>/\.(ssc|mp3|ogg|wav|png|jpe?g|webp|gif)$/i.test(file.name)).forEach(file=>add(encoded(file.path)));
+    // Match the picker: it uses the first chart/audio and the published artwork.
+    const audio=entry.children.find(file=>/\.(mp3|ogg|wav)$/i.test(file.name));
+    if(audio)add(encoded(audio.path),true);
+    const images=entry.children.filter(file=>/\.(png|jpe?g|webp|gif)$/i.test(file.name));
+    images.forEach(file=>add(encoded(file.path)));
+    function failure(address,response,cause,detail){
+      const filename=decodeURIComponent(new URL(address).pathname.split('/').pop());
+      const reason=detail||(response?(response.status===200?'resposta inválida':'HTTP '+response.status):'falha de conexão');
+      const error=new Error('Não foi possível baixar "'+entry.name+'": '+filename+' ('+reason+'). Tente novamente.');
+      error.cause=cause;return error;
+    }
+    async function fileResponse(address){
+      for(let attempt=0;attempt<3;attempt++){
+        if(attempt)await new Promise((resolve,reject)=>{
+          const abort=()=>{clearTimeout(timer);reject(signal.reason);};
+          const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},attempt*500);
+          signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
+        });
+        signal.throwIfAborted();
+        let response;
+        try{
+          response=await fetchComplete(address,{cache:'reload',signal,mode:'cors',credentials:'omit'});
+        }catch(error){
+          if(signal.aborted||error.name==='QuotaExceededError')throw error;
+          if(attempt===2)throw failure(address,null,error);
+          continue;
+        }
+        if(response.status===200&&!/text\/html/i.test(response.headers.get('Content-Type')||''))return response;
+        const transient=response.status>=500||[408,429].includes(response.status);
+        if(!transient||attempt===2)throw failure(address,response);
+      }
+    }
     try{
       // Read metadata first: MUSIC and BANNER can exist without catalogue entries.
-      const response=await fetchComplete(chart,{cache:'reload',signal,mode:'cors',credentials:'omit'});
-      if(!response.ok||response.status!==200)throw new Error('Chart indisponível para download.');
+      const response=await fileResponse(chart);
       const text=await response.text();if(!/#NOTES\s*:/i.test(text))throw new Error('O arquivo da música não contém um chart válido.');
       for(const key of ['MUSIC','BANNER','BACKGROUND']){
         const value=text.match(new RegExp('#'+key+'\\s*:\\s*([^;]+);','i'))?.[1]?.trim();
-        if(value&&(key!=='BACKGROUND'||/\.(png|jpe?g|webp|gif)$/i.test(value)))add(new URL(encoded(value),new URL('.',chart)).href);
+        if(!value)continue;
+        if(key==='MUSIC'){
+          if(!audio)add(new URL(encoded(value),new URL('.',chart)).href,true);
+        }else if(/\.(png|jpe?g|webp|gif)$/i.test(value)){
+          // Old SSC headers can still name PNGs replaced by WebP in the catalogue.
+          const stem=name=>name.replace(/\.[^.]+$/,'').toLowerCase();
+          const published=images.find(file=>stem(file.name)===stem(value.split(/[\\/]/).pop()));
+          add(published?encoded(published.path):new URL(encoded(value),new URL('.',chart)).href);
+        }
       }
       urls.delete(chart);
-      if(![...urls].some(value=>/\.(mp3|ogg|wav)(?:\?|$)/i.test(value)))throw new Error('A música não possui áudio para download.');
+      if(![...urls.values()].some(Boolean))throw new Error('A música não possui áudio para download.');
       const chartResponse=new Response(text,{headers:{'Content-Type':'text/plain;charset=utf-8'}});
       await cache.put(chart,chartResponse);files.push({url:chart,bytes:new TextEncoder().encode(text).length});
-      for(const address of urls){
+      for(const [address,required] of urls){
         signal.throwIfAborted();
-        const file=await fetchComplete(address,{cache:'reload',signal,mode:'cors',credentials:'omit'});
-        if(!file.ok||file.status!==200||/text\/html/i.test(file.headers.get('Content-Type')||''))throw new Error('Um arquivo da música está indisponível. Tente novamente.');
-        const blob=await file.blob();if(!blob.size)throw new Error('Um arquivo da música está vazio.');
+        let file,blob;
+        try{
+          file=await fileResponse(address);blob=await file.blob();
+          if(!blob.size)throw failure(address,null,null,'arquivo vazio');
+        }catch(error){
+          if(required||signal.aborted||error.name==='QuotaExceededError')throw error;
+          omittedImages.push(address);console.warn('Imagem opcional indisponível no download offline:',address,error);continue;
+        }
         const headers=new Headers(file.headers);headers.delete('Content-Encoding');headers.set('Content-Length',String(blob.size));
         await cache.put(address,new Response(blob,{headers}));files.push({url:address,bytes:blob.size});
       }
       signal.throwIfAborted();
-      const record={schema:1,title:entry.name,entry,library,chart,skin,skinCache,files,bytes:files.reduce((total,file)=>total+file.bytes,0),date:new Date().toISOString()};
+      const record={schema:1,title:entry.name,entry,library,chart,skin,skinCache,files,omittedImages,bytes:files.reduce((total,file)=>total+file.bytes,0),date:new Date().toISOString()};
       // The completion marker is written last. Failed downloads never get a badge.
       await cache.put(marker,new Response(JSON.stringify(record),{headers:{'Content-Type':'application/json'}}));
       records.push({...record,cacheName:name});
