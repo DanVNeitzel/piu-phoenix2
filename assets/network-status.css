@@ -7,3 +7,4 @@
 body:has(#game-status) #network-status{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:10px;padding:3px 8px}
 
 body.index-gameplay-suspended #network-status,body:has(#online-game-frame) #network-status{display:none}
+body:has(.modal.show) #network-status,body:has(dialog[open]) #network-status{display:none}

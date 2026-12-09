@@ -1,0 +1,123 @@
+/* Explicit offline downloads. Never cache signaling, credentials or player data. */
+'use strict';
+const VERSION='0.8.217';
+const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
+const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
+let shellController=null;
+const url=value=>new URL(value,BASE).href;
+async function notify(value){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage(value);}
+self.addEventListener('install',event=>event.waitUntil(prepareShell()));
+async function prepareShell(){
+  const cancellation=new AbortController();shellController=cancellation;
+  // A failed release must not replace a working offline interface.
+  try{
+    const response=await fetch(url('offline-manifest.json?v='+VERSION),{cache:'no-store',signal:cancellation.signal});
+    if(!response.ok)throw new Error('Manifesto indisponível');
+    const manifest=await response.json();if(manifest.version!==VERSION)throw new Error('Versões incompatíveis');
+    const cache=await caches.open(SHELL),queue=[...manifest.shell];let done=0;
+    const results=await Promise.allSettled(Array.from({length:6},async()=>{
+      while(queue.length){
+        cancellation.signal.throwIfAborted();
+        const item=queue.shift(),address=url(item.url),controller=new AbortController();
+        const abort=()=>controller.abort();cancellation.signal.addEventListener('abort',abort,{once:true});
+        const timeout=setTimeout(()=>controller.abort(),45000);
+        try{
+          const file=await fetch(address,{cache:'reload',signal:controller.signal});
+          if(!file.ok||file.status!==200)throw new Error('Arquivo indisponível: '+item.url);
+          await cache.put(address,file);
+        }finally{clearTimeout(timeout);cancellation.signal.removeEventListener('abort',abort);}
+        await notify({type:'piu:offline-progress',version:VERSION,done:++done,total:manifest.shell.length});
+      }
+    }));
+    const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
+    await cache.put(url('offline-manifest.json'),new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
+  }catch(error){await caches.delete(SHELL);await notify({type:'piu:offline-error',message:error.message});throw error;}
+  finally{if(shellController===cancellation)shellController=null;}
+}
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const old=(await caches.keys()).filter(name=>name.startsWith(PREFIX+'shell:')&&name!==SHELL).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  // Keep the previous interface for tabs open during an explicit update.
+  await Promise.all(old.slice(0,-1).map(name=>caches.delete(name)));
+  await self.clients.claim();
+})()));
+// Activation is requested only by the existing explicit update/restart action.
+let mediaIndex=null;
+self.addEventListener('message',event=>{
+  if(event.data?.type==='piu:cancel-shell')shellController?.abort();
+  if(event.data?.type==='piu:prepare-shell')event.waitUntil(prepareShell().then(()=>event.ports[0]?.postMessage({ok:true}),error=>event.ports[0]?.postMessage({error:error.message})));
+  if(event.data?.type==='piu:activate-offline-update')self.skipWaiting();
+  if(event.data?.type==='piu:downloads-changed'){
+    mediaIndex=null;
+    event.waitUntil((async()=>{for(const client of await self.clients.matchAll())client.postMessage({type:'piu:refresh-downloads'});})());
+  }
+});
+async function downloaded(request){
+  if(!mediaIndex)mediaIndex=(async()=>{
+    const index=new Map();
+    for(const name of await caches.keys()){
+      if(!name.startsWith(PREFIX+'song:')&&!name.startsWith(PREFIX+'skin:'))continue;
+      const record=await (await caches.open(name)).match(RECORD);if(!record)continue;
+      try{for(const file of (await record.json()).files||[])index.set(file.url,name);}catch(_){}
+    }
+    return index;
+  })();
+  const address=new URL(request.url);address.search='';
+  const index=await mediaIndex,name=index.get(request.url)||index.get(address.href);
+  if(name)return (await caches.open(name)).match(request,{ignoreSearch:true,ignoreVary:true});
+}
+async function rangeResponse(request,response){
+  const range=request.headers.get('range');if(!range)return response;
+  const body=await response.arrayBuffer(),length=body.byteLength,match=range.match(/^bytes=(\d*)-(\d*)$/);
+  let start,end;
+  if(match&&(match[1]||match[2])){
+    if(!match[1]){start=Math.max(0,length-Number(match[2]));end=length-1;}
+    else{start=Number(match[1]);end=match[2]?Math.min(Number(match[2]),length-1):length-1;}
+  }
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=length){return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+length}});}
+  const headers=new Headers(response.headers);headers.delete('Content-Encoding');headers.set('Accept-Ranges','bytes');
+  headers.set('Content-Range',`bytes ${start}-${end}/${length}`);headers.set('Content-Length',String(end-start+1));
+  return new Response(body.slice(start,end+1),{status:206,statusText:'Partial Content',headers});
+}
+async function libraryFallback(request){
+  for(const name of await caches.keys()){
+    if(!name.startsWith(PREFIX+'library:'))continue;
+    const response=await (await caches.open(name)).match(request,{ignoreSearch:true,ignoreVary:true});
+    if(response){const headers=new Headers(response.headers);headers.set('X-Piu-Offline','true');return new Response(await response.arrayBuffer(),{headers});}
+  }
+}
+async function networkResponse(request,bounded){
+  if(!bounded)return fetch(request);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+  try{return await fetch(request,{signal:controller.signal});}finally{clearTimeout(timeout);}
+}
+self.addEventListener('fetch',event=>{
+  const request=event.request,address=new URL(request.url);
+  if(request.method!=='GET'||!/^https?:$/.test(address.protocol)||address.searchParams.has('network-check')||address.searchParams.has('version-check')||address.pathname.includes('/api/'))return;
+  const local=address.origin===BASE.origin&&address.pathname.startsWith(BASE.pathname);
+  const catalogue=/\/songs\.json$/.test(address.pathname);
+  event.respondWith((async()=>{
+    // Downloaded music is immutable until the user removes and downloads it again.
+    const media=await downloaded(new Request(request.url));
+    if(media)return rangeResponse(request,media);
+    let shellName=SHELL;
+    const requestedVersion=/\.(js|css)$/.test(address.pathname)?address.searchParams.get('v'):null;
+    if(requestedVersion&&/^\d+\.\d+\.\d+$/.test(requestedVersion)&&await caches.has(PREFIX+'shell:'+requestedVersion))shellName=PREFIX+'shell:'+requestedVersion;
+    const cache=await caches.open(shellName);
+    const navigation=request.mode==='navigate';
+    const page=navigation&&local?(address.pathname===BASE.pathname||address.pathname===new URL('index.html',BASE).pathname?url('index.html'):address.pathname===new URL('localStage.html',BASE).pathname?url('localStage.html'):null):null;
+    const cached=local?await cache.match(page||request,{ignoreSearch:!navigation,ignoreVary:true}):null;
+    const differentBuild=requestedVersion&&shellName!==PREFIX+'shell:'+requestedVersion;
+    // Network-first navigation keeps update checks and fresh releases visible.
+    if(cached&&!navigation&&!differentBuild&&!['reload','no-cache','no-store'].includes(request.cache))return rangeResponse(request,cached);
+    try{
+      const response=await networkResponse(request,navigation||catalogue);
+      if(response.ok||(!navigation&&!catalogue))return response;
+      if(catalogue){const fallback=await libraryFallback(request);if(fallback)return fallback;}
+      return cached||response;
+    }catch(error){
+      if(catalogue){const fallback=await libraryFallback(request);if(fallback)return fallback;}
+      if(cached&&!differentBuild)return rangeResponse(request,cached);
+      throw error;
+    }
+  })());
+});

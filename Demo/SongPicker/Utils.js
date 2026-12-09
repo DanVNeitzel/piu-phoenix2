@@ -158,6 +158,7 @@ async function difficultyFile(url, text = false) {
 }
 
 async function difficultyPaths(stage, filter) {
+  if(window.PiuOffline?.onlyDownloaded())return playablePaths(stage.children.filter(entry=>window.PiuOffline.has(entry,resources)),filter);
   if(filter.type==='pump-halfdouble'){
     // Scan SSC metadata once for every Half Double level, with bounded downloads.
     if(!halfDifficultyCache.has(stage)){
@@ -930,7 +931,7 @@ async function readSongList() {
         (new URLSearchParams(location.search).get('library') === 'local' || returnSelection?.library===new URL('/piu-songs/',location.href).href)) {
       const local = new URL('/piu-songs/',location.href).href;
       try {
-        const response = await fetch(local + 'songs.json',{cache:'no-store'});
+        const response = await (window.PiuOffline?.fetchCatalogue(local + 'songs.json',{cache:'no-store'})||fetch(local + 'songs.json',{cache:'no-store'}));
         if (response.ok) {
           // Download in parallel, but keep catalogue parsing/rendering off the score animation.
           if(returnSelection)await window.PiuResults?.whenCountFinished();
@@ -941,11 +942,12 @@ async function readSongList() {
     }
     if (!json) {
       resources = publishedLibrary;
-      const response = await fetch(resources + 'songs.json',{cache:'no-cache'});
+      const response = await (window.PiuOffline?.fetchCatalogue(resources + 'songs.json',{cache:'no-cache'})||fetch(resources + 'songs.json',{cache:'no-cache'}));
       if (!response.ok) throw new Error('HTTP ' + response.status);
       if(returnSelection)await window.PiuResults?.whenCountFinished();
       json = await response.json();
     }
+    if(window.PiuOffline)json=await window.PiuOffline.filterCatalogue(json,resources);
     songsJson = json.children[0];
     const matching=songsJson.children.find(stage=>stage.channelId==='online-matching'||stage.name?.trim().toLowerCase()==='online matching');
     if(matching)matching.channelId='online-matching';

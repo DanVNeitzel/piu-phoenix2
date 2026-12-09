@@ -1,7 +1,15 @@
 {
-  "version": "0.8.216",
+  "version": "0.8.217",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Downloads e jogo offline",
+      "items": [
+        "Seleção de canais para download em Configurações, com deduplicação das músicas presentes em mais de um canal, progresso, cancelamento e nova tentativa sem perder downloads concluídos.",
+        "Interface, catálogo, charts, áudio, capas e skins necessários salvos para reabrir o jogo e jogar sem internet; músicas baixadas identificadas na seleção e filtro de downloads disponível.",
+        "Gerenciador mostra espaço utilizado, permite remover músicas e trata falta de espaço sem apagar perfis ou recordes; atualizações preservam os downloads."
+      ]
+    },
     {
       "category": "Tratamento de perda de conexão",
       "items": [

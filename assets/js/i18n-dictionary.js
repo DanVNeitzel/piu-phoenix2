@@ -6,6 +6,54 @@
 (function(root){
   'use strict';
   const rows=`
+Downloads offline|Offline downloads|Descargas sin conexión
+Baixe os canais que deseja jogar sem internet. Músicas repetidas entre canais são baixadas uma só vez.|Download the channels you want to play without internet. Songs shared by multiple channels are downloaded only once.|Descarga los canales que quieras jugar sin internet. Las canciones compartidas entre canales se descargan una sola vez.
+Escolha os canais|Choose channels|Elige los canales
+Baixar canais selecionados|Download selected channels|Descargar canales seleccionados
+Baixar música selecionada|Download selected song|Descargar canción seleccionada
+Preparar apenas a interface|Prepare interface only|Preparar solo la interfaz
+Cancelar download|Cancel download|Cancelar descarga
+Mostrar só músicas baixadas|Show downloaded songs only|Mostrar solo canciones descargadas
+Músicas baixadas|Downloaded songs|Canciones descargadas
+Os downloads ficam neste navegador e podem ser removidos para liberar espaço. O navegador pode apagar arquivos se o dispositivo ficar sem espaço. Skins não baixadas usam PHOENIX 2 sem internet.|Downloads stay in this browser and can be removed to free space. The browser may delete files if the device runs out of space. Skins that have not been downloaded use PHOENIX 2 offline.|Las descargas quedan en este navegador y se pueden eliminar para liberar espacio. El navegador puede borrar archivos si el dispositivo se queda sin espacio. Las skins no descargadas usan PHOENIX 2 sin conexión.
+Downloads offline exigem HTTPS ou localhost e um navegador compatível.|Offline downloads require HTTPS or localhost and a compatible browser.|Las descargas sin conexión requieren HTTPS o localhost y un navegador compatible.
+Downloads offline exigem HTTPS ou localhost e um navegador com suporte a armazenamento offline.|Offline downloads require HTTPS or localhost and a browser that supports offline storage.|Las descargas sin conexión requieren HTTPS o localhost y un navegador compatible con almacenamiento sin conexión.
+Sem internet. Use as músicas já baixadas.|No internet connection. Use your downloaded songs.|Sin conexión a internet. Usa las canciones ya descargadas.
+Interface disponível offline.|Interface available offline.|Interfaz disponible sin conexión.
+A interface será preparada no primeiro download.|The interface will be prepared with the first download.|La interfaz se preparará con la primera descarga.
+Música selecionada: {0}|Selected song: {0}|Canción seleccionada: {0}
+Música selecionada: {0} · Disponível offline|Selected song: {0} · Available offline|Canción seleccionada: {0} · Disponible sin conexión
+{0} · Disponível offline|{0} · Available offline|{0} · Disponible sin conexión
+{0} · {1}/{2} baixadas|{0} · {1}/{2} downloaded|{0} · {1}/{2} descargadas
+Músicas: {0} · Espaço livre estimado: {1}|Songs: {0} · Estimated free space: {1}|Canciones: {0} · Espacio libre estimado: {1}
+Primeiro download: {0} para preparar a interface, além das músicas escolhidas.|First download: {0} to prepare the interface, plus the selected songs.|Primera descarga: {0} para preparar la interfaz, además de las canciones elegidas.
+Não foi possível consultar o espaço disponível.|Unable to check available storage.|No se pudo consultar el espacio disponible.
+Remover download: {0}|Remove download: {0}|Eliminar descarga: {0}
+Remover|Remove|Eliminar
+Download removido. Seus recordes foram mantidos.|Download removed. Your records were kept.|Descarga eliminada. Tus récords se han conservado.
+Preparando download…|Preparing download…|Preparando descarga…
+Preparando o jogo para uso offline…|Preparing the game for offline play…|Preparando el juego para jugar sin conexión…
+Preparando o jogo para uso offline… {0}/{1}|Preparing the game for offline play… {0}/{1}|Preparando el juego para jugar sin conexión… {0}/{1}
+Baixando: {0}|Downloading: {0}|Descargando: {0}
+Baixando músicas… {0}/{1}|Downloading songs… {0}/{1}|Descargando canciones… {0}/{1}
+{0} músicas baixadas. Os canais selecionados estão disponíveis offline.|{0} songs downloaded. The selected channels are available offline.|{0} canciones descargadas. Los canales seleccionados están disponibles sin conexión.
+Música disponível offline.|Song available offline.|Canción disponible sin conexión.
+Interface disponível offline. Escolha os canais que deseja baixar.|Interface available offline. Choose the channels to download.|Interfaz disponible sin conexión. Elige los canales que quieras descargar.
+Cancelando download…|Canceling download…|Cancelando descarga…
+Mostrando apenas músicas baixadas.|Showing downloaded songs only.|Mostrando solo canciones descargadas.
+Mostrando a biblioteca completa.|Showing the full library.|Mostrando la biblioteca completa.
+Espaço insuficiente. Remova downloads e tente novamente. As músicas concluídas foram mantidas.|Not enough storage. Remove downloads and try again. Completed songs were kept.|Espacio insuficiente. Elimina descargas e inténtalo de nuevo. Las canciones completadas se han conservado.
+Download cancelado. As músicas concluídas foram mantidas.|Download canceled. Completed songs were kept.|Descarga cancelada. Las canciones completadas se han conservado.
+Conecte-se à internet para baixar músicas.|Connect to the internet to download songs.|Conéctate a internet para descargar canciones.
+Já existe um download em andamento.|A download is already in progress.|Ya hay una descarga en curso.
+Aguarde ou cancele o download antes de remover músicas.|Wait for the download or cancel it before removing songs.|Espera a que termine la descarga o cancélala antes de eliminar canciones.
+Não foi possível preparar o jogo offline. Verifique a conexão e o espaço disponível.|Unable to prepare the game offline. Check your connection and available storage.|No se pudo preparar el juego sin conexión. Comprueba la conexión y el espacio disponible.
+O download demorou demais. Verifique a conexão e tente novamente.|The download took too long. Check your connection and try again.|La descarga tardó demasiado. Comprueba la conexión e inténtalo de nuevo.
+Um arquivo da música está indisponível. Tente novamente.|A song file is unavailable. Try again.|Un archivo de la canción no está disponible. Inténtalo de nuevo.
+Um arquivo da música está vazio.|A song file is empty.|Un archivo de la canción está vacío.
+Chart indisponível para download.|Chart unavailable for download.|Chart no disponible para descargar.
+A música não possui áudio para download.|The song has no audio to download.|La canción no tiene audio para descargar.
+Progresso do download|Download progress|Progreso de la descarga
 Sem internet. Alguns recursos estão indisponíveis.|No internet connection. Some features are unavailable.|Sin conexión a internet. Algunas funciones no están disponibles.
 Não foi possível verificar a conexão. Tente novamente.|Unable to verify the connection. Try again.|No se pudo verificar la conexión. Inténtalo de nuevo.
 Conexão restabelecida.|Connection restored.|Conexión restablecida.

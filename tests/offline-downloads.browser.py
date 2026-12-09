@@ -1,0 +1,262 @@
+"""Real service worker/cache tests: python tests/offline-downloads.browser.py."""
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+from functools import partial
+from threading import Thread
+from playwright.sync_api import expect
+
+spec=importlib.util.spec_from_file_location('selection_fixture',Path(__file__).with_name('selection.browser.py'))
+fixture=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fixture)
+base=fixture.SelectionBrowserTests
+original_get=fixture.Handler.do_GET
+
+
+def offline_get(self):
+    if self.path.startswith('/game/'):
+        self.path=self.path[len('/game'):]
+    path=fixture.urlparse(self.path).path
+    release=getattr(self.server,'release',None)
+    if getattr(self.server,'remote_library',None) and path=='/Demo/SongPicker/Utils.js':
+        content=(fixture.ROOT/'Demo/SongPicker/Utils.js').read_text(encoding='utf-8').replace('https://danvneitzel.github.io/piu-songs/',self.server.remote_library+'/piu-songs/')
+        self.send(content,'application/javascript')
+    elif release and path in ['/offline-manifest.json','/sw.js','/index.html','/localStage.html']:
+        original=json.loads((fixture.ROOT/'changelog.json').read_text(encoding='utf-8'))['version']
+        content=(fixture.ROOT/path.lstrip('/')).read_text(encoding='utf-8').replace(original,release)
+        self.send(content,'application/json' if path.endswith('.json') else 'application/javascript' if path.endswith('.js') else 'text/html')
+    elif getattr(self.server,'broken_audio',False) and path.endswith('Test1.wav'):
+        self.send_error(503)
+    elif getattr(self.server,'fail_shell',False) and path=='/assets/js/next-stage.js':
+        self.send_error(503)
+    else:
+        original_get(self)
+
+
+fixture.Handler.do_GET=offline_get
+
+
+class OfflineTests(unittest.TestCase):
+    setUpClass=classmethod(base.setUpClass.__func__)
+    tearDownClass=classmethod(base.tearDownClass.__func__)
+    tearDown=base.tearDown
+    load=base.load
+
+    def setUp(self):
+        fixture.SelectionBrowserTests.setUp(self)
+        self.server.broken_audio=False
+        self.server.fail_shell=False
+        self.server.release=None
+        self.server.remote_library=None
+        # SW fetches intentionally use the real HTTP server, not page.route mocks.
+        self.page.set_default_timeout(20000)
+
+    def settings(self):
+        self.page.evaluate("bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsMenu')).show()")
+        expect(self.page.locator('#offline-channels input')).not_to_have_count(0)
+
+    def test_channels_download_once_reopen_offline_play_and_remove(self):
+        self.server.difficulty_style='pump-single'
+        self.load()
+        self.page.evaluate("localStorage.setItem('offline-test-record','keep')")
+        self.settings()
+        self.page.locator('[data-offline-channel="arcade-mix"]').check()
+        self.page.locator('[data-offline-channel="difficulty-single"]').check()
+        self.page.locator('#offline-download-channels').click()
+        expect(self.page.locator('#offline-progress-text')).to_contain_text('canais selecionados estão disponíveis offline',timeout=120000)
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),12)
+        self.assertEqual(len(set(self.page.evaluate('PiuOffline.list().map(record=>record.chart)'))),12)
+        expect(self.page.locator('#offline-count')).to_have_text('12')
+        self.page.wait_for_function('!!navigator.serviceWorker.controller')
+        self.context.set_offline(True)
+        # A cold page load cannot use the normal browser HTTP cache.
+        self.page.goto(self.origin+'/index.html?library=local&offline-test=1')
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate('loginContinue(false)')
+        self.assertTrue(self.page.evaluate('PiuOffline.isFiltered()'))
+        expect(self.page.locator('#online-song .active .offline-song-badge')).to_have_text('OFFLINE')
+        self.assertEqual(self.page.evaluate('localStorage.getItem("offline-test-record")'),'keep')
+        # Media elements issue Range requests, unlike the full-buffer audio decoder.
+        result=self.page.evaluate("""async()=>{
+          const audio=PiuOffline.list()[0].files.find(file=>file.url.endsWith('.wav')).url;
+          const response=await fetch(audio,{headers:{Range:'bytes=0-15'}});
+          return {status:response.status,length:(await response.arrayBuffer()).byteLength,range:response.headers.get('Content-Range')};
+        }""")
+        self.assertEqual(result['status'],206)
+        self.assertEqual(result['length'],16)
+        self.assertTrue(result['range'].startswith('bytes 0-15/'))
+        self.page.evaluate('play()')
+        self.page.wait_for_url('**/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && engine.stage?._playerStages[0]",timeout=25000)
+        self.assertFalse(self.errors)
+        self.page.goto(self.origin+'/index.html?library=local')
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate('loginContinue(false)')
+        self.settings()
+        self.page.locator('#offline-saved summary').click()
+        self.page.locator('#offline-list button').first.click()
+        expect(self.page.locator('#offline-count')).to_have_text('11')
+        expect(self.page.locator('#offline-progress-text')).to_contain_text('recordes foram mantidos')
+        self.assertEqual(self.page.evaluate('localStorage.getItem("offline-test-record")'),'keep')
+        # Save desktop/mobile evidence of the channel picker and download manager.
+        output=fixture.ROOT/'output'/'offline-downloads'
+        output.mkdir(parents=True,exist_ok=True)
+        self.page.locator('#offline-downloads').scroll_into_view_if_needed()
+        self.page.screenshot(path=str(output/'desktop.png'))
+        self.page.set_viewport_size({'width':390,'height':844})
+        self.page.locator('#offline-downloads').scroll_into_view_if_needed()
+        self.page.screenshot(path=str(output/'mobile.png'))
+
+    def test_failed_song_is_not_marked_and_retry_keeps_completed_songs(self):
+        self.load()
+        self.server.broken_audio=True
+        self.page.evaluate("window.downloadResult=PiuOffline.download(songsJson.children[0].children.slice(0,2),resources).then(()=> 'success',error=>error.message)")
+        # evaluate waits for promises; the full interface has now been installed.
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertIn('indisponível',self.page.evaluate('downloadResult'))
+        self.assertEqual(self.page.evaluate("PiuOffline.list()[0].title"),'Test 0')
+        self.server.broken_audio=False
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,2),resources)')
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),2)
+        self.assertEqual(self.page.evaluate("(async()=>{const names=await caches.keys();return names.filter(name=>name.includes(':song:')).length;})()"),2)
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.wait_for_function('songsJson?.children[0].children.length===2')
+        self.assertFalse(self.errors)
+
+    def test_failed_interface_install_is_not_reported_ready(self):
+        self.load()
+        self.server.fail_shell=True
+        message=self.page.evaluate("PiuOffline.prepare().then(()=> 'success',error=>error.message)")
+        self.assertIn('não foi',message.lower())
+        self.assertFalse(self.page.evaluate('PiuOffline.isReady()'))
+        self.assertEqual(self.page.evaluate("(async()=> (await caches.keys()).filter(name=>name.includes(':shell:')).length)()"),0)
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),0)
+
+    def test_cancel_and_quota_preserve_completed_downloads_and_player_data(self):
+        self.load()
+        self.page.evaluate('PiuOffline.prepare()')
+        self.page.evaluate("""async()=>{
+          localStorage.setItem('offline-player-data','keep');
+          const put=Cache.prototype.put;
+          Cache.prototype.put=function(key,response){if(String(key).endsWith('.wav'))throw new DOMException('Full','QuotaExceededError');return put.call(this,key,response);};
+          try{await PiuOffline.download(songsJson.children[0].children.slice(0,1),resources);}
+          catch(error){window.quotaMessage=error.message;}
+          finally{Cache.prototype.put=put;}
+        }""")
+        self.assertIn('Espaço insuficiente',self.page.evaluate('quotaMessage'))
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),0)
+        self.page.evaluate("""async()=>{
+          const cancel=event=>{if(event.detail.text==='Baixando músicas…'&&event.detail.done===1)PiuOffline.cancel();};
+          addEventListener('piu:downloadprogress',cancel);
+          try{await PiuOffline.download(songsJson.children[0].children,resources);}
+          catch(error){window.cancelMessage=error.message;}
+          finally{removeEventListener('piu:downloadprogress',cancel);}
+        }""")
+        self.assertIn('cancelado',self.page.evaluate('cancelMessage'))
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertEqual(self.page.evaluate('localStorage.getItem("offline-player-data")'),'keep')
+
+    def test_interface_update_preserves_music_and_can_reopen_offline(self):
+        self.load()
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+        self.page.wait_for_function('!!navigator.serviceWorker.controller')
+        version=json.loads((fixture.ROOT/'changelog.json').read_text(encoding='utf-8'))['version']
+        parts=version.split('.')
+        parts[-1]=str(int(parts[-1])+1)
+        self.server.release='.'.join(parts)
+        self.page.evaluate('PiuOffline.prepare()')
+        self.page.evaluate('PiuOffline.activateUpdate()')
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        expect(self.page.locator('[data-app-version]').first).to_have_text('v'+self.server.release)
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+        self.assertFalse(self.errors)
+
+    def test_subdirectory_and_selected_skin_are_available_offline(self):
+        self.page.goto(self.origin+'/game/index.html?library=local')
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate("loginContinue(false);PiuGameSettings.apply({...PiuGameSettings.read(),skin:'FIESTA2'})")
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,2),resources)')
+        self.assertEqual(self.page.evaluate("(async()=> (await navigator.serviceWorker.getRegistration()).scope)()"),self.origin+'/game/')
+        self.assertEqual(self.page.evaluate("(async()=> (await caches.keys()).filter(name=>name.includes(':skin:')).length)()"),1)
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+        self.assertEqual(self.page.evaluate("PiuOffline.resolveSkin('FIESTA2')"),'FIESTA2')
+        self.assertEqual(self.page.evaluate("PiuOffline.resolveSkin('NX2-DOG')"),'PHOENIX2')
+        self.page.locator('#arcade-insert').click()
+        self.page.evaluate('loginContinue(false);play()')
+        self.page.wait_for_url('**/game/localStage.html')
+        self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && !document.documentElement.classList.contains('stage-loading')",timeout=25000)
+        self.assertEqual(self.page.evaluate('config.noteskin'),'FIESTA2')
+        self.assertFalse(self.errors)
+
+    def test_cancel_during_interface_preparation_cleans_partial_cache(self):
+        self.load()
+        result=self.page.evaluate("""async()=>{
+          const cancel=event=>{if(event.detail.text==='Preparando o jogo para uso offline…'&&event.detail.done>=5)PiuOffline.cancel();};
+          addEventListener('piu:downloadprogress',cancel);
+          try{await PiuOffline.download(songsJson.children[0].children.slice(0,1),resources);return 'success';}
+          catch(error){return error.message;}
+          finally{removeEventListener('piu:downloadprogress',cancel);}
+        }""")
+        self.assertIn('cancelado',result)
+        self.assertEqual(self.page.evaluate('PiuOffline.list().length'),0)
+        self.assertEqual(self.page.evaluate("(async()=> (await caches.keys()).filter(name=>name.includes(':shell:')).length)()"),0)
+
+    def test_external_library_with_cors_reopens_and_plays_offline(self):
+        class CorsHandler(fixture.Handler):
+            def end_headers(self):
+                self.send_header('Access-Control-Allow-Origin','*')
+                super().end_headers()
+        library_server=fixture.SelectionHTTPServer(('127.0.0.1',0),partial(CorsHandler,directory=str(fixture.ROOT)))
+        for name in ['empty','delay','charts','difficulty_style','meter','mode_charts','phoenix_pack','index_requests','index_delay','index_error','audio']:
+            setattr(library_server,name,getattr(self.server,name))
+        Thread(target=library_server.serve_forever,daemon=True).start()
+        self.server.remote_library=f'http://127.0.0.1:{library_server.server_port}'
+        try:
+            self.page.goto(self.origin+'/index.html')
+            self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+            self.assertEqual(self.page.evaluate('resources'),self.server.remote_library+'/piu-songs/')
+            self.page.locator('#arcade-insert').click()
+            self.page.evaluate('loginContinue(false)')
+            self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+            self.context.set_offline(True)
+            self.page.reload()
+            self.page.wait_for_function('selsong?.levels.length && chart_level!==null')
+            self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
+            self.page.locator('#arcade-insert').click()
+            self.page.evaluate('loginContinue(false);play()')
+            self.page.wait_for_url('**/localStage.html')
+            self.page.wait_for_function("typeof engine!=='undefined' && engine?.song?.context?.state==='running' && !document.documentElement.classList.contains('stage-loading')",timeout=25000)
+            self.assertFalse(self.errors)
+        finally:
+            library_server.shutdown()
+            library_server.server_close()
+
+    def test_download_controls_translate_and_keep_keyboard_access(self):
+        self.load()
+        self.settings()
+        self.page.evaluate("PiuI18n.setLanguage('en')")
+        expect(self.page.locator('#offline-downloads h3')).to_have_text('Offline downloads')
+        expect(self.page.locator('#offline-download-channels')).to_have_text('Download selected channels')
+        self.page.locator('[data-offline-channel="arcade-mix"]').focus()
+        self.page.keyboard.press('Space')
+        expect(self.page.locator('[data-offline-channel="arcade-mix"]')).to_be_checked()
+        expect(self.page.locator('#offline-download-channels')).to_be_enabled()
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('#settingsMenu')).to_be_hidden()
+        self.assertFalse(self.errors)
+
+
+del base
+
+if __name__=='__main__':
+    unittest.main()
