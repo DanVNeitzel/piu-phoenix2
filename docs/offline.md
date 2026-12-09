@@ -15,6 +15,8 @@ Os downloads transferem até três músicas simultaneamente, com limite de memó
 
 Para remover várias músicas, abra **Músicas baixadas**, marque as desejadas e clique em **Remover selecionadas**. Use **Selecionar todas** para marcar a lista inteira. A interface e os dados dos jogadores permanecem salvos.
 
+Se um áudio ou chart estiver ausente ou inválido, a fila continua com as outras músicas. Ao terminar, o resumo informa quantas foram baixadas e quantas falharam. Abra **Músicas com falha** para conferir o arquivo e o motivo; use **Tentar novamente as músicas com falha** para repetir apenas essas músicas. Arquivos incompletos não são marcados como disponíveis offline. Cancelamento, falta de espaço, perda de conexão e limite de solicitações do servidor interrompem a fila com os arquivos concluídos preservados. Um HTTP 404 persistente exige corrigir ou publicar o arquivo na biblioteca de origem.
+
 ## Atualizações e manutenção
 
 O Service Worker `sw.js` tem escopo relativo à instalação, incluindo hospedagens em subdiretórios. Cada versão mantém sua interface em um cache separado dos downloads e dos dados dos jogadores. Uma instalação incompleta é descartada. A versão seguinte aguarda o fechamento das abas; o botão existente de atualização/reinício também pode ativá-la explicitamente. A interface anterior é preservada durante a transição.

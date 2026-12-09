@@ -1,7 +1,23 @@
 {
-  "version": "0.8.224",
+  "version": "0.8.226",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Critérios dos plates PG e UG corrigidos",
+      "items": [
+        "Perfect Game (PG) exige somente Perfects; Ultimate Game (UG) permite Perfects e Greats, sem Goods, Bads ou Misses.",
+        "Recordes e histórico com todos os julgamentos salvos exibem o plate recalculado; registros sem dados completos são preservados.",
+        "Ordem de prioridade dos plates atualizada nas comparações de títulos e no painel do jogador."
+      ]
+    },
+    {
+      "category": "Downloads continuam após falhas de músicas",
+      "items": [
+        "Arquivos de músicas ausentes ou inválidos são registrados como falhas sem cancelar o restante do canal, mantendo os três downloads simultâneos.",
+        "Resumo final separa músicas baixadas das que falharam, com identificação do arquivo e botão para tentar novamente somente essas músicas.",
+        "Arquivos incompletos não recebem selo offline; cancelamento, falta de espaço, perda de rede e limite de solicitações continuam encerrando a fila com os downloads concluídos preservados."
+      ]
+    },
     {
       "category": "Visual PHOENIX 2 no CO-OP",
       "items": [

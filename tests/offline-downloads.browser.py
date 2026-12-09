@@ -45,6 +45,9 @@ def offline_get(self):
         self.send(content,'application/json' if path.endswith('.json') else 'application/javascript' if path.endswith('.js') else 'text/html')
     elif getattr(self.server,'broken_audio',False) and path.endswith('Test1.wav'):
         self.send_error(503)
+    elif any(path.endswith(f'/Test{index}.wav') for index in getattr(self.server,'missing_audio',set())):
+        self.server.missing_attempts+=1
+        self.send_error(404)
     elif getattr(self.server,'transient_audio',False) and path.endswith('Test0.wav'):
         self.server.transient_attempts+=1
         if self.server.transient_attempts<3:self.send_error(503)
@@ -81,6 +84,8 @@ class OfflineTests(unittest.TestCase):
     def setUp(self):
         fixture.SelectionBrowserTests.setUp(self)
         self.server.broken_audio=False
+        self.server.missing_audio=set()
+        self.server.missing_attempts=0
         self.server.fail_shell=False
         self.server.fail_graphics=False
         self.server.release=None
@@ -142,7 +147,7 @@ class OfflineTests(unittest.TestCase):
         self.page.locator('[data-offline-channel="arcade-mix"]').check()
         self.page.locator('[data-offline-channel="difficulty-single"]').check()
         self.page.locator('#offline-download-channels').click()
-        expect(self.page.locator('#offline-progress-text')).to_contain_text('canais selecionados estão disponíveis offline',timeout=120000)
+        expect(self.page.locator('#offline-progress-text')).to_have_text('Download concluído: 12 músicas baixadas.',timeout=120000)
         self.assertEqual(self.page.evaluate('PiuOffline.list().length'),12)
         self.assertEqual(len(set(self.page.evaluate('PiuOffline.list().map(record=>record.chart)'))),12)
         expect(self.page.locator('#offline-count')).to_have_text('12')
@@ -205,11 +210,13 @@ class OfflineTests(unittest.TestCase):
         self.load()
         self.page.evaluate('PiuOffline.prepare()')
         self.server.broken_audio=True
-        self.page.evaluate("window.downloadResult=PiuOffline.download(songsJson.children[0].children.slice(0,2),resources).then(()=> 'success',error=>error.message)")
+        self.page.evaluate("window.downloadResult=PiuOffline.download(songsJson.children[0].children.slice(0,2),resources)")
         # evaluate waits for promises; the full interface has now been installed.
         self.assertEqual(self.page.evaluate('PiuOffline.list().length'),1)
-        self.assertIn('Test1.wav (HTTP 503)',self.page.evaluate('downloadResult'))
-        self.assertIn('Test 1',self.page.evaluate('downloadResult'))
+        self.assertEqual(self.page.evaluate('downloadResult'),1)
+        self.assertIn('Test1.wav (HTTP 503)',self.page.evaluate('PiuOffline.lastDownloadReport().failed[0].message'))
+        self.assertEqual(self.page.evaluate('PiuOffline.lastDownloadReport().failed[0].title'),'Test 1')
+        self.assertTrue(self.page.evaluate('PiuOffline.lastDownloadReport().finished'))
         self.assertEqual(self.page.evaluate("PiuOffline.list()[0].title"),'Test 0')
         self.server.broken_audio=False
         self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,2),resources)')
@@ -433,6 +440,35 @@ class OfflineTests(unittest.TestCase):
         result=self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,6),resources)')
         self.assertEqual(result,0)
         self.assertEqual(self.server.audio_requests,requests)
+        self.assertFalse(self.errors)
+
+    def test_missing_audio_continues_the_channel_and_retries_only_failed_songs(self):
+        self.load()
+        self.settings()
+        self.page.locator('#offline-prepare').click()
+        expect(self.page.locator('[data-offline-channel="arcade-mix"]')).to_be_enabled(timeout=120000)
+        self.server.missing_audio={1}
+        self.server.audio_delay=.15
+        self.page.locator('[data-offline-channel="arcade-mix"]').check()
+        self.page.locator('#offline-download-channels').click()
+        expect(self.page.locator('#offline-progress-text')).to_contain_text('11 músicas baixadas e 1 com falha',timeout=120000)
+        expect(self.page.locator('#offline-count')).to_have_text('11')
+        expect(self.page.locator('#offline-failure-count')).to_have_text('1')
+        expect(self.page.locator('#offline-failure-list li')).to_have_count(1)
+        expect(self.page.locator('#offline-failure-list')).to_contain_text('Test1.wav (HTTP 404)')
+        self.assertEqual(self.server.missing_attempts,1)
+        self.assertTrue(self.page.evaluate('PiuOffline.lastDownloadReport().finished'))
+        self.assertEqual(self.page.evaluate('PiuOffline.lastDownloadReport().processed'),12)
+        self.assertFalse(self.page.evaluate('PiuOffline.has(songsJson.children[0].children[1],resources)'))
+        self.assertEqual(self.page.evaluate("(async()=> (await caches.keys()).filter(name=>name.includes(':song:')).length)()"),11)
+        requests=self.server.audio_requests
+        self.server.missing_audio.clear()
+        self.page.locator('#offline-retry-failed').click()
+        expect(self.page.locator('#offline-progress-text')).to_have_text('Download concluído: 1 música baixada.')
+        expect(self.page.locator('#offline-count')).to_have_text('12')
+        expect(self.page.locator('#offline-failures')).to_be_hidden()
+        self.assertEqual(self.server.audio_requests,requests+1)
+        self.assertEqual(self.page.evaluate('PiuOffline.lastDownloadReport().failed.length'),0)
         self.assertFalse(self.errors)
 
 

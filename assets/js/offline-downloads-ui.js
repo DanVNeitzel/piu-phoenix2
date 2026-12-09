@@ -21,6 +21,8 @@
     <button type="button" id="offline-cancel" class="settings-danger" hidden>Cancelar download</button>
     <label class="offline-filter"><input type="checkbox" id="offline-only"> Mostrar só músicas baixadas</label>
     <p id="offline-progress-text" role="status" aria-live="polite"></p><progress id="offline-progress" max="1" value="0" hidden aria-label="Progresso do download"></progress>
+    <details id="offline-failures" hidden><summary>Músicas com falha <span id="offline-failure-count">0</span></summary>
+      <ul id="offline-failure-list"></ul><button type="button" id="offline-retry-failed" class="settings-secondary">Tentar novamente as músicas com falha</button></details>
     <details id="offline-saved"><summary>Músicas baixadas <span id="offline-count">0</span></summary>
       <div class="offline-removal-actions"><label class="offline-filter"><input type="checkbox" id="offline-select-all"> Selecionar todas</label>
       <span id="offline-selection-count" role="status"></span><button type="button" id="offline-remove-selected" class="settings-danger" disabled>Remover selecionadas</button></div>
@@ -57,6 +59,17 @@
     byId('offline-remove-selected').disabled=working||api.isBusy()||selectedSaved.size===0;
     byId('offline-selection-count').textContent=selectedSaved.size+' selecionadas';
   }
+  function renderFailures(){
+    const failures=api.lastDownloadReport()?.failed||[];
+    byId('offline-failures').hidden=failures.length===0;
+    byId('offline-failure-count').textContent=String(failures.length);
+    byId('offline-retry-failed').disabled=working||api.isBusy()||!api.isReady()||navigator.onLine===false||!failures.length;
+    const fragment=document.createDocumentFragment();
+    if(byId('offline-failures').open)for(const failure of failures){
+      const item=document.createElement('li');item.textContent=failure.message;fragment.append(item);
+    }
+    byId('offline-failure-list').replaceChildren(fragment);
+  }
   function renderChannels(){
     const source=api.catalogue();
     if(source!==channelSource){chosen.clear();channelSource=source;}
@@ -89,7 +102,7 @@
     byId('offline-support').textContent=!api.supported?'Downloads offline exigem HTTPS ou localhost e um navegador compatível.':
       navigator.onLine===false?'Sem internet. Use as músicas já baixadas.':api.isReady()?'Interface disponível offline.':'Baixe a interface para liberar os downloads de músicas e canais.';
     byId('offline-current-song').textContent=current()?'Música selecionada: '+current().name+(api.has(current(),library())?' · Disponível offline':''):'';
-    renderChannels();buttons();badges();
+    renderChannels();buttons();badges();renderFailures();
     const fragment=document.createDocumentFragment();
     for(const record of byId('offline-saved').open?saved:[]){
       const row=document.createElement('div'),label=document.createElement('label'),text=document.createElement('span'),select=document.createElement('input'),remove=document.createElement('button');
@@ -114,9 +127,22 @@
     finally{working=false;byId('offline-progress').hidden=true;await render();}
   }
   byId('offline-download-channels').onclick=()=>{
-    const selected=entries();void run(async()=>{const count=await api.download(selected,library());return count+' músicas baixadas. Os canais selecionados estão disponíveis offline.';});
+    const selected=entries();void run(()=>downloadEntries(selected,library()));
   };
-  byId('offline-download-song').onclick=()=>{const entry=current();if(entry)void run(async()=>{await api.download([entry],library());return 'Música disponível offline.';});};
+  async function downloadEntries(selected,source,forceReload=false){
+    const count=await api.download(selected,source,{forceReload}),failed=api.lastDownloadReport()?.failed.length||0;
+    if(failed){
+      byId('offline-failures').open=true;
+      return 'Download finalizado: '+count+' músicas baixadas e '+failed+' com falha. Consulte a lista e tente novamente as músicas com falha.';
+    }
+    return count===1?'Download concluído: 1 música baixada.':'Download concluído: '+count+' músicas baixadas.';
+  }
+  byId('offline-download-song').onclick=()=>{const entry=current();if(entry)void run(()=>downloadEntries([entry],library()));};
+  byId('offline-retry-failed').onclick=()=>{
+    const report=api.lastDownloadReport();
+    if(report?.failed.length)void run(()=>downloadEntries(report.failed.map(item=>item.entry),report.library,true));
+  };
+  byId('offline-failures').addEventListener('toggle',renderFailures);
   byId('offline-prepare').onclick=()=>run(async()=>{await api.prepare();return 'Interface disponível offline. Escolha os canais que deseja baixar.';},{message:'Baixando interface…'});
   byId('offline-select-all').onchange=()=>{
     selectedSaved.clear();if(byId('offline-select-all').checked)api.list().forEach(record=>selectedSaved.add(record.cacheName));

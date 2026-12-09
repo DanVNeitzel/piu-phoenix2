@@ -6,6 +6,7 @@
   const marker=new URL('__offline__/record',base).href;
   const supported=isSecureContext&&'serviceWorker' in navigator&&'caches' in root;
   let records=[],manifest=null,preparing=null,preparationController=null,operation=null,removing=false,ready=false,readyVersion=loadedVersion,filtered=false,catalogue=null;
+  let lastReport=null;
   const fallbackLibraries=new Set();
   const availableSkins=new Set(['PHOENIX2','FIESTA']);
   const availableSongs=new Set();
@@ -164,6 +165,7 @@
     if(!Array.isArray(data.children?.[0]?.children))throw new Error('Catálogo da biblioteca inválido.');
     const name=prefix+'library:'+encodeURIComponent(library);
     await (await caches.open(name)).put(new URL('songs.json',library),response);
+    return data;
   }
   async function ensureSkin(data,skin,signal){
     if(['PHOENIX2','FIESTA'].includes(skin))return null;
@@ -182,7 +184,7 @@
       availableSkins.add(skin);return name;
     }catch(error){await caches.delete(name);throw error;}
   }
-  async function storeSong(entry,library,skin,skinCache,signal){
+  async function storeSong(entry,library,skin,skinCache,signal,forceReload=false){
     const chart=chartURL(entry,library);if(!chart||has(entry,library))return;
     const name=prefix+'song:'+crypto.randomUUID(),cache=await caches.open(name),files=[];
     const urls=new Map(),omittedImages=[];
@@ -197,7 +199,7 @@
       const filename=decodeURIComponent(new URL(address).pathname.split('/').pop());
       const reason=detail||(response?(response.status===200?'resposta inválida':'HTTP '+response.status):'falha de conexão');
       const error=new Error('Não foi possível baixar "'+entry.name+'": '+filename+' ('+reason+'). Tente novamente.');
-      error.cause=cause;return error;
+      error.cause=cause;error.networkFailure=!!cause;error.downloadFile=true;error.status=response?.status||null;error.url=address;error.file=filename;return error;
     }
     async function fileResponse(address){
       for(let attempt=0;attempt<3;attempt++){
@@ -209,7 +211,7 @@
         signal.throwIfAborted();
         let response;
         try{
-          response=await fetchComplete(address,{cache:attempt?'reload':'default',signal,mode:'cors',credentials:'omit'});
+          response=await fetchComplete(address,{cache:attempt||forceReload?'reload':'default',signal,mode:'cors',credentials:'omit'});
         }catch(error){
           if(signal.aborted||error.name==='QuotaExceededError')throw error;
           if(attempt===2)throw failure(address,null,error);
@@ -223,7 +225,7 @@
     try{
       // Read metadata first: MUSIC and BANNER can exist without catalogue entries.
       const response=await fileResponse(chart);
-      const text=await response.text();if(!/#NOTES\s*:/i.test(text))throw new Error('O arquivo da música não contém um chart válido.');
+      const text=await response.text();if(!/#NOTES\s*:/i.test(text))throw failure(chart,null,null,'chart inválido');
       for(const key of ['MUSIC','BANNER','BACKGROUND']){
         const value=text.match(new RegExp('#'+key+'\\s*:\\s*([^;]+);','i'))?.[1]?.trim();
         if(!value)continue;
@@ -240,7 +242,7 @@
         }
       }
       urls.delete(chart);
-      if(![...urls.values()].some(Boolean))throw new Error('A música não possui áudio para download.');
+      if(![...urls.values()].some(Boolean))throw failure(chart,null,null,'áudio não informado');
       const chartResponse=new Response(text,{headers:{'Content-Type':'text/plain;charset=utf-8'}});
       await cache.put(chart,chartResponse);files.push({url:chart,bytes:new TextEncoder().encode(text).length});
       for(const [address,required] of urls){
@@ -265,27 +267,33 @@
       return completed;
     }catch(error){await caches.delete(name);throw error;}
   }
-  async function download(entries,library){
+  async function download(entries,library,{forceReload=false}={}){
     if(operation||preparing||removing)throw new Error('Já existe um download em andamento.');
     await initialized;
     const data=await preparedManifest();
     if(!data){ready=false;emit();throw new Error('Baixe a interface antes de baixar músicas ou canais.');}
     if(navigator.onLine===false)throw new Error('Conecte-se à internet para baixar músicas.');
-    const controller=operation=new AbortController();let firstFailure=null;emit(true);
+    const controller=operation=new AbortController();let firstFailure=null;
+    const report=lastReport={library,downloaded:0,processed:0,total:0,failed:[],finished:false};emit(true);
     try{
       await refresh();
       const unique=new Map(entries.map(entry=>[chartURL(entry,library),entry]));unique.delete(null);
-      const songs=[...unique.values()].filter(entry=>!has(entry,library));
-      if(!songs.length)return 0;
+      let songs=[...unique.values()].filter(entry=>!has(entry,library));
+      report.total=songs.length;
+      if(!songs.length){report.finished=true;return 0;}
       const space=await navigator.storage?.estimate?.();
       if(space?.quota&&space.quota-space.usage<5*1048576)throw Object.assign(new Error('Espaço insuficiente.'),{name:'QuotaExceededError'});
-      await saveCatalogue(library,controller.signal);
+      const freshCatalogue=await saveCatalogue(library,controller.signal),freshEntries=new Map();
+      for(const stage of freshCatalogue.children[0].children)for(const entry of stage.children||[]){
+        const chart=chartURL(entry,library);if(chart)freshEntries.set(chart,entry);
+      }
+      songs=songs.map(entry=>freshEntries.get(chartURL(entry,library))||entry);
       const skin=root.PiuGameSettings?.read().skin||'PHOENIX2';
       const skinCache=songs.length?await ensureSkin(data,skin,controller.signal):null;
       const registration=await navigator.serviceWorker.getRegistration(base.href);
       const workers=[registration?.active,registration?.waiting].filter(Boolean);
       workers.forEach(worker=>worker.postMessage({type:'piu:downloads-changed',silent:true}));
-      let next=0,completed=0;
+      let next=0;
       progress('Baixando músicas…',0,songs.length);
       // Three complete songs at a time bound memory and connection use.
       // Drain all workers before returning so cancellation cannot leave late writes.
@@ -293,20 +301,31 @@
         while(next<songs.length&&!controller.signal.aborted){
           const entry=songs[next++];
           try{
-            const stored=await storeSong(entry,library,skin,skinCache,controller.signal);
+            const stored=await storeSong(entry,library,skin,skinCache,controller.signal,forceReload);
             if(stored)workers.forEach(worker=>worker.postMessage({type:'piu:downloads-changed',silent:true,added:{cacheName:stored.cacheName,files:stored.files}}));
-            progress('Baixando músicas…',++completed,songs.length);announceDownloads();
+            report.downloaded++;report.processed++;
           }catch(error){
-            if(!controller.signal.aborted){firstFailure=error;controller.abort(error);}
-            break;
+            if(controller.signal.aborted)break;
+            if(error.downloadFile){
+              report.failed.push({entry,chart:chartURL(entry,library),title:entry.name,message:error.message,file:error.file,url:error.url,status:error.status});
+              report.processed++;
+            }
+            // Missing/corrupt song files are isolated. Cancellation, storage
+            // failures and a lost network still stop the batch safely.
+            const unavailable=navigator.onLine===false||(error.networkFailure&&await root.PiuNetwork?.check()===false);
+            if(!error.downloadFile||unavailable||error.status===429){
+              firstFailure=error;controller.abort(error);break;
+            }
           }
+          progress('Baixando músicas…',report.processed,songs.length);announceDownloads();
         }
       }));
       if(firstFailure)throw firstFailure;
       controller.signal.throwIfAborted();
+      report.finished=true;
       // Ask for persistence after the user explicitly requested downloads.
       try{await navigator.storage?.persist?.();}catch(_){}
-      return songs.length;
+      return report.downloaded;
     }catch(error){
       if(error.name==='QuotaExceededError')throw new Error('Espaço insuficiente. Remova downloads e tente novamente. As músicas concluídas foram mantidas.');
       if(!firstFailure&&(controller.signal.aborted||error.name==='AbortError'))throw new Error('Download cancelado. As músicas concluídas foram mantidas.');
@@ -349,6 +368,7 @@
     });
   }
   root.PiuOffline={supported,initialized,prepare,download,remove,removeMany,storage,has,chartURL,fetchCatalogue,filterCatalogue,resolveSkin,activateUpdate,getManifest,
+    lastDownloadReport:()=>lastReport?{...lastReport,failed:lastReport.failed.map(item=>({...item}))}:null,
     catalogue:()=>catalogue,
     list:()=>records.slice(),isReady:()=>ready,isBusy:()=>!!operation||!!preparing||removing,canCancel:()=>!!operation||!!preparing,isFiltered:()=>filtered,isOffline:offline,onlyDownloaded,
     cancel(){

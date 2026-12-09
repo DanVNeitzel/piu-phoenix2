@@ -22,3 +22,8 @@
 .offline-saved-song button{flex:0 0 auto;margin:0!important}
 #offline-downloads .offline-help{margin-top:14px;font:12px/1.5 system-ui;color:#c2c9bb}
 .offline-song-badge{position:absolute;right:4px;top:4px;z-index:4;padding:3px 5px;border:1px solid #c7f078;background:#182b12ed;color:#dfff9c;font:700 9px/1 system-ui;pointer-events:none}
+#offline-failures{border:1px solid #b68038;border-radius:6px;padding:10px;margin:12px 0;color:#ffe0a6}
+#offline-failures summary{cursor:pointer}
+#offline-failure-list{max-height:230px;overflow:auto;padding-left:20px;font:13px/1.5 system-ui}
+#offline-failure-list li{padding:6px 0;overflow-wrap:anywhere}
+#offline-retry-failed{max-width:100%;white-space:normal}

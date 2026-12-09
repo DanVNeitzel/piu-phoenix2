@@ -52,7 +52,7 @@
       const value=title.kind==='plays'?state.plays:state.ratings[title.mode].total;
       return {value,target:title.points,complete:value>=title.points};
     }
-    const plates=['UG','PG','EG','SG','MG','TG','FG','RG'];
+    const plates=['PG','UG','EG','SG','MG','TG','FG','RG'];
     const complete=state.records.some(r=>eligible(r) && r.ssc===title.chart.ssc && r.chart===title.chart.chart && r.type===title.chart.type && String(r.level)===title.chart.level &&
       (!title.minimumScore||r.score>=title.minimumScore) && (!title.minimumPlate||plates.indexOf(r.plate)>=0 && plates.indexOf(r.plate)<=plates.indexOf(title.minimumPlate)));
     return {value:complete?1:0,target:1,complete};

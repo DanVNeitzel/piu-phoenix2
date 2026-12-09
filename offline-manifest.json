@@ -1,98 +1,98 @@
 {
   "schema": 1,
-  "version": "0.8.224",
-  "bytes": 81907329,
+  "version": "0.8.226",
+  "bytes": 81913694,
   "shell": [
     {
-      "url": "assets/app-settings.css?v=0.8.224",
+      "url": "assets/app-settings.css?v=0.8.226",
       "bytes": 10257
     },
     {
-      "url": "assets/app-update-notice.css?v=0.8.224",
+      "url": "assets/app-update-notice.css?v=0.8.226",
       "bytes": 2800
     },
     {
-      "url": "assets/arcade-arrows.css?v=0.8.224",
+      "url": "assets/arcade-arrows.css?v=0.8.226",
       "bytes": 1068
     },
     {
-      "url": "assets/arcade-modifiers.css?v=0.8.224",
+      "url": "assets/arcade-modifiers.css?v=0.8.226",
       "bytes": 3242
     },
     {
-      "url": "assets/arcade-navigation-labels.css?v=0.8.224",
+      "url": "assets/arcade-navigation-labels.css?v=0.8.226",
       "bytes": 711
     },
     {
-      "url": "assets/arcade-opening.css?v=0.8.224",
+      "url": "assets/arcade-opening.css?v=0.8.226",
       "bytes": 10961
     },
     {
-      "url": "assets/arcade-typography.css?v=0.8.224",
+      "url": "assets/arcade-typography.css?v=0.8.226",
       "bytes": 9193
     },
     {
-      "url": "assets/basic-mode.css?v=0.8.224",
+      "url": "assets/basic-mode.css?v=0.8.226",
       "bytes": 8070
     },
     {
-      "url": "assets/changelog.css?v=0.8.224",
+      "url": "assets/changelog.css?v=0.8.226",
       "bytes": 4609
     },
     {
-      "url": "assets/channel-carousel.css?v=0.8.224",
+      "url": "assets/channel-carousel.css?v=0.8.226",
       "bytes": 7085
     },
     {
-      "url": "assets/channel-label.css?v=0.8.224",
+      "url": "assets/channel-label.css?v=0.8.226",
       "bytes": 748
     },
     {
-      "url": "assets/channel-library.css?v=0.8.224",
+      "url": "assets/channel-library.css?v=0.8.226",
       "bytes": 2294
     },
     {
-      "url": "assets/command-icons.css?v=0.8.224",
+      "url": "assets/command-icons.css?v=0.8.226",
       "bytes": 7349
     },
     {
-      "url": "assets/command-panel.css?v=0.8.224",
+      "url": "assets/command-panel.css?v=0.8.226",
       "bytes": 7644
     },
     {
-      "url": "assets/coop.css?v=0.8.224",
+      "url": "assets/coop.css?v=0.8.226",
       "bytes": 4078
     },
     {
-      "url": "assets/css/bga.css?v=0.8.224",
+      "url": "assets/css/bga.css?v=0.8.226",
       "bytes": 1060
     },
     {
-      "url": "assets/css/bootstrap.min.css?v=0.8.224",
+      "url": "assets/css/bootstrap.min.css?v=0.8.226",
       "bytes": 163879
     },
     {
-      "url": "assets/css/localStageStyle.css?v=0.8.224",
+      "url": "assets/css/localStageStyle.css?v=0.8.226",
       "bytes": 6615
     },
     {
-      "url": "assets/css/material_symbols_outlined.css?v=0.8.224",
+      "url": "assets/css/material_symbols_outlined.css?v=0.8.226",
       "bytes": 584
     },
     {
-      "url": "assets/css/mobile.css?v=0.8.224",
+      "url": "assets/css/mobile.css?v=0.8.226",
       "bytes": 113604
     },
     {
-      "url": "assets/css/noteskin.css?v=0.8.224",
+      "url": "assets/css/noteskin.css?v=0.8.226",
       "bytes": 12112
     },
     {
-      "url": "assets/css/rush.css?v=0.8.224",
+      "url": "assets/css/rush.css?v=0.8.226",
       "bytes": 1039
     },
     {
-      "url": "assets/css/speed.css?v=0.8.224",
+      "url": "assets/css/speed.css?v=0.8.226",
       "bytes": 1022
     },
     {
@@ -104,11 +104,11 @@
       "bytes": 2545
     },
     {
-      "url": "assets/desktop.css?v=0.8.224",
+      "url": "assets/desktop.css?v=0.8.226",
       "bytes": 11259
     },
     {
-      "url": "assets/feature-panels.css?v=0.8.224",
+      "url": "assets/feature-panels.css?v=0.8.226",
       "bytes": 7095
     },
     {
@@ -144,15 +144,15 @@
       "bytes": 229584
     },
     {
-      "url": "assets/game-pause.css?v=0.8.224",
+      "url": "assets/game-pause.css?v=0.8.226",
       "bytes": 2205
     },
     {
-      "url": "assets/gameplay-bga.css?v=0.8.224",
+      "url": "assets/gameplay-bga.css?v=0.8.226",
       "bytes": 477
     },
     {
-      "url": "assets/gameplay-layout.css?v=0.8.224",
+      "url": "assets/gameplay-layout.css?v=0.8.226",
       "bytes": 11426
     },
     {
@@ -2028,359 +2028,359 @@
       "bytes": 2572
     },
     {
-      "url": "assets/js/ability-goals.js?v=0.8.224",
+      "url": "assets/js/ability-goals.js?v=0.8.226",
       "bytes": 3874
     },
     {
-      "url": "assets/js/active-modifiers.js?v=0.8.224",
+      "url": "assets/js/active-modifiers.js?v=0.8.226",
       "bytes": 1599
     },
     {
-      "url": "assets/js/app-settings.js?v=0.8.224",
+      "url": "assets/js/app-settings.js?v=0.8.226",
       "bytes": 11833
     },
     {
-      "url": "assets/js/app-update-notice.js?v=0.8.224",
+      "url": "assets/js/app-update-notice.js?v=0.8.226",
       "bytes": 7994
     },
     {
-      "url": "assets/js/app-update.js?v=0.8.224",
+      "url": "assets/js/app-update.js?v=0.8.226",
       "bytes": 2123
     },
     {
-      "url": "assets/js/arcade-keyboard.js?v=0.8.224",
+      "url": "assets/js/arcade-keyboard.js?v=0.8.226",
       "bytes": 4556
     },
     {
-      "url": "assets/js/arcade-modes.js?v=0.8.224",
+      "url": "assets/js/arcade-modes.js?v=0.8.226",
       "bytes": 4767
     },
     {
-      "url": "assets/js/arcade-opening.js?v=0.8.224",
+      "url": "assets/js/arcade-opening.js?v=0.8.226",
       "bytes": 5913
     },
     {
-      "url": "assets/js/arrow-feedback.js?v=0.8.224",
+      "url": "assets/js/arrow-feedback.js?v=0.8.226",
       "bytes": 906
     },
     {
-      "url": "assets/js/audio-calibration.js?v=0.8.224",
+      "url": "assets/js/audio-calibration.js?v=0.8.226",
       "bytes": 16163
     },
     {
-      "url": "assets/js/bootstrap.min.js?v=0.8.224",
+      "url": "assets/js/bootstrap.min.js?v=0.8.226",
       "bytes": 59225
     },
     {
-      "url": "assets/js/channel-carousel.js?v=0.8.224",
+      "url": "assets/js/channel-carousel.js?v=0.8.226",
       "bytes": 19671
     },
     {
-      "url": "assets/js/channel-library.js?v=0.8.224",
+      "url": "assets/js/channel-library.js?v=0.8.226",
       "bytes": 7579
     },
     {
-      "url": "assets/js/command-audio.js?v=0.8.224",
+      "url": "assets/js/command-audio.js?v=0.8.226",
       "bytes": 558
     },
     {
-      "url": "assets/js/command-icons.js?v=0.8.224",
+      "url": "assets/js/command-icons.js?v=0.8.226",
       "bytes": 5274
     },
     {
-      "url": "assets/js/command-panel.js?v=0.8.224",
+      "url": "assets/js/command-panel.js?v=0.8.226",
       "bytes": 21577
     },
     {
-      "url": "assets/js/control-mode.js?v=0.8.224",
+      "url": "assets/js/control-mode.js?v=0.8.226",
       "bytes": 614
     },
     {
-      "url": "assets/js/coop.js?v=0.8.224",
+      "url": "assets/js/coop.js?v=0.8.226",
       "bytes": 12021
     },
     {
-      "url": "assets/js/desktop.js?v=0.8.224",
+      "url": "assets/js/desktop.js?v=0.8.226",
       "bytes": 20315
     },
     {
-      "url": "assets/js/exp-config.js?v=0.8.224",
+      "url": "assets/js/exp-config.js?v=0.8.226",
       "bytes": 3386
     },
     {
-      "url": "assets/js/feature-panels.js?v=0.8.224",
+      "url": "assets/js/feature-panels.js?v=0.8.226",
       "bytes": 9141
     },
     {
-      "url": "assets/js/game-settings.js?v=0.8.224",
+      "url": "assets/js/game-settings.js?v=0.8.226",
       "bytes": 6307
     },
     {
-      "url": "assets/js/game-shop.js?v=0.8.224",
+      "url": "assets/js/game-shop.js?v=0.8.226",
       "bytes": 8466
     },
     {
-      "url": "assets/js/gameplay-bga.js?v=0.8.224",
+      "url": "assets/js/gameplay-bga.js?v=0.8.226",
       "bytes": 1739
     },
     {
-      "url": "assets/js/gameplay-fps.js?v=0.8.224",
+      "url": "assets/js/gameplay-fps.js?v=0.8.226",
       "bytes": 1110
     },
     {
-      "url": "assets/js/html2canvas.min.js?v=0.8.224",
+      "url": "assets/js/html2canvas.min.js?v=0.8.226",
       "bytes": 198708
     },
     {
-      "url": "assets/js/i18n-dictionary.js?v=0.8.224",
-      "bytes": 338224
+      "url": "assets/js/i18n-dictionary.js?v=0.8.226",
+      "bytes": 339082
     },
     {
-      "url": "assets/js/i18n.js?v=0.8.224",
+      "url": "assets/js/i18n.js?v=0.8.226",
       "bytes": 6019
     },
     {
-      "url": "assets/js/image-assets.js?v=0.8.224",
+      "url": "assets/js/image-assets.js?v=0.8.226",
       "bytes": 26357
     },
     {
-      "url": "assets/js/jquery-3.6.0.min.js?v=0.8.224",
+      "url": "assets/js/jquery-3.6.0.min.js?v=0.8.226",
       "bytes": 89503
     },
     {
-      "url": "assets/js/judgment-art.js?v=0.8.224",
+      "url": "assets/js/judgment-art.js?v=0.8.226",
       "bytes": 1613
     },
     {
-      "url": "assets/js/level-art.js?v=0.8.224",
+      "url": "assets/js/level-art.js?v=0.8.226",
       "bytes": 1847
     },
     {
-      "url": "assets/js/life-electric.js?v=0.8.224",
+      "url": "assets/js/life-electric.js?v=0.8.226",
       "bytes": 2738
     },
     {
-      "url": "assets/js/local-backup.js?v=0.8.224",
+      "url": "assets/js/local-backup.js?v=0.8.226",
       "bytes": 4516
     },
     {
-      "url": "assets/js/local-data.js?v=0.8.224",
+      "url": "assets/js/local-data.js?v=0.8.226",
       "bytes": 8758
     },
     {
-      "url": "assets/js/local-profiles.js?v=0.8.224",
-      "bytes": 4882
+      "url": "assets/js/local-profiles.js?v=0.8.226",
+      "bytes": 4938
     },
     {
-      "url": "assets/js/local-records.js?v=0.8.224",
-      "bytes": 5782
+      "url": "assets/js/local-records.js?v=0.8.226",
+      "bytes": 6712
     },
     {
-      "url": "assets/js/mobile.js?v=0.8.224",
+      "url": "assets/js/mobile.js?v=0.8.226",
       "bytes": 58474
     },
     {
-      "url": "assets/js/network-status.js?v=0.8.224",
+      "url": "assets/js/network-status.js?v=0.8.226",
       "bytes": 4570
     },
     {
-      "url": "assets/js/next-stage.js?v=0.8.224",
+      "url": "assets/js/next-stage.js?v=0.8.226",
       "bytes": 4496
     },
     {
-      "url": "assets/js/noteskin-cosmetics.js?v=0.8.224",
+      "url": "assets/js/noteskin-cosmetics.js?v=0.8.226",
       "bytes": 1613
     },
     {
-      "url": "assets/js/offline-downloads-ui.js?v=0.8.224",
-      "bytes": 12395
+      "url": "assets/js/offline-downloads-ui.js?v=0.8.226",
+      "bytes": 13980
     },
     {
-      "url": "assets/js/offline-downloads.js?v=0.8.224",
-      "bytes": 22184
+      "url": "assets/js/offline-downloads.js?v=0.8.226",
+      "bytes": 23644
     },
     {
-      "url": "assets/js/offline-service.js?v=0.8.224",
+      "url": "assets/js/offline-service.js?v=0.8.226",
       "bytes": 4383
     },
     {
-      "url": "assets/js/offline-ui.js?v=0.8.224",
+      "url": "assets/js/offline-ui.js?v=0.8.226",
       "bytes": 4249
     },
     {
-      "url": "assets/js/online-config.js?v=0.8.224",
+      "url": "assets/js/online-config.js?v=0.8.226",
       "bytes": 947
     },
     {
-      "url": "assets/js/online-connection.js?v=0.8.224",
+      "url": "assets/js/online-connection.js?v=0.8.226",
       "bytes": 3327
     },
     {
-      "url": "assets/js/online-game.js?v=0.8.224",
+      "url": "assets/js/online-game.js?v=0.8.226",
       "bytes": 6846
     },
     {
-      "url": "assets/js/online-ice.js?v=0.8.224",
+      "url": "assets/js/online-ice.js?v=0.8.226",
       "bytes": 4325
     },
     {
-      "url": "assets/js/online-matching.js?v=0.8.224",
+      "url": "assets/js/online-matching.js?v=0.8.226",
       "bytes": 22259
     },
     {
-      "url": "assets/js/online-peer.js?v=0.8.224",
+      "url": "assets/js/online-peer.js?v=0.8.226",
       "bytes": 22628
     },
     {
-      "url": "assets/js/online-results.js?v=0.8.224",
+      "url": "assets/js/online-results.js?v=0.8.226",
       "bytes": 9443
     },
     {
-      "url": "assets/js/online-signaling.js?v=0.8.224",
+      "url": "assets/js/online-signaling.js?v=0.8.226",
       "bytes": 4508
     },
     {
-      "url": "assets/js/orientation-settings.js?v=0.8.224",
+      "url": "assets/js/orientation-settings.js?v=0.8.226",
       "bytes": 1954
     },
     {
-      "url": "assets/js/player-panels.js?v=0.8.224",
+      "url": "assets/js/player-panels.js?v=0.8.226",
       "bytes": 23690
     },
     {
-      "url": "assets/js/player-titles.js?v=0.8.224",
+      "url": "assets/js/player-titles.js?v=0.8.226",
       "bytes": 7006
     },
     {
-      "url": "assets/js/prestart.js?v=0.8.224",
+      "url": "assets/js/prestart.js?v=0.8.226",
       "bytes": 18764
     },
     {
-      "url": "assets/js/profile-picker.js?v=0.8.224",
+      "url": "assets/js/profile-picker.js?v=0.8.226",
       "bytes": 7047
     },
     {
-      "url": "assets/js/results-view.js?v=0.8.224",
+      "url": "assets/js/results-view.js?v=0.8.226",
       "bytes": 30207
     },
     {
-      "url": "assets/js/score-share.js?v=0.8.224",
+      "url": "assets/js/score-share.js?v=0.8.226",
       "bytes": 8224
     },
     {
-      "url": "assets/js/scroll-settings.js?v=0.8.224",
+      "url": "assets/js/scroll-settings.js?v=0.8.226",
       "bytes": 3807
     },
     {
-      "url": "assets/js/selection-grades.js?v=0.8.224",
+      "url": "assets/js/selection-grades.js?v=0.8.226",
       "bytes": 1632
     },
     {
-      "url": "assets/js/song-transition.js?v=0.8.224",
+      "url": "assets/js/song-transition.js?v=0.8.226",
       "bytes": 4245
     },
     {
-      "url": "assets/js/title-unlock.js?v=0.8.224",
+      "url": "assets/js/title-unlock.js?v=0.8.226",
       "bytes": 4063
     },
     {
-      "url": "assets/js/touch-editor.js?v=0.8.224",
+      "url": "assets/js/touch-editor.js?v=0.8.226",
       "bytes": 11268
     },
     {
-      "url": "assets/js/touch-layout-settings.js?v=0.8.224",
+      "url": "assets/js/touch-layout-settings.js?v=0.8.226",
       "bytes": 2027
     },
     {
-      "url": "assets/js/touch-preview.js?v=0.8.224",
+      "url": "assets/js/touch-preview.js?v=0.8.226",
       "bytes": 2494
     },
     {
-      "url": "assets/js/zoom-lock.js?v=0.8.224",
+      "url": "assets/js/zoom-lock.js?v=0.8.226",
       "bytes": 658
     },
     {
-      "url": "assets/judgment-art.css?v=0.8.224",
+      "url": "assets/judgment-art.css?v=0.8.226",
       "bytes": 346
     },
     {
-      "url": "assets/local-profiles.css?v=0.8.224",
+      "url": "assets/local-profiles.css?v=0.8.226",
       "bytes": 6243
     },
     {
-      "url": "assets/mobile-arcade.css?v=0.8.224",
+      "url": "assets/mobile-arcade.css?v=0.8.226",
       "bytes": 16795
     },
     {
-      "url": "assets/network-status.css?v=0.8.224",
+      "url": "assets/network-status.css?v=0.8.226",
       "bytes": 1406
     },
     {
-      "url": "assets/next-stage.css?v=0.8.224",
+      "url": "assets/next-stage.css?v=0.8.226",
       "bytes": 4587
     },
     {
-      "url": "assets/offline-downloads.css?v=0.8.224",
-      "bytes": 1990
+      "url": "assets/offline-downloads.css?v=0.8.226",
+      "bytes": 2351
     },
     {
-      "url": "assets/online-matching.css?v=0.8.224",
+      "url": "assets/online-matching.css?v=0.8.226",
       "bytes": 33735
     },
     {
-      "url": "assets/phoenix-levels.css?v=0.8.224",
+      "url": "assets/phoenix-levels.css?v=0.8.226",
       "bytes": 4354
     },
     {
-      "url": "assets/player-panels.css?v=0.8.224",
+      "url": "assets/player-panels.css?v=0.8.226",
       "bytes": 12816
     },
     {
-      "url": "assets/prestart.css?v=0.8.224",
+      "url": "assets/prestart.css?v=0.8.226",
       "bytes": 17535
     },
     {
-      "url": "assets/results-clarity.css?v=0.8.224",
+      "url": "assets/results-clarity.css?v=0.8.226",
       "bytes": 7599
     },
     {
-      "url": "assets/results-desktop.css?v=0.8.224",
+      "url": "assets/results-desktop.css?v=0.8.226",
       "bytes": 13865
     },
     {
-      "url": "assets/results-details.css?v=0.8.224",
+      "url": "assets/results-details.css?v=0.8.226",
       "bytes": 28925
     },
     {
-      "url": "assets/results-landscape.css?v=0.8.224",
+      "url": "assets/results-landscape.css?v=0.8.226",
       "bytes": 12489
     },
     {
-      "url": "assets/results-mobile.css?v=0.8.224",
+      "url": "assets/results-mobile.css?v=0.8.226",
       "bytes": 26777
     },
     {
-      "url": "assets/results-portrait.css?v=0.8.224",
+      "url": "assets/results-portrait.css?v=0.8.226",
       "bytes": 15218
     },
     {
-      "url": "assets/results-wide.css?v=0.8.224",
+      "url": "assets/results-wide.css?v=0.8.226",
       "bytes": 8990
     },
     {
-      "url": "assets/results.css?v=0.8.224",
+      "url": "assets/results.css?v=0.8.226",
       "bytes": 15774
     },
     {
-      "url": "assets/score-share.css?v=0.8.224",
+      "url": "assets/score-share.css?v=0.8.226",
       "bytes": 2744
     },
     {
-      "url": "assets/selection-background.css?v=0.8.224",
+      "url": "assets/selection-background.css?v=0.8.226",
       "bytes": 900
     },
     {
-      "url": "assets/selection-grades.css?v=0.8.224",
+      "url": "assets/selection-grades.css?v=0.8.226",
       "bytes": 1568
     },
     {
@@ -2392,15 +2392,15 @@
       "bytes": 2574
     },
     {
-      "url": "assets/selection-wide.css?v=0.8.224",
+      "url": "assets/selection-wide.css?v=0.8.226",
       "bytes": 6439
     },
     {
-      "url": "assets/song-launch.css?v=0.8.224",
+      "url": "assets/song-launch.css?v=0.8.226",
       "bytes": 1013
     },
     {
-      "url": "assets/song-transition.css?v=0.8.224",
+      "url": "assets/song-transition.css?v=0.8.226",
       "bytes": 3129
     },
     {
@@ -2484,23 +2484,23 @@
       "bytes": 2139840
     },
     {
-      "url": "assets/title-unlock.css?v=0.8.224",
+      "url": "assets/title-unlock.css?v=0.8.226",
       "bytes": 5507
     },
     {
-      "url": "assets/touch-editor.css?v=0.8.224",
+      "url": "assets/touch-editor.css?v=0.8.226",
       "bytes": 4588
     },
     {
-      "url": "assets/touch-preview.css?v=0.8.224",
+      "url": "assets/touch-preview.css?v=0.8.226",
       "bytes": 843
     },
     {
-      "url": "assets/vendor/fontawesome/css/fontawesome.min.css?v=0.8.224",
+      "url": "assets/vendor/fontawesome/css/fontawesome.min.css?v=0.8.226",
       "bytes": 56777
     },
     {
-      "url": "assets/vendor/fontawesome/css/solid.min.css?v=0.8.224",
+      "url": "assets/vendor/fontawesome/css/solid.min.css?v=0.8.226",
       "bytes": 572
     },
     {
@@ -2516,39 +2516,39 @@
       "bytes": 8240162
     },
     {
-      "url": "assets/zoom-lock.css?v=0.8.224",
+      "url": "assets/zoom-lock.css?v=0.8.226",
       "bytes": 104
     },
     {
       "url": "changelog.json",
-      "bytes": 85479
+      "bytes": 86594
     },
     {
-      "url": "Demo/BrowserInput.js?v=0.8.224",
+      "url": "Demo/BrowserInput.js?v=0.8.226",
       "bytes": 2186
     },
     {
-      "url": "Demo/DemoLogic.js?v=0.8.224",
+      "url": "Demo/DemoLogic.js?v=0.8.226",
       "bytes": 13688
     },
     {
-      "url": "Demo/Filter.js?v=0.8.224",
+      "url": "Demo/Filter.js?v=0.8.226",
       "bytes": 1364
     },
     {
-      "url": "Demo/LocalStage/GameplayLayout.js?v=0.8.224",
+      "url": "Demo/LocalStage/GameplayLayout.js?v=0.8.226",
       "bytes": 5547
     },
     {
-      "url": "Demo/LocalStage/RunLocalStage.js?v=0.8.224",
+      "url": "Demo/LocalStage/RunLocalStage.js?v=0.8.226",
       "bytes": 27891
     },
     {
-      "url": "Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.224",
+      "url": "Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.226",
       "bytes": 2437
     },
     {
-      "url": "Demo/SongPicker/Utils.js?v=0.8.224",
+      "url": "Demo/SongPicker/Utils.js?v=0.8.226",
       "bytes": 46869
     },
     {
@@ -2596,335 +2596,335 @@
       "bytes": 1259
     },
     {
-      "url": "piured-engine/js/Config/KeyInputConfig.js?v=0.8.224",
+      "url": "piured-engine/js/Config/KeyInputConfig.js?v=0.8.226",
       "bytes": 1831
     },
     {
-      "url": "piured-engine/js/Config/PlayerConfig.js?v=0.8.224",
+      "url": "piured-engine/js/Config/PlayerConfig.js?v=0.8.226",
       "bytes": 3307
     },
     {
-      "url": "piured-engine/js/Config/RemoteInput.js?v=0.8.224",
+      "url": "piured-engine/js/Config/RemoteInput.js?v=0.8.226",
       "bytes": 1186
     },
     {
-      "url": "piured-engine/js/Config/StageConfig.js?v=0.8.224",
+      "url": "piured-engine/js/Config/StageConfig.js?v=0.8.226",
       "bytes": 3370
     },
     {
-      "url": "piured-engine/js/Config/TouchInputConfig.js?v=0.8.224",
+      "url": "piured-engine/js/Config/TouchInputConfig.js?v=0.8.226",
       "bytes": 1825
     },
     {
-      "url": "piured-engine/js/Engine.js?v=0.8.224",
+      "url": "piured-engine/js/Engine.js?v=0.8.226",
       "bytes": 27915
     },
     {
-      "url": "piured-engine/js/GameObjects/AnimatedTextures/HoldExtensibleTexture.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/AnimatedTextures/HoldExtensibleTexture.js?v=0.8.226",
       "bytes": 2114
     },
     {
-      "url": "piured-engine/js/GameObjects/AnimatedTextures/StepNoteTexture.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/AnimatedTextures/StepNoteTexture.js?v=0.8.226",
       "bytes": 2768
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Beat2Speed.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Beat2Speed.js?v=0.8.226",
       "bytes": 3492
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/BeatManager.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/BeatManager.js?v=0.8.226",
       "bytes": 7814
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Curve.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Curve.js?v=0.8.226",
       "bytes": 5694
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Interval.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Interval.js?v=0.8.226",
       "bytes": 2897
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Point.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Point.js?v=0.8.226",
       "bytes": 1248
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Second2Beat.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Second2Beat.js?v=0.8.226",
       "bytes": 2224
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Second2Displacement.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/Second2Displacement.js?v=0.8.226",
       "bytes": 4108
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/SongTime2Second.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/BeatManager/SongTime2Second.js?v=0.8.226",
       "bytes": 4195
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/Explosion.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/FX/Explosion.js?v=0.8.226",
       "bytes": 4164
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/StepBounce.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/FX/StepBounce.js?v=0.8.226",
       "bytes": 3157
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/Tap.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/FX/Tap.js?v=0.8.226",
       "bytes": 2682
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/WhiteTap.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/FX/WhiteTap.js?v=0.8.226",
       "bytes": 2693
     },
     {
-      "url": "piured-engine/js/GameObjects/GameObject.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/GameObject.js?v=0.8.226",
       "bytes": 1163
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/IInput.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/IInput.js?v=0.8.226",
       "bytes": 4386
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/IPad.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/IPad.js?v=0.8.226",
       "bytes": 2508
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/KeyInput.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/KeyInput.js?v=0.8.226",
       "bytes": 4392
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/Pad.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/Pad.js?v=0.8.226",
       "bytes": 6973
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchInput.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/TouchInput.js?v=0.8.226",
       "bytes": 14841
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchPad.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/TouchPad.js?v=0.8.226",
       "bytes": 4190
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchTile.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Input/TouchTile.js?v=0.8.226",
       "bytes": 5285
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Banner.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/Banner.js?v=0.8.226",
       "bytes": 3930
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Combo.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/Combo.js?v=0.8.226",
       "bytes": 3253
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Digit.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/Digit.js?v=0.8.226",
       "bytes": 2914
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Digits.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/Digits.js?v=0.8.226",
       "bytes": 4235
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Judgment.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/Judgment.js?v=0.8.226",
       "bytes": 2983
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/JudgmentScale.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Judgment/JudgmentScale.js?v=0.8.226",
       "bytes": 8802
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBack.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBack.js?v=0.8.226",
       "bytes": 1778
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBar.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBar.js?v=0.8.226",
       "bytes": 5255
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarElectric.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarElectric.js?v=0.8.226",
       "bytes": 5132
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFX.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFX.js?v=0.8.226",
       "bytes": 2127
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFXRed.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFXRed.js?v=0.8.226",
       "bytes": 2379
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFFront.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFFront.js?v=0.8.226",
       "bytes": 1497
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFPulse.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFPulse.js?v=0.8.226",
       "bytes": 3063
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFTip.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFTip.js?v=0.8.226",
       "bytes": 1843
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LifeBar.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/LifeBar/LifeBar.js?v=0.8.226",
       "bytes": 2934
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/IStepQueue.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Sequence/IStepQueue.js?v=0.8.226",
       "bytes": 6109
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/FrameLog.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/FrameLog.js?v=0.8.226",
       "bytes": 2809
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/Id.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/Id.js?v=0.8.226",
       "bytes": 1070
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/StepInfo.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Sequence/StepInfo.js?v=0.8.226",
       "bytes": 1336
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/StepQueue.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Sequence/StepQueue.js?v=0.8.226",
       "bytes": 18325
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Background.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Stage/Background.js?v=0.8.226",
       "bytes": 2612
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/PlayerStage.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Stage/PlayerStage.js?v=0.8.226",
       "bytes": 13580
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Receptor.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Stage/Receptor.js?v=0.8.226",
       "bytes": 10056
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Stage.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Stage/Stage.js?v=0.8.226",
       "bytes": 5806
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Steps.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/Stage/Steps.js?v=0.8.226",
       "bytes": 13226
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/Hold.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/StepNotes/Hold.js?v=0.8.226",
       "bytes": 2213
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/StepHold.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/StepNotes/StepHold.js?v=0.8.226",
       "bytes": 5528
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/StepNote.js?v=0.8.224",
+      "url": "piured-engine/js/GameObjects/StepNotes/StepNote.js?v=0.8.226",
       "bytes": 1926
     },
     {
-      "url": "piured-engine/js/pegjs-ssc-parser/parser/SSCParserClient.js?v=0.8.224",
+      "url": "piured-engine/js/pegjs-ssc-parser/parser/SSCParserClient.js?v=0.8.226",
       "bytes": 51488
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/BackgroundGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/BackgroundGeometry.js?v=0.8.226",
       "bytes": 1307
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/ComboGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/ComboGeometry.js?v=0.8.226",
       "bytes": 1206
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/DigitGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/DigitGeometry.js?v=0.8.226",
       "bytes": 1229
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/DLifeBarGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/DLifeBarGeometry.js?v=0.8.226",
       "bytes": 1165
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/HoldGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/HoldGeometry.js?v=0.8.226",
       "bytes": 1062
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/JudgmentGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/JudgmentGeometry.js?v=0.8.226",
       "bytes": 1184
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/LifeBarGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/LifeBarGeometry.js?v=0.8.226",
       "bytes": 1164
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/PulseGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/PulseGeometry.js?v=0.8.226",
       "bytes": 1186
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/ReceptorGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/ReceptorGeometry.js?v=0.8.226",
       "bytes": 1185
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/StepGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/StepGeometry.js?v=0.8.226",
       "bytes": 1162
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/TipGeometry.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Geometries/TipGeometry.js?v=0.8.226",
       "bytes": 1160
     },
     {
-      "url": "piured-engine/js/Resources/Materials/AdditiveMaterial.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Materials/AdditiveMaterial.js?v=0.8.226",
       "bytes": 1948
     },
     {
-      "url": "piured-engine/js/Resources/Materials/TransparentMaterial.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Materials/TransparentMaterial.js?v=0.8.226",
       "bytes": 1200
     },
     {
-      "url": "piured-engine/js/Resources/ResourceManager.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/ResourceManager.js?v=0.8.226",
       "bytes": 21608
     },
     {
-      "url": "piured-engine/js/Resources/Shaders/BackgroundMaterial.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Shaders/BackgroundMaterial.js?v=0.8.226",
       "bytes": 4133
     },
     {
-      "url": "piured-engine/js/Resources/Shaders/ReceptorMaterial.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Shaders/ReceptorMaterial.js?v=0.8.226",
       "bytes": 1699
     },
     {
-      "url": "piured-engine/js/Resources/Textures/PNGTexture.js?v=0.8.224",
+      "url": "piured-engine/js/Resources/Textures/PNGTexture.js?v=0.8.226",
       "bytes": 2020
     },
     {
-      "url": "piured-engine/js/Song/NoteData.js?v=0.8.224",
+      "url": "piured-engine/js/Song/NoteData.js?v=0.8.226",
       "bytes": 1580
     },
     {
-      "url": "piured-engine/js/Song/Song.js?v=0.8.224",
+      "url": "piured-engine/js/Song/Song.js?v=0.8.226",
       "bytes": 12255
     },
     {
-      "url": "piured-engine/js/Structs/Holds.js?v=0.8.224",
+      "url": "piured-engine/js/Structs/Holds.js?v=0.8.226",
       "bytes": 3308
     },
     {
-      "url": "piured-engine/js/Structs/HoldsState.js?v=0.8.224",
+      "url": "piured-engine/js/Structs/HoldsState.js?v=0.8.226",
       "bytes": 2906
     },
     {
-      "url": "piured-engine/js/Utils/FileReader.js?v=0.8.224",
+      "url": "piured-engine/js/Utils/FileReader.js?v=0.8.226",
       "bytes": 2790
     },
     {
-      "url": "piured-engine/lib/Coordinates.js?v=0.8.224",
+      "url": "piured-engine/lib/Coordinates.js?v=0.8.226",
       "bytes": 5687
     },
     {
-      "url": "piured-engine/lib/stats.min.js?v=0.8.224",
+      "url": "piured-engine/lib/stats.min.js?v=0.8.226",
       "bytes": 2267
     },
     {
-      "url": "piured-engine/lib/three.js?v=0.8.224",
+      "url": "piured-engine/lib/three.js?v=0.8.226",
       "bytes": 1179034
     },
     {
-      "url": "piured-engine/lib/tween.min.js?v=0.8.224",
+      "url": "piured-engine/lib/tween.min.js?v=0.8.226",
       "bytes": 4895
     },
     {

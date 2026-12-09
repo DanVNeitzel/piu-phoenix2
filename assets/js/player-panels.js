@@ -197,7 +197,7 @@
     const grades=make('section','pp-section');grades.append(make('h3','','Notas em Stage Pass'),make('p','pp-muted','Distribuição das partidas mantidas no histórico.'));const gradeGrid=make('div','pp-grade-grid');
     for(const grade of ['SSS+','SSS','SS+','SS','S+','S','AAA+','AAA','AA+','AA','A+','A','B','C','D','F']){const item=make('div');item.append(make('strong','',grade),make('span','',fmt(passes.filter(r=>LocalRecords.grade(r.points)===grade).length)));gradeGrid.append(item);}grades.append(gradeGrid);columns.append(styles,grades);body.append(columns);
     const plates=make('section','pp-section');plates.append(make('h3','','Plates conquistadas'),make('p','pp-muted','Somente partidas com Stage Pass no histórico.'));const plateGrid=make('div','pp-plate-grid');
-    for(const code of ['UG','PG','EG','SG','MG','TG','FG','RG']){const item=make('div'),image=make('img');PiuResults.plate(image,code);image.loading='lazy';item.append(image,make('strong','',fmt(passes.filter(r=>r.raw.plate===code).length)));plateGrid.append(item);}plates.append(plateGrid);body.append(plates);
+    for(const code of ['PG','UG','EG','SG','MG','TG','FG','RG']){const item=make('div'),image=make('img');PiuResults.plate(image,code);image.loading='lazy';item.append(image,make('strong','',fmt(passes.filter(r=>r.raw.plate===code).length)));plateGrid.append(item);}plates.append(plateGrid);body.append(plates);
     if(!rows.length&&!records.length)empty(body,'Nenhum resultado salvo','Conclua uma música para preencher seu perfil.');
   }
   profile.addEventListener('show.bs.modal',renderProfile);historyPanel.addEventListener('show.bs.modal',renderHistory);
