@@ -27,11 +27,11 @@ class LFBarElectric extends GameObject {
                 uniform float electricFrame;uniform float lifeFill;uniform vec2 electricOverscan;
                 varying vec2 electricUv;
                 vec3 energyColor(float x){
-                    if(x<.15)return mix(vec3(1.,.24,.08),vec3(1.,1.,.05),x/.15);
-                    if(x<.37)return mix(vec3(1.,1.,.05),vec3(.14,1.,.12),(x-.15)/.22);
-                    if(x<.61)return mix(vec3(.14,1.,.12),vec3(.05,.98,1.),(x-.37)/.24);
-                    if(x<.81)return mix(vec3(.05,.98,1.),vec3(.16,.24,1.),(x-.61)/.2);
-                    return mix(vec3(.16,.24,1.),vec3(.95,.12,1.),(x-.81)/.19);
+                    if(x<.2)return mix(vec3(.929,.145,.980),vec3(.510,.239,1.),x/.2);
+                    if(x<.4)return mix(vec3(.510,.239,1.),vec3(.188,.906,1.),(x-.2)/.2);
+                    if(x<.6)return mix(vec3(.188,.906,1.),vec3(.443,1.,.969),(x-.4)/.2);
+                    if(x<.78)return mix(vec3(.443,1.,.969),vec3(.941,1.,.690),(x-.6)/.18);
+                    return mix(vec3(.941,1.,.690),vec3(1.,.345,.624),(x-.78)/.22);
                 }
                 void main(){
                     // The 543×60 cells start at y=181 in the 2172×724 source.

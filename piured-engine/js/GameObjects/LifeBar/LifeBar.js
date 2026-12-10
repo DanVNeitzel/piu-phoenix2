@@ -23,7 +23,11 @@
 class LifeBar extends GameObject {
 
 
+    _back ;
     _bar ;
+    _front ;
+    _tip ;
+    _pulse ;
     _barSize ;
 
     _beatManager ;
@@ -35,7 +39,9 @@ class LifeBar extends GameObject {
         this._beatManager = beatManager ;
         this._object = new THREE.Object3D() ;
 
+        this._back = this.setUpBack(kind) ;
         this._bar = this.setUpBar(kind) ;
+        this._front = this.setUpFront(kind) ;
         this._electric = new LFBarElectric(resourceManager,kind);
         this._object.add(this._electric.object);
 
@@ -51,9 +57,16 @@ class LifeBar extends GameObject {
 
     setsize(size) {
 
-        this._barSize = Math.max(0,Math.min(1,Number(size)||0));
-        this._bar.setsize(this._barSize);
-        this._electric.setLife(this._barSize);
+        this._barSize = size ;
+
+        if (size < 0.3) {
+            this._back.red();
+        } else {
+            this._back.normal();
+        }
+
+        this._bar.setsize(size) ;
+        this._electric.setLife(size);
 
     }
 
@@ -61,6 +74,24 @@ class LifeBar extends GameObject {
 
     setCombo(combo) {
         this._electric.setCombo(combo);
+    }
+
+    setUpBack(kind) {
+        let back = new LFBack(this._resourceManager, kind) ;
+        back.object.position.z = 0.01 ;
+        back.object.material.opacity = 1.0 ;
+        this._object.add(back.object) ;
+        return back ;
+    }
+
+    setUpFront(kind) {
+        let front = new LFFront(this._resourceManager, kind) ;
+        front.object.position.z = 0.03 ;
+        front.object.scale.x = 1.01 ;
+        front.object.scale.y = 1.05 ;
+        front.object.material.opacity = 1.0 ;
+        this._object.add(front.object) ;
+        return front ;
     }
 
     setUpBar(kind) {

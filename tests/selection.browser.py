@@ -2306,7 +2306,7 @@ class SelectionBrowserTests(unittest.TestCase):
               window.electricDisposed=false;
               window.lifeFrameDisposed=false;
               engine.stage._playerStages[0]._lifeBar._electric._texture.addEventListener('dispose',()=>window.electricDisposed=true);
-              engine.stage._playerStages[0]._lifeBar._bar._frameTexture.addEventListener('dispose',()=>window.lifeFrameDisposed=true);
+              engine.stage._playerStages[0]._lifeBar._front.object.material.map.addEventListener('dispose',()=>window.lifeFrameDisposed=true);
               PiuTouchEditor.cancel();
             }""")
             self.assertTrue(self.page.evaluate('electricDisposed'))

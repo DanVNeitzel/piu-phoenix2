@@ -34,7 +34,9 @@ class LFFront extends GameObject {
             this._mesh = this._resourceManager.constructDLifeBarFront() ;
         }
 
-        // this._tweenOpacityEffect = undefined ;
+        // Change only the border artwork; retain the original meter and effects.
+        this._mesh.material.map.repeat.set(2146/2172,116/724);
+        this._mesh.material.map.offset.set(12/2172,1-(298+116)/724);
 
     }
 

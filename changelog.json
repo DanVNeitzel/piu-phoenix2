@@ -1,7 +1,21 @@
 {
-  "version": "0.8.234",
+  "version": "0.8.236",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Degradê interno da barra de vida",
+      "items": [
+        "Single e Double usam o mesmo preenchimento de laranja, amarelo, verde, ciano, azul e violeta, na direção da referência, sem espelhar a imagem.",
+        "Moldura atual, marcador azul e efeitos originais de pulso, brilho e combo mantidos."
+      ]
+    },
+    {
+      "category": "Efeitos originais da barra de vida",
+      "items": [
+        "Implementação anterior à troca da moldura restaurada: preenchimento, marcador, pulso, brilho de vida cheia, alerta de vida baixa e efeito elétrico originais.",
+        "Removidos os efeitos personalizados adicionados nas últimas versões; somente a borda usa a arte barra_double.png no Single e Double."
+      ]
+    },
     {
       "category": "Efeitos animados da barra restaurados",
       "items": [
