@@ -1,7 +1,37 @@
 {
-  "version": "0.8.232",
+  "version": "0.8.236",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Degradê interno da barra de vida",
+      "items": [
+        "Single e Double usam o mesmo preenchimento de laranja, amarelo, verde, ciano, azul e violeta, na direção da referência, sem espelhar a imagem.",
+        "Moldura atual, marcador azul e efeitos originais de pulso, brilho e combo mantidos."
+      ]
+    },
+    {
+      "category": "Efeitos originais da barra de vida",
+      "items": [
+        "Implementação anterior à troca da moldura restaurada: preenchimento, marcador, pulso, brilho de vida cheia, alerta de vida baixa e efeito elétrico originais.",
+        "Removidos os efeitos personalizados adicionados nas últimas versões; somente a borda usa a arte barra_double.png no Single e Double."
+      ]
+    },
+    {
+      "category": "Efeitos animados da barra restaurados",
+      "items": [
+        "Marcador azul volta a pulsar e recebe uma cauda luminosa animada na extremidade da vida, tanto no Single quanto no Double.",
+        "Preenchimento completo volta a refletir luz no ritmo da música, em conjunto com o brilho externo e o efeito elétrico de combo.",
+        "Efeitos testados por comparação de quadros renderizados, sem atualização de texturas por quadro e com animações estáticas quando movimento reduzido estiver ativado."
+      ]
+    },
+    {
+      "category": "Marcador azul e brilho de vida cheia",
+      "items": [
+        "Marcador azul original restaurado na extremidade do preenchimento, acompanhando a vida no Single e Double e ocultado com a barra vazia.",
+        "Barra completa ganha brilho pulsante e reflexo animado, ativados em 100% de vida independentemente do combo e removidos ao perder vida.",
+        "Animação respeita a preferência por movimento reduzido e usa shaders sem atualizar texturas por quadro, mantendo a moldura do Double nos dois modos."
+      ]
+    },
     {
       "category": "Moldura do Double como base para Single",
       "items": [

@@ -131,13 +131,13 @@ class ResourceManager {
         this._textureDict['SLBAR'] = new PNGTexture(stagePath + '/LifeMeterBar_S_Bar 1x2.png');
         this._textureDict['SLBARFX'] = new PNGTexture(stagePath + '/LifeMeterBar_S_Bar_FX.png');
         this._textureDict['SLBARFXRED'] = new PNGTexture(stagePath + '/LifeMeterBar_S_Bar_FX_Red.png');
-        this._textureDict['SLFRONT'] = new PNGTexture(stagePath + '/LifeMeterBar_S_Front.png');
+        this._textureDict['SLFRONT'] = new PNGTexture('assets/img/phx2/barra_double.png');
 
         this._textureDict['DLBACK'] = new PNGTexture(stagePath + '/LifeMeterBar_D_Back 1x2.png');
-        this._textureDict['DLBAR'] = new PNGTexture(stagePath + '/LifeMeterBar_D_Bar 1x2.png');
+        this._textureDict['DLBAR'] = new PNGTexture(stagePath + '/LifeMeterBar_S_Bar 1x2.png');
         this._textureDict['DLBARFX'] = new PNGTexture(stagePath + '/LifeMeterBar_D_Bar_FX.png');
         this._textureDict['DLBARFXRED'] = new PNGTexture(stagePath + '/LifeMeterBar_D_Bar_FX_Red.png');
-        this._textureDict['DLFRONT'] = new PNGTexture(stagePath + '/LifeMeterBar_D_Front.png');
+        this._textureDict['DLFRONT'] = new PNGTexture('assets/img/phx2/barra_double.png');
 
         this._textureDict['LP'] = new PNGTexture(stagePath + '/pulse.png');
         this._textureDict['LT'] = new PNGTexture(stagePath + '/SG-TIP 1x2.png');
