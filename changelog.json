@@ -1,7 +1,21 @@
 {
-  "version": "0.8.240",
+  "version": "0.8.242",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "AUTOPLAY padronizado abaixo do combo",
+      "items": [
+        "Aviso AUTOPLAY abaixo do combo usa a moldura dos demais indicadores, com AUTOPLAY ON centralizado em duas linhas.",
+        "Fonte e tamanho ajustados para desktop e celular, preservando a posição vinculada ao combo."
+      ]
+    },
+    {
+      "category": "Botões padronizados na gameplay",
+      "items": [
+        "Ícones de teclado e pad na gameplay passam a usar a mesma moldura e o mesmo encaixe dos comandos da seleção.",
+        "Indicador AUTOPLAY ON mantém o tamanho dos demais modificadores, com fonte proporcional à área disponível também no celular horizontal."
+      ]
+    },
     {
       "category": "Ícones de teclado e pad padronizados",
       "items": [

@@ -267,6 +267,7 @@ try {
         if (finished) return;
         gameplayProtected = true;
         document.getElementById('game-autoplay').hidden = config.autoplay !== true;
+        if(config.autoplay===true)PiuCommandIcons.apply(document.getElementById('game-autoplay'),'modifier','autoplay');
         PiuActiveModifiers.render(document.querySelector('.options-block-r'),config,{tag:'p'});
         window.PIU_SSC = {path:config.resources + config.sscpath, text:config.sscContent};
         engine = new Engine({transparentBackground:true});
