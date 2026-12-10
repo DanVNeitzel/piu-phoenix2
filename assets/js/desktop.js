@@ -69,6 +69,7 @@
   const activeIndex = links => Math.max(0, links.findIndex(el => el.classList.contains('active')));
   function moveSong(delta) {
     window.PiuArrowFeedback?.flash(delta<0?'arrowSongLeft':'arrowSongRight');
+    if(window.PiuSongWindow?.isActive()){window.PiuSongTransition?.setDirection(delta);window.PiuSongWindow.move(delta);return;}
     const links = songLinks(); if (!links.length) return;
     window.PiuSongTransition?.setDirection(delta);
     links[(activeIndex(links) + delta + links.length) % links.length].click();
@@ -76,6 +77,7 @@
   function arrangeEdges() {
     const wheel = byId('online-song');
     wheel.querySelectorAll('.wheel-ghost').forEach(el => el.remove());
+    if(window.PiuSongWindow?.isActive())return;
     const links = songLinks();
     // Our selection state owns the wheel; Bootstrap must not activate a cloned edge.
     links.forEach(link => link.removeAttribute('data-bs-toggle'));
@@ -138,7 +140,8 @@
       move(start);
     }
     centeredSong = selected || null;
-    byId('desktop-footer').textContent = 'SINGLE PLAYER  [ ' + (links.length ? index + 1 : 0) + ' / ' + links.length + ' ]  ·  ' + (desktop.matches ? 'ENTER CONFIRMAR' : 'RECORDES LOCAIS');
+    const full=window.PiuSongWindow?.current();
+    byId('desktop-footer').textContent = 'SINGLE PLAYER  [ ' + (full?full.position+1:links.length?index+1:0) + ' / ' + (full?full.count:links.length) + ' ]  ·  ' + (desktop.matches ? 'ENTER CONFIRMAR' : 'RECORDES LOCAIS');
   }
   function showConfirmation() {
     if (!selecting() || chart_level === null || document.querySelector('.btnSelectMusic').disabled) return;

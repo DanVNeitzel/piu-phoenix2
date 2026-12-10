@@ -1,7 +1,31 @@
 {
-  "version": "0.8.242",
+  "version": "0.8.245",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Desempenho da gameplay e memória dos resultados",
+      "items": [
+        "Inicialização dos objetos separada da atualização por frame; notas e corpos de hold sem animação própria deixam de executar callbacks vazios, preservando julgamentos e efeitos.",
+        "Resultados deixam de antecipar todas as grades e plates possíveis: somente as premiações usadas são decodificadas, com limpeza do cache de exportação entre resultados e áudio offline antecipado preservado.",
+        "Resolução interna limitada a 2x e a um orçamento de pixels por dispositivo, reduzindo a carga gráfica em telas HiDPI sem limitar a frequência dos frames nem alterar o layout."
+      ]
+    },
+    {
+      "category": "Desempenho da seleção e do modo offline",
+      "items": [
+        "Canais grandes mantêm somente os cartões próximos à seleção na tela, preservando navegação, filtros e contagem do catálogo completo.",
+        "Atualizações offline reaproveitam arquivos inalterados por hash, preservando a interface anterior quando a preparação falha.",
+        "Índice persistente de músicas e skins evita varrer todos os arquivos na abertura, com migração automática e recuperação de downloads incompletos.",
+        "Scripts agrupados por etapa; configurações, calibração, backup e painéis do jogador carregam na primeira abertura, inclusive sem internet."
+      ]
+    },
+    {
+      "category": "Cabeçalho Julgamento alinhado",
+      "items": [
+        "Corrigido o deslocamento do texto Julgamento para fora da tabela quando não há recorde anterior.",
+        "Ajuste de alinhamento das linhas limitado ao corpo da tabela, preservando a posição do cabeçalho."
+      ]
+    },
     {
       "category": "AUTOPLAY padronizado abaixo do combo",
       "items": [

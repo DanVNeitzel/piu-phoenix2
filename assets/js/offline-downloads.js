@@ -48,37 +48,49 @@
   };
   function offline(){return navigator.onLine===false||fallbackLibraries.size>0;}
   function onlyDownloaded(){try{return offline()||localStorage.getItem('piu_offline_only')==='true';}catch(_){return offline();}}
-  async function refresh(){
+  let verificationTimer=null;
+  async function refresh({verify=false}={}){
     if(!supported)return [];
-    availableSkins.clear();availableSkins.add('PHOENIX2');availableSkins.add('FIESTA');
-    for(const name of (await caches.keys()).filter(name=>name.startsWith(prefix+'skin:'))){
-      const cache=await caches.open(name),response=await cache.match(marker);if(!response)continue;
-      try{
-        const record=await response.json(),keys=new Set((await cache.keys()).map(request=>request.url));
-        if(record.files?.every(file=>keys.has(file.url)))availableSkins.add(record.skin);
-      }catch(_){}
+    const names=(await caches.keys()).filter(name=>name.startsWith(prefix+'song:')||name.startsWith(prefix+'skin:'));
+    const existing=new Set(names),index=root.PiuOfflineIndex;
+    const saved=await index?.list(prefix),known=new Map();
+    for(const row of saved||[]){
+      if(!existing.has(row.cacheName)){void index.remove(row.cacheName);continue;}
+      if(Array.isArray(row.files)&&(row.kind==='skin'||row.chart&&row.library))known.set(row.cacheName,row);
     }
-    const queue=(await caches.keys()).filter(name=>name.startsWith(prefix+'song:')),entries=[];
+    const previous=records.map(row=>row.cacheName).sort().join('\n');
+    const queue=names.filter(name=>verify||!known.has(name));
     await Promise.all(Array.from({length:Math.min(12,queue.length)},async()=>{
       while(queue.length){
-        const name=queue.shift(),record=await readSong(name);
-        if(record)entries.push(record);
+        const name=queue.shift(),cache=await caches.open(name),response=await cache.match(marker);
+        let record=null;
+        try{
+          if(response){
+            const data=await response.json(),keys=new Set((await cache.keys()).map(request=>request.url));
+            if(Array.isArray(data.files)&&data.files.every(file=>keys.has(file.url))&&
+                (data.skin&&name.startsWith(prefix+'skin:')||data.chart&&data.library)){
+              record={...data,cacheName:name,kind:name.startsWith(prefix+'skin:')?'skin':'song'};
+            }
+          }
+        }catch(_){}
+        if(record){known.set(name,record);await index?.put(record);}
+        else{known.delete(name);await index?.remove(name);}
       }
     }));
-    async function readSong(name){
-      const cache=await caches.open(name),response=await cache.match(marker);
-      if(!response)return null;
-      try{
-        const record=await response.json();
-        if(!Array.isArray(record.files)||!record.chart||!record.library)return null;
-        // Storage eviction or partial manual clearing must not leave a false badge.
-        const addresses=new Set((await cache.keys()).map(request=>request.url));
-        if(!record.files.every(file=>addresses.has(file.url)))return null;
-        return {...record,cacheName:name};
-      }catch(_){return null;}
-    }
-    records=entries.sort((a,b)=>a.cacheName.localeCompare(b.cacheName));
+    availableSkins.clear();availableSkins.add('PHOENIX2');availableSkins.add('FIESTA');
+    for(const record of known.values())if(record.kind==='skin')availableSkins.add(record.skin);
+    records=[...known.values()].filter(row=>row.kind!=='skin').sort((a,b)=>a.cacheName.localeCompare(b.cacheName));
     availableSongs.clear();records.forEach(record=>availableSongs.add(record.library+'\n'+record.chart));
+    if(verify&&previous!==records.map(row=>row.cacheName).sort().join('\n')){
+      navigator.serviceWorker.controller?.postMessage({type:'piu:downloads-changed'});
+    }
+    if(!verify&&known.size&&!verificationTimer){
+      verificationTimer=setTimeout(()=>{
+        verificationTimer=null;
+        const run=()=>{if(!operation&&!removing)void refresh({verify:true}).catch(()=>{});};
+        if(root.requestIdleCallback)root.requestIdleCallback(run,{timeout:10000});else run();
+      },3000);
+    }
     emit();return records;
   }
   async function init(){
@@ -188,6 +200,7 @@
       }
       signal.throwIfAborted();
       await cache.put(marker,new Response(JSON.stringify({skin,files}),{headers:{'Content-Type':'application/json'}}));
+      await root.PiuOfflineIndex?.put({kind:'skin',skin,files,cacheName:name});
       availableSkins.add(skin);return name;
     }catch(error){await caches.delete(name);throw error;}
   }
@@ -269,7 +282,8 @@
       const record={schema:1,title:entry.name,entry,library,chart,skin,skinCache,files,omittedImages,bytes:files.reduce((total,file)=>total+file.bytes,0),date:new Date().toISOString()};
       // The completion marker is written last. Failed downloads never get a badge.
       await cache.put(marker,new Response(JSON.stringify(record),{headers:{'Content-Type':'application/json'}}));
-      const completed={...record,cacheName:name};records.push(completed);
+      const completed={...record,cacheName:name,kind:'song'};
+      await root.PiuOfflineIndex?.put(completed);records.push(completed);
       availableSongs.add(library+'\n'+chart);
       return completed;
     }catch(error){await caches.delete(name);throw error;}
@@ -348,10 +362,10 @@
     const names=new Set(selected.map(record=>record.cacheName).filter(name=>name?.startsWith(prefix+'song:')&&current.has(name)));
     removing=true;emit();let removed=0;
     try{
-      for(const name of names)if(await caches.delete(name))removed++;
+      for(const name of names)if(await caches.delete(name)){await root.PiuOfflineIndex?.remove(name);removed++;}
       await refresh();
       for(const name of (await caches.keys()).filter(name=>name.startsWith(prefix+'skin:'))){
-        if(!records.some(item=>item.skinCache===name))await caches.delete(name);
+        if(!records.some(item=>item.skinCache===name)){await caches.delete(name);await root.PiuOfflineIndex?.remove(name);}
       }
       return removed;
     }finally{

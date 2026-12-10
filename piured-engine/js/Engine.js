@@ -153,6 +153,7 @@
 class Engine {
 
     _updateList = [] ;
+    _readyList = [] ;
     _inputList = [] ;
     _onKeyDownList = [] ;
     _onKeyUpList = [] ;
@@ -507,7 +508,11 @@ class Engine {
      */
     renderPixelRatio() {
         const mobile = matchMedia('(pointer:coarse),(max-width:1023px)').matches;
-        return Math.min(window.devicePixelRatio || 1, mobile ? 2 : Infinity);
+        // Bound the drawing buffer, while keeping CSS layout and display cadence.
+        const pixels = Math.max(1, window.innerWidth * window.innerHeight);
+        const budget = mobile ? 1920 * 1080 : 3840 * 2160;
+        const nativeRatio = Number(window.devicePixelRatio) || 1;
+        return Math.min(Math.max(.1, nativeRatio), 2, Math.sqrt(budget / pixels));
     }
 
     onWindowResize ( ) {
@@ -574,8 +579,8 @@ class Engine {
     //private
 
     performReady() {
-        for (var i = 0 ; i < this._updateList.length ; i++ ) {
-            this._updateList[i].ready() ;
+        for (var i = 0 ; i < this._readyList.length ; i++ ) {
+            this._readyList[i].ready() ;
         }
     }
 
@@ -588,7 +593,8 @@ class Engine {
 
 
     addToUpdateList(gameObject) {
-        this._updateList.push(gameObject) ;
+        this._readyList.push(gameObject);
+        if (gameObject.update !== GameObject.prototype.update) this._updateList.push(gameObject);
     }
 
     addToInputList(gameObject) {

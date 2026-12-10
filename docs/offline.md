@@ -21,7 +21,13 @@ Se um áudio ou chart estiver ausente ou inválido, a fila continua com as outra
 
 ## Atualizações e manutenção
 
-Ao retornar da partida, a música e os efeitos da pontuação começam a carregar no início da página e os mesmos elementos de áudio são usados na reprodução. No modo offline, essa preparação também ocorre em períodos livres da interface. Imagens dos julgamentos, grades, plates e próxima etapa são antecipadas com até quatro decodificações simultâneas, sem segurar a abertura da tela. A confirmação da música também inicia essa preparação.
+As atualizações da interface reaproveitam arquivos cujo hash SHA-256 permanece igual ao da versão já salva. Somente arquivos novos, alterados ou ausentes são transferidos novamente. A primeira atualização a partir de uma versão sem hashes ainda baixa a interface completa. A nova interface só fica disponível quando todos os arquivos terminam de ser salvos; uma falha preserva a versão anterior e as músicas baixadas.
+
+A lista de músicas e skins baixadas usa um índice persistente no IndexedDB, compartilhado com o Service Worker. A abertura consulta esse índice sem percorrer todos os arquivos. Downloads antigos são reconhecidos e indexados automaticamente. Uma conferência em segundo plano detecta arquivos removidos pelo navegador; a ausência de um arquivo solicitado também retira o download incompleto da lista. Se o IndexedDB estiver indisponível, o jogo consulta os registros do cache como antes.
+
+Canais com mais de 40 músicas mantêm apenas 13 cartões próximos à seleção na tela, com navegação circular e contagem referentes ao catálogo completo. Configurações, calibração, backup, histórico e detalhes do jogador carregam na primeira abertura do respectivo painel. Esses arquivos continuam incluídos no download da interface para uso sem internet.
+
+Ao retornar da partida, a música e os efeitos da pontuação começam a carregar no início da página e os mesmos elementos de áudio são usados na reprodução. No modo offline, essa preparação também ocorre em períodos livres da interface. As artes dos julgamentos e da próxima etapa são preparadas pela confirmação da música e pela abertura dos resultados, sem segurar a tela. Grades e plates são decodificados nos elementos que exibem o resultado conhecido, evitando manter todas as premiações possíveis na memória. Os arquivos continuam incluídos na interface offline.
 
 Se o navegador exigir uma interação para liberar o som ao retornar da partida, a música da pontuação é retomada no próximo toque ou tecla. A contagem não é reiniciada e o som não volta após sair dos resultados.
 
@@ -36,11 +42,12 @@ node scripts/sync-cache-versions.cjs
 node scripts/sync-cache-versions.cjs --check
 ```
 
-Esse comando sincroniza HTML, versão do Service Worker e `offline-manifest.json`. O manifesto lista os arquivos locais, tamanhos e skins. Não inclui o catálogo remoto inteiro como mídia: músicas só são salvas a pedido do usuário. Nenhuma requisição de sinalização, credencial ou dado de jogador é armazenada pelo Service Worker.
+Esse comando gera os bundles em `assets/build/` a partir das fontes listadas em `scripts/runtime-bundles.json` e sincroniza HTML, versão do Service Worker e `offline-manifest.json`. Edite os arquivos de origem, sem alterar os bundles manualmente. O manifesto lista os arquivos locais, tamanhos, hashes e skins. Não inclui o catálogo remoto inteiro como mídia: músicas só são salvas a pedido do usuário. Nenhuma requisição de sinalização, credencial ou dado de jogador é armazenada pelo Service Worker.
 
 Para validar com Chromium e Playwright instalados:
 
 ```powershell
 python tests/offline-downloads.browser.py
 python tests/network-status.browser.py
+python tests/performance-improvements.browser.py
 ```

@@ -58,11 +58,6 @@ class StepNote extends GameObject {
         return this._id;
     }
 
-    update(delta) {
-
-    }
-
-
     get pressed() {
         return this._pressed;
     }

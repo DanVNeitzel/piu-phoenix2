@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.242 · Atualizado em 10/12/2026**
+**Versão 0.8.243 · Atualizado em 10/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 
@@ -143,7 +143,7 @@ A chave portátil fica no código do cliente para permitir restauração em outr
 
 Perfis inválidos são isolados na leitura; recordes válidos de uma lista parcialmente danificada continuam disponíveis. Antes de substituir recordes ou histórico danificados, o jogo guarda uma cópia do conteúdo original. Se não houver espaço para essa cópia, a gravação é interrompida. O backup inclui cópias de recuperação para preservar o conteúdo danificado, sem ativá-lo na restauração. Essas cópias permitem recuperação manual; não reconstituem automaticamente dados que já estavam perdidos.
 
-Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-versions.cjs` para sincronizar as URLs de JS/CSS e os valores de fallback nas duas telas. Verifique com `node scripts/sync-cache-versions.cjs --check`.
+Após aumentar a versão em `changelog.json`, execute `node scripts/sync-cache-versions.cjs` para gerar os bundles de execução, sincronizar as URLs de JS/CSS e os valores de fallback nas duas telas e atualizar os hashes do manifesto offline. Edite os arquivos de origem listados em `scripts/runtime-bundles.json`; os arquivos em `assets/build/` são gerados automaticamente. Verifique com `node scripts/sync-cache-versions.cjs --check`.
 
 `output/` contém capturas e relatórios gerados por testes e fica fora do Git. As imagens publicadas no README continuam em `docs/images/`.
 
@@ -273,7 +273,11 @@ python scripts/optimize-images.py --apply
 
 O comando sem opções apenas analisa e prepara candidatos em `output/`. Após importar ou gerar novas artes em PNG, execute `--apply`, revise as referências e use `--remove-originals` para remover somente os originais com substituição verificada. O comando antigo `optimize-ui-images.py` continua disponível como entrada para a mesma ferramenta.
 
-As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não são baixados na abertura. A confirmação de música inicia o carregamento durante o banner de três segundos sem prolongá-lo. Ao abrir um resultado diretamente, os mesmos recursos são preparados nesse momento. A gameplay mantém o pré-carregamento das texturas dos julgamentos, evitando downloads a cada acerto ou erro. O gerador `html2canvas` só é solicitado ao exportar a pontuação, e permite tentar novamente se o download falhar.
+As artes dos julgamentos, os três elementos do NEXT STAGE e seu áudio não são baixados na abertura. A confirmação de música inicia o carregamento durante o banner de três segundos sem prolongá-lo. Ao abrir um resultado diretamente, os mesmos recursos são preparados nesse momento. Grades e plates são decodificados apenas conforme o resultado exibido, sem antecipar todas as 24 premiações possíveis. O cache das imagens tratadas para exportação é limpo ao trocar ou fechar o resultado. A gameplay mantém o pré-carregamento das texturas dos julgamentos, evitando downloads a cada acerto ou erro. O gerador `html2canvas` só é solicitado ao exportar a pontuação, e permite tentar novamente se o download falhar.
+
+A inicialização dos objetos da gameplay é separada da lista de atualizações por frame. Notas e corpos de hold sem atualização própria continuam inicializados, mas não executam callbacks vazios a cada frame. Em um teste local com 500 notas, a lista passou de 576 para 76 objetos, preservando as animações e os julgamentos. Essa contagem mede trabalho evitado, não ganho de FPS em todos os dispositivos.
+
+A resolução interna do WebGL usa no máximo 2x a densidade CSS e um orçamento de 3840 × 2160 pixels no desktop ou 1920 × 1080 em dispositivos de toque/telas estreitas. O limite pode reduzir a nitidez em telas muito densas; o tamanho da interface, a geometria das pistas, a entrada e a frequência de renderização seguem o viewport e os callbacks do monitor. Testes: `node --test tests/gameplay-performance.test.cjs tests/gameplay-frame-pacing.test.cjs tests/result-assets.test.cjs` e `python tests/medium-performance.browser.py`.
 
 Verificações: `python tests/loading-performance.browser.py`, `python tests/next-stage.browser.py` e `python tests/judgment-art.browser.py`. A primeira grava a medição local em `output/loading-optimization/initial-load.json`; o total depende do catálogo, do cache e do servidor.
 

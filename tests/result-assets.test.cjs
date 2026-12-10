@@ -27,13 +27,13 @@ test('normal opening defers result assets and shares each audio element',()=>{
   assert.equal(sounds[0].preload,'none');assert.equal(sounds[0].loop,true);
   assert.equal(sounds[0].loads,0);
 });
-test('returning result primes audio before interface scripts and bounds image decoding',async()=>{
+test('returning result primes audio without retaining every possible award image',async()=>{
   const {ctx,sounds,images,peak}=app({restoring:true});
   assert.equal(sounds.length,3);assert.ok(sounds.every(sound=>sound.preload==='auto'&&sound.loads===1));
   await ctx.PiuResultAssets.prepare();
-  assert.equal(images.length,32);assert.equal(peak(),4);
+  assert.equal(images.length,0);assert.equal(peak(),0);
   await ctx.PiuResultAssets.prepare();
-  assert.equal(images.length,32);assert.ok(sounds.every(sound=>sound.loads===1));
+  assert.equal(images.length,0);assert.ok(sounds.every(sound=>sound.loads===1));
 });
 test('offline warming waits for idle, coalesces events and does not start playback',async()=>{
   const {ctx,events,idle,sounds}=app({offline:true});

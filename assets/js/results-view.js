@@ -281,6 +281,7 @@
     return leaving && version===resultVersion && document.body.classList.contains('results-active');
   }
   function close() {
+    grayExports.clear();
     root.PiuTitleUnlock?.cancel();
     root.PiuNextStage?.cancel();
     root.PiuOnlineResults?.close();
@@ -291,6 +292,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    grayExports.clear();
     void root.PiuResultAssets.prepare();
     root.PiuTitleUnlock?.cancel();
     root.PiuJudgmentArt?.prepare();root.PiuNextStage?.prepare();

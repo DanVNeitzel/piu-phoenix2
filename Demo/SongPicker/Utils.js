@@ -582,6 +582,7 @@ async function changeOnlineSong(i, preferredChart = null) {
     document.getElementById('a').textContent = 'Carregando…';
   stopMusicPreview();
   if (actualMusic.hasAttribute('src')) {actualMusic.removeAttribute('src');actualMusic.load();}
+  if(windowActive())mountSongWindow(i);
   document.querySelectorAll('#online-song .listSong').forEach(el => el.classList.toggle('active', !el.classList.contains('wheel-ghost') && Number(el.dataset.songIndex ?? el.dataset.idx) === i && (el.dataset.stageIndex === undefined || Number(el.dataset.stageIndex) === stageIndex)));
   document.querySelectorAll('#online-song .active img').forEach(img => {
     img.loading = 'eager'; img.fetchPriority = 'high';
@@ -708,43 +709,52 @@ async function change_stage(i, selectedSong = 0, selection = null) {
   return renderChannelSongs(stage,selectedSong,null,selection?.chart);
 }
 
+// Keep only neighboring cards in the DOM for large channels. Selection indices
+// still refer to the full channel, including difficulty and favorites metadata.
+let songWindow=null;
+function windowActive(){return !!songWindow&&currentChannel!=='favorites'&&songWindow.stageIndex===stageIndex&&songWindow.stage===songsJson?.children[stageIndex];}
+function songCard(stage,i){
+  const entry=stage.children[i];imageMusic=songBanner(entry);imageChannel='';
+  const data={stageIndex,songIndex:i,name:entry.name,banner:imageMusic,key:PiuLibrary.songKey(entry)};
+  return createListGroupLink(i,entry.name,0,()=>changeOnlineSong(i),data);
+}
+function mountSongWindow(i){
+  if(!windowActive()||!songWindow.indices.includes(i))return;
+  if(songWindow.mounted===i)return;songWindow.mounted=i;
+  const holder=document.getElementById('online-song'),old=holder.querySelector('.active');
+  const oldIndex=old?.dataset.songIndex,oldScreen=old?old.offsetLeft+old.offsetWidth/2-holder.scrollLeft:null;
+  const position=songWindow.indices.indexOf(i),nodes=[];
+  for(let offset=-6;offset<=6;offset++){
+    const idx=songWindow.indices[(position+offset+songWindow.indices.length)%songWindow.indices.length];
+    const card=songCard(songWindow.stage,idx);card.removeAttribute('data-bs-toggle');
+    card.setAttribute('aria-posinset',String(songWindow.indices.indexOf(idx)+1));
+    card.setAttribute('aria-setsize',String(songWindow.indices.length));nodes.push(card);
+  }
+  holder.replaceChildren(...nodes);
+  if(oldScreen!==null){
+    const previous=nodes.find(card=>card.dataset.songIndex===oldIndex);
+    if(previous)holder.scrollLeft=previous.offsetLeft+previous.offsetWidth/2-oldScreen;
+  }
+}
+window.PiuSongWindow={
+  isActive:windowActive,mount:mountSongWindow,
+  current:()=>windowActive()?{position:songWindow.indices.indexOf(songIndex),count:songWindow.indices.length}:null,
+  move(delta){if(!windowActive())return false;const {indices}=songWindow,pos=Math.max(0,indices.indexOf(songIndex));void changeOnlineSong(indices[(pos+delta+indices.length)%indices.length]);return true;}
+};
 function renderChannelSongs(stage, selectedSong = 0, paths = null, selectedChart = null) {
-  const gl = document.getElementById('online-song'); gl.replaceChildren();
-  const indices = [];
-
-  for (let i = 0; i < stage.children.length; i++) {
-
-    let song = stage.children[i];
-    if (!hasChart(song) || (paths && !paths.has(song.path))) continue;
-    indices.push(i);
-
-    // Tentar encontrar imagem nos children (qualquer formato de imagem, qualquer nome)
-    imageMusic = songBanner(song);
-
-    // Preparar dados da música para sistema de favoritos
-    let songData = {
-      stageIndex: stageIndex,
-      songIndex: i,
-      name: song.name,
-      banner: imageMusic
-    };
-    songData.key = PiuLibrary.songKey(song);
-
-    let a = createListGroupLink(i, song.name, 0,
-      function () {
-        changeOnlineSong(i);
-      }, songData);
-
-    gl.append(a);
-
-
+  const holder=document.getElementById('online-song');holder.replaceChildren();songWindow=null;
+  const indices=[];
+  for(let i=0;i<stage.children.length;i++)if(hasChart(stage.children[i])&&(!paths||paths.has(stage.children[i].path)))indices.push(i);
+  const selectedIndex=indices.includes(selectedSong)?selectedSong:(indices[0]??-1);
+  if(indices.length>40){
+    songWindow={stage,stageIndex,indices};mountSongWindow(selectedIndex);
+  }else{
+    const fragment=document.createDocumentFragment();
+    for(const i of indices)fragment.append(songCard(stage,i));holder.append(fragment);
   }
-  if (!indices.length) {
-    showEmptyChannel('SEM MÚSICAS DISPONÍVEIS', paths ? 'Não há charts neste modo e nível. Escolha outro nível acima.' : 'Este canal ainda não possui músicas nesta biblioteca.');
-  }
+  if(!indices.length)showEmptyChannel('SEM MÚSICAS DISPONÍVEIS',paths?'Não há charts neste modo e nível. Escolha outro nível acima.':'Este canal ainda não possui músicas nesta biblioteca.');
   document.dispatchEvent(new CustomEvent('piu:stagechange'));
-  const selectedIndex = indices.includes(selectedSong) ? selectedSong : (indices[0] ?? -1);
-  if (selectedIndex >= 0) return changeOnlineSong(selectedIndex,selectedChart);
+  if(selectedIndex>=0)return changeOnlineSong(selectedIndex,selectedChart);
 }
 
 
