@@ -62,5 +62,53 @@ class LifeBarTests(unittest.TestCase):
             for shot in actual['shots']:
                 (output/(style+'-'+str(shot['value'])+'.png')).write_bytes(base64.b64decode(shot['png'].split(',')[1]))
         self.assertFalse(self.errors)
+
+    def test_gradient_has_no_transparent_seam_at_either_end(self):
+        for style in ['pump-single','pump-double']:
+            self.open_frozen_stage(style,False)
+            self.page.wait_for_function("engine.stage._playerStages[0]._lifeBar._bar._bar.material.map.image?.complete")
+            actual=self.page.evaluate("""()=>{
+              const life=engine.stage._playerStages[0]._lifeBar,mesh=life._bar._bar;
+              life.setsize(1);
+              const width=mesh.geometry.parameters.width,height=mesh.geometry.parameters.height*mesh.scale.y;
+              const scene=new THREE.Scene(),copy=new THREE.Mesh(mesh.geometry,mesh.material);copy.scale.y=mesh.scale.y;scene.add(copy);
+              const camera=new THREE.OrthographicCamera(-width/2,width/2,height/2,-height/2,.1,10);camera.position.z=1;
+              const renderer=engine.renderer,target=new THREE.WebGLRenderTarget(2048,64),previous=renderer.getRenderTarget();
+              const color=renderer.getClearColor(new THREE.Color()).clone(),alpha=renderer.getClearAlpha();
+              renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);
+              const pixels=new Uint8Array(2048*64*4);renderer.readRenderTargetPixels(target,0,0,2048,64,pixels);
+              const edges=[0,1,2,2045,2046,2047].map(x=>pixels[(32*2048+x)*4+3]);
+              renderer.setRenderTarget(previous);renderer.setClearColor(color,alpha);target.dispose();
+              return edges;
+            }""")
+            self.assertTrue(all(alpha==255 for alpha in actual),(style,actual))
+        self.assertFalse(self.errors)
+
+    def test_electric_fill_covers_left_edge_of_new_frame_in_every_animation_frame(self):
+        for style in ['pump-single','pump-double']:
+            self.open_frozen_stage(style,False)
+            self.page.wait_for_function("engine.stage._playerStages[0]._lifeBar._electric._texture.image?.complete")
+            actual=self.page.evaluate("""()=>{
+              const life=engine.stage._playerStages[0]._lifeBar,fx=life._electric;
+              life.setsize(1);life.setCombo(150);
+              const width=fx.object.geometry.parameters.width,height=fx.object.geometry.parameters.height;
+              const scene=new THREE.Scene();scene.add(new THREE.Mesh(fx.object.geometry,fx.object.material));
+              const camera=new THREE.OrthographicCamera(-width/2,width/2,height/2,-height/2,.1,10);camera.position.z=1;
+              const renderer=engine.renderer,target=new THREE.WebGLRenderTarget(1024,128),previous=renderer.getRenderTarget();
+              const color=renderer.getClearColor(new THREE.Color()).clone(),alpha=renderer.getClearAlpha();
+              let minimum=255;
+              for(let frame=0;frame<24;frame++){
+                fx.object.material.uniforms.electricFrame.value=frame;
+                renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);
+                const pixels=new Uint8Array(1024*128*4);renderer.readRenderTargetPixels(target,0,0,1024,128,pixels);
+                for(const x of [.013,.016,.02,.03])for(const y of [.23,.48,.72]){
+                  minimum=Math.min(minimum,pixels[(Math.floor(y*128)*1024+Math.floor(x*1024))*4+3]);
+                }
+              }
+              renderer.setRenderTarget(previous);renderer.setClearColor(color,alpha);target.dispose();
+              return {minimum};
+            }""")
+            self.assertGreaterEqual(actual['minimum'],203,style)
+        self.assertFalse(self.errors)
 del base
 if __name__=='__main__':unittest.main()

@@ -61,8 +61,14 @@ class LFBar extends GameObject {
         }
 
         bar.scale.y = 0.70 ;
-        bar.material.map.repeat.set(1,1/2);
-        bar.material.map.offset.set(0,1/2);
+        // The gradient sheet has transparent outer columns. Sample between the
+        // opaque pixel centers so filtering cannot open seams at either cap.
+        this._fillUVWidth = 367/370;
+        bar.material.map.wrapS = THREE.ClampToEdgeWrapping;
+        bar.material.map.minFilter = THREE.LinearFilter;
+        bar.material.map.generateMipmaps = false;
+        bar.material.map.repeat.set(this._fillUVWidth,1/2);
+        bar.material.map.offset.set(1.5/370,1/2);
         this._bar = bar ;
 
         this._object.add(bar) ;
@@ -94,7 +100,7 @@ class LFBar extends GameObject {
         if (size >= 1.0) {
             this._bar.position.x = 0 ;
             this._bar.scale.x = 1 ;
-            this._bar.material.map.repeat.set(1,1/2);
+            this._bar.material.map.repeat.set(this._fillUVWidth,1/2);
             this._pulse.opacity = 0.0;
             if ( this.kind === 'single') {
                 this._tip.object.position.x = 1.92;
@@ -107,7 +113,7 @@ class LFBar extends GameObject {
         } else {
             // this._bar.material.opacity = 1.0 ;
             this._pulse.opacity = 1.0;
-            this._bar.material.map.repeat.set(size,1/2);
+            this._bar.material.map.repeat.set(size*this._fillUVWidth,1/2);
             this._bar.position.x = -(this.barXHalfSize- this.barXSize*(size/2)) - this.pulseXHalfSize ;
 
             this._bar.scale.x = size * (this.barXSize*size-this.pulseXSize)/(this.barXSize*size);
