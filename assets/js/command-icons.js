@@ -54,6 +54,7 @@
         .map(node=>node.textContent.trim()).filter(text=>text && !(category==='speed' && text.toUpperCase()==='SPEED'));
       label.textContent=(parts.join(' ') || String(value ?? category)).replace(category==='offset'?/_/g:/[-_]/g,' ').toUpperCase();
       if(category==='stageBreak')label.textContent='STAGE\nBREAK\n'+String(value).toUpperCase();
+      if(category==='modifier'&&value==='autoplay')label.textContent='AUTOPLAY\nON';
       if(element.classList.contains('cw-item')&&root.PiuI18n)label.textContent=root.PiuI18n.t(label.textContent);
       label.dataset.length=label.textContent.length>12?'long':label.textContent.length>7?'medium':'short';
       if(category==='noteTiming'&&value==='fast-late')label.replaceChildren(document.createTextNode('FAST/'),document.createElement('wbr'),document.createTextNode('LATE'));

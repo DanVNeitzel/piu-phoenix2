@@ -1,7 +1,14 @@
 {
-  "version": "0.8.238",
+  "version": "0.8.239",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Texto AUTOPLAY ON alinhado",
+      "items": [
+        "Fonte do indicador AUTOPLAY ON reduzida e centralizada em duas linhas, com ajuste para desktop e celular.",
+        "Largura mínima antiga removida do botão com arte, mantendo o texto dentro da moldura também na confirmação da música."
+      ]
+    },
     {
       "category": "Pontas do preenchimento sem falhas",
       "items": [
