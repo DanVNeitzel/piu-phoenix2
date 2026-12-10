@@ -1,5 +1,7 @@
 # Jogar sem internet
 
+O canal **Online Matching** fica bloqueado, com cadeado e aviso, enquanto estiver sem conexão ou com **Mostrar só músicas baixadas** ativado. Para acessá-lo, conecte-se à internet, desative esse filtro e use um perfil local criado. Se a seleção de faixas ou a busca estiver aberta ao entrar no modo offline, ela será encerrada.
+
 1. Com internet, abra **Configurações → Downloads offline**.
 2. Clique em **Baixar interface** e aguarde a confirmação. O tamanho dessa etapa aparece antes de baixar. A seleção de canais e os botões de download de músicas ficam ocultos até a interface estar pronta, inclusive se a preparação falhar ou for cancelada.
 3. Marque os canais desejados e clique em **Baixar canais selecionados**. Músicas que aparecem em vários canais são baixadas uma vez. Também é possível baixar apenas a música selecionada. São salvos catálogo, charts, áudio, imagens disponíveis e a skin selecionada.
@@ -18,6 +20,10 @@ Para remover várias músicas, abra **Músicas baixadas**, marque as desejadas e
 Se um áudio ou chart estiver ausente ou inválido, a fila continua com as outras músicas. Ao terminar, o resumo informa quantas foram baixadas e quantas falharam. Abra **Músicas com falha** para conferir o arquivo e o motivo; use **Tentar novamente as músicas com falha** para repetir apenas essas músicas. Arquivos incompletos não são marcados como disponíveis offline. Cancelamento, falta de espaço, perda de conexão e limite de solicitações do servidor interrompem a fila com os arquivos concluídos preservados. Um HTTP 404 persistente exige corrigir ou publicar o arquivo na biblioteca de origem.
 
 ## Atualizações e manutenção
+
+Ao retornar da partida, a música e os efeitos da pontuação começam a carregar no início da página e os mesmos elementos de áudio são usados na reprodução. No modo offline, essa preparação também ocorre em períodos livres da interface. Imagens dos julgamentos, grades, plates e próxima etapa são antecipadas com até quatro decodificações simultâneas, sem segurar a abertura da tela. A confirmação da música também inicia essa preparação.
+
+Se o navegador exigir uma interação para liberar o som ao retornar da partida, a música da pontuação é retomada no próximo toque ou tecla. A contagem não é reiniciada e o som não volta após sair dos resultados.
 
 A interface carrega do seu próprio cache antes da indexação das músicas: imagens, animações e sons compartilhados não aguardam a leitura da biblioteca inteira. O índice de mídia usa até 12 leituras simultâneas e é reaproveitado enquanto o Service Worker estiver ativo. A verificação dos downloads também limita as leituras simultâneas, mantendo a conferência dos arquivos completos. Quando o navegador informa que está sem conexão, páginas e catálogo salvos são abertos diretamente do cache. Para receber essas melhorias, atualize a interface com internet; as músicas já baixadas são preservadas.
 

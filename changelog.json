@@ -1,7 +1,47 @@
 {
-  "version": "0.8.227",
-  "date": "2026-12-09",
+  "version": "0.8.232",
+  "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Moldura do Double como base para Single",
+      "items": [
+        "Single passa a usar a arte barra_double.png, com o mesmo recorte e encaixe do preenchimento usados no Double.",
+        "Largura própria de cada modo, preenchimento colorido proporcional à vida e efeito elétrico de combo preservados."
+      ]
+    },
+    {
+      "category": "Molduras originais da barra de vida",
+      "items": [
+        "Artes barra_single.png e barra_double.png aplicadas diretamente em seus respectivos modos, preservando o metal escuro, os cantos e as faixas verdes das referências.",
+        "Preenchimento colorido encaixado na abertura de cada moldura, mantendo vida proporcional, largura de cada modo e efeito elétrico de combo.",
+        "Imagens originais preservadas; margens transparentes tratadas na GPU, inclusão na interface offline e liberação das texturas ao sair da gameplay."
+      ]
+    },
+    {
+      "category": "Barra de vida unificada no Single e Double",
+      "items": [
+        "Single e Double usam a mesma moldura metálica com iluminação verde e preenchimento em degradê de laranja, amarelo, verde, ciano, azul e violeta, seguindo as referências fornecidas.",
+        "Preenchimento proporcional à vida, com extremidade iluminada, moldura fixa e barra completamente vazia ao chegar a zero; larguras próprias de cada modo preservadas.",
+        "Desenho renderizado diretamente na GPU, sem imagens adicionais ou atualizações de textura por quadro; efeito elétrico de combo e ajustes de layout mantidos."
+      ]
+    },
+    {
+      "category": "Pontuação e transições offline mais fluidas",
+      "items": [
+        "Música e efeitos da pontuação preparados antes da exibição, reaproveitando os mesmos elementos de áudio na reprodução.",
+        "Na volta da partida, a preparação começa no início da página; no modo offline, arquivos são antecipados durante períodos livres da interface.",
+        "Julgamentos, grades, plates e imagens da próxima etapa são preparados com até quatro decodificações simultâneas, sem bloquear a tela ou repetir arquivos já prontos.",
+        "Se o navegador bloquear a reprodução automática ao voltar da partida, a música da pontuação é retomada no próximo toque ou tecla, sem reiniciar a contagem."
+      ]
+    },
+    {
+      "category": "Online Matching bloqueado no modo offline",
+      "items": [
+        "Canal Online Matching exibe cadeado e motivo do bloqueio sem conexão ou com o filtro Mostrar só músicas baixadas ativado.",
+        "Bloqueio aplicado a teclado, toque e abertura direta; seleção de faixas e busca abertas são encerradas ao entrar no modo offline.",
+        "Canal liberado novamente ao recuperar a conexão e desativar o filtro offline, mantendo a exigência de um perfil local."
+      ]
+    },
     {
       "category": "Carregamento offline mais fluido",
       "items": [

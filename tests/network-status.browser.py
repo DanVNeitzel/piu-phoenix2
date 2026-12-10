@@ -111,23 +111,53 @@ class NetworkTests(unittest.TestCase):
           PiuOnline.open('single:10');
         }""")
         self.context.set_offline(True)
-        self.page.locator('#matching-search').click()
-        expect(self.page.locator('#matching-status')).to_contain_text('Sem internet')
+        expect(self.page.locator('#online-matching')).to_be_hidden()
+        self.page.evaluate("PiuOnline.open('single:10');document.getElementById('matching-search').click()")
+        expect(self.page.locator('#online-matching')).to_be_hidden()
         self.assertEqual(self.page.evaluate('networkQueues.length'),0)
-        self.page.locator('#matching-invitation').click()
-        self.page.locator('#invite-create').click()
-        expect(self.page.locator('#invite-status')).to_contain_text('Sem internet')
+        self.page.evaluate("document.getElementById('matching-invitation').click();document.getElementById('invite-create').click()")
+        self.assertEqual(self.page.evaluate('networkQueues.length'),0)
         self.context.set_offline(False)
         self.page.wait_for_function('!PiuNetwork.isOffline()')
-        expect(self.page.locator('#invite-status')).not_to_contain_text('Sem internet')
         self.page.evaluate("PiuOnline.open('single:10')")
         self.page.locator('#matching-search').click()
         expect(self.page.locator('body')).to_have_attribute('data-queue-started','true')
         self.context.set_offline(True)
-        expect(self.page.locator('#online-matching')).to_have_attribute('data-phase','select')
-        expect(self.page.locator('#matching-search')).to_be_enabled()
+        expect(self.page.locator('#online-matching')).to_be_hidden()
         self.assertEqual(self.page.evaluate('networkQueues[0].cancelled'),1)
-        expect(self.page.locator('#matching-status')).to_contain_text('Sem internet')
+        self.assertFalse(self.errors)
+
+    def test_matching_channel_locks_offline_and_for_downloaded_only_on_desktop_and_mobile(self):
+        self.load()
+        self.page.evaluate("PiuProfiles.create('Offline channel player',PiuProfiles.avatars[0]);selectChannel(true)")
+        for _ in range(20):
+            if self.page.locator('#stage .channel-highlight').get_attribute('data-channel-id')=='online-matching':break
+            self.page.locator('#arrowChannelRight').click()
+        card=self.page.locator('#stage [data-channel-id="online-matching"]')
+        for width,height in [(1280,800),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            for mode in ['network','downloads']:
+                with self.subTest(width=width,mode=mode):
+                    expect(card).to_have_attribute('aria-disabled','false')
+                    if mode=='network':self.context.set_offline(True)
+                    else:self.page.evaluate('PiuOffline.setOnlyDownloaded(true)')
+                    expect(card).to_have_attribute('aria-disabled','true')
+                    expect(card.locator('.channel-lock')).to_be_visible()
+                    expect(self.page.locator('.channel-wheel-description')).to_contain_text('INDISPONÍVEL NO MODO OFFLINE')
+                    self.page.keyboard.press('Enter');card.click(force=True)
+                    self.page.evaluate("()=>{const i=songsJson.children.findIndex(s=>s.channelId==='online-matching');change_stage(i);PiuChannels.openMatching(i);PiuOnline.open('single:10');}")
+                    expect(self.page.locator('#stage [data-matching-band]')).to_have_count(0)
+                    self.assertFalse(self.page.evaluate("!!document.querySelector('#online-matching[open]')"))
+                    if mode=='network':
+                        self.context.set_offline(False)
+                        self.page.wait_for_function('!PiuNetwork.isOffline()')
+                    else:self.page.evaluate('PiuOffline.setOnlyDownloaded(false)')
+                    expect(card).to_have_attribute('aria-disabled','false')
+        self.page.evaluate("PiuChannels.openMatching(songsJson.children.findIndex(s=>s.channelId==='online-matching'));PiuOnline.open('single:10')")
+        expect(self.page.locator('#online-matching')).to_be_visible()
+        self.page.evaluate('PiuOffline.setOnlyDownloaded(true)')
+        expect(self.page.locator('#online-matching')).to_be_hidden()
+        expect(self.page.locator('#stage [data-matching-band]')).to_have_count(0)
         self.assertFalse(self.errors)
 
 

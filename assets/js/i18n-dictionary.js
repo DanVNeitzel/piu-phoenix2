@@ -6,6 +6,8 @@
 (function(root){
   'use strict';
   const rows=`
+Bloqueado: indisponível no modo offline|Locked: unavailable in offline mode|Bloqueado: no disponible en modo sin conexión
+ONLINE MATCHING BLOQUEADO · INDISPONÍVEL NO MODO OFFLINE|ONLINE MATCHING LOCKED · UNAVAILABLE IN OFFLINE MODE|ONLINE MATCHING BLOQUEADO · NO DISPONIBLE SIN CONEXIÓN
 Músicas com falha|Failed songs|Canciones con errores
 Download concluído: 1 música baixada.|Download complete: 1 song downloaded.|Descarga completada: 1 canción descargada.
 Tentar novamente as músicas com falha|Retry failed songs|Reintentar canciones con errores

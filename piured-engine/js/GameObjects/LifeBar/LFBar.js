@@ -19,159 +19,65 @@
 "use strict"; // good practice - see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
 
 class LFBar extends GameObject {
-
-    _barFX ;
-    _barFXRed ;
-    _bar ;
-    _pulse ;
-    _tip ;
-    _object ;
-    kind ;
-
-
-
-
-    constructor( resourceManager, beatManager, kind ) {
+    constructor(resourceManager, beatManager, kind) {
         super(resourceManager);
-
-        this._object = new THREE.Object3D() ;
-
-
-        this.kind = kind ;
-
-        this._barFX = new LFBarFX(this._resourceManager, kind) ;
-        this._barFXRed = new LFBarFXRed(this._resourceManager, beatManager, kind) ;
-        this._pulse = new LFPulse(this._resourceManager, beatManager, kind) ;
-        this._tip = new LFTip(this._resourceManager) ;
-
-        this.pulseXSize = this._pulse.size ;
-        this.pulseXHalfSize = this.pulseXSize / 2 ;
-        this.barXSize = 4 ;
-        this.barXHalfSize = this.barXSize / 2 ;
-
-        let bar = null ;
-        if ( kind === 'single') {
-            bar = this._resourceManager.constructSLifeBarBar() ;
-
-        } else if ( kind === 'double') {
-
-            this.barXSize = 8 ;
-            this.barXHalfSize = this.barXSize / 2 ;
-            bar = this._resourceManager.constructDLifeBarBar() ;
-        }
-
-        bar.scale.y = 0.70 ;
-        bar.material.map.repeat.set(-1,1/2);
-        bar.material.map.offset.set(0,1/2);
-        this._bar = bar ;
-
-        this._object.add(bar) ;
-        this._object.add(this._pulse.object) ;
-        this._object.add(this._tip.object) ;
-        this._object.add(this._barFX.object) ;
-        this._object.add(this._barFXRed.object) ;
-
-        // this._tweenOpacityEffect = undefined ;
-
+        this.kind=kind;
+        const width=kind==='double'?8:4,height=68/194;
+        // Sample the visible frame directly from the supplied 2172 x 724 art.
+        // Keep the original PNG intact, including its transparent padding.
+        this._frameTexture=new THREE.TextureLoader().load('assets/img/phx2/barra_double.png');
+        this._frameTexture.minFilter=THREE.LinearFilter;
+        this._frameTexture.magFilter=THREE.LinearFilter;
+        this._frameTexture.generateMipmaps=false;
+        this._object=new THREE.Object3D();
+        this._bar=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.ShaderMaterial({
+            uniforms:{lifeFill:{value:.5},meterAspect:{value:width/height},frameMap:{value:this._frameTexture},
+                frameRect:{value:new THREE.Vector4(12,298,2146,116)},
+                innerRect:{value:new THREE.Vector4(33/2146,26/116,2082/2146,59/116)}},
+            vertexShader:`varying vec2 meterUv;
+                void main(){meterUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+            fragmentShader:`varying vec2 meterUv;
+                uniform float lifeFill;uniform float meterAspect;
+                uniform sampler2D frameMap;uniform vec4 frameRect;uniform vec4 innerRect;
+                float roundedBox(vec2 p,vec2 halfSize,float radius){
+                    vec2 q=abs(p)-halfSize+radius;
+                    return min(max(q.x,q.y),0.)+length(max(q,0.))-radius;
+                }
+                vec3 rainbow(float x){
+                    if(x<.15)return mix(vec3(1.,.24,.08),vec3(1.,1.,.05),x/.15);
+                    if(x<.37)return mix(vec3(1.,1.,.05),vec3(.14,1.,.12),(x-.15)/.22);
+                    if(x<.61)return mix(vec3(.14,1.,.12),vec3(.05,.98,1.),(x-.37)/.24);
+                    if(x<.81)return mix(vec3(.05,.98,1.),vec3(.16,.24,1.),(x-.61)/.2);
+                    return mix(vec3(.16,.24,1.),vec3(.95,.12,1.),(x-.81)/.19);
+                }
+                void main(){
+                    vec2 pixel=frameRect.xy+.5+vec2(meterUv.x,1.-meterUv.y)*(frameRect.zw-1.);
+                    vec4 frame=texture2D(frameMap,vec2(pixel.x/2172.,1.-pixel.y/724.));
+                    vec2 fillUv=(meterUv-innerRect.xy)/innerRect.zw;
+                    vec2 size=innerRect.zw*vec2(meterAspect,1.);
+                    float aperture=roundedBox((fillUv-.5)*size,size*.5,.035);
+                    float inside=1.-step(0.,aperture);
+                    vec3 color=vec3(.008,.018,.014);
+                    if(inside>0.){
+                        float x=fillUv.x;
+                        if(lifeFill>0. && x<=lifeFill){
+                            float shine=1.-pow(abs(fillUv.y-.5)*2.,2.);
+                            color=rainbow(x)*(.65+.35*shine);
+                            color=mix(color,vec3(1.),.3*exp(-pow((fillUv.y-.7)/.11,2.)));
+                            // The illuminated leading edge follows life; the spectrum stays fixed.
+                            float tip=exp(-pow((x-lifeFill)*meterAspect/.025,2.));
+                            color=mix(color,vec3(.8,1.,1.),tip*.95);
+                        }
+                    }
+                    float alpha=frame.a+inside*(1.-frame.a);
+                    vec3 composed=frame.rgb*frame.a+color*inside*(1.-frame.a);
+                    gl_FragColor=vec4(composed/max(alpha,.0001),alpha);
+                }`,
+            transparent:true,depthWrite:false,depthTest:false
+        }));
+        this._bar.material.addEventListener('dispose',()=>this._frameTexture.dispose());
+        this._object.add(this._bar);
     }
-
-    setsize(size) {
-
-        if (size < 0.3) {
-            this._barFXRed.blink = true ;
-            this._tip.red() ;
-        } else {
-            this._tip.blue() ;
-            this._barFXRed.blink = false ;
-        }
-
-
-        if ( size < 0.02 ) {
-            this.setsize(0.02) ;
-            return ;
-        }
-
-        if (size >= 1.0) {
-            this._bar.position.x = 0 ;
-            this._bar.scale.x = 1 ;
-            this._bar.material.map.repeat.set(-1,1/2);
-            this._pulse.opacity = 0.0;
-            if ( this.kind === 'single') {
-                this._tip.object.position.x = 1.92;
-            } else {
-                this._tip.object.position.x = 3.84;
-            }
-            // this._bar.material.opacity = 0.8 ;
-            this._barFX.blink = true ;
-
-        } else {
-            // this._bar.material.opacity = 1.0 ;
-            this._pulse.opacity = 1.0;
-            this._bar.material.map.repeat.set(-size,1/2);
-            this._bar.position.x = -(this.barXHalfSize- this.barXSize*(size/2)) - this.pulseXHalfSize ;
-
-            this._bar.scale.x = size * (this.barXSize*size-this.pulseXSize)/(this.barXSize*size);
-
-            if (this._bar.scale.x < 0) {
-                this._bar.scale.x = 0;
-            }
-
-            this._pulse.object.position.x = (-this.barXHalfSize+(size*this.barXSize)) + (this.pulseXSize/2) -this.pulseXSize ;
-
-            if (this._pulse.object.position.x < -this.barXHalfSize + this.pulseXSize/2) {
-
-
-                const diff = this._pulse.object.position.x  -(-this.barXHalfSize + this.pulseXSize/2) ;
-                const newsize = this.pulseXSize+diff ;
-
-                this._pulse.object.scale.x = newsize / this.pulseXSize ;
-                // console.log(diff) ;
-
-                this._pulse.object.position.x = -this.barXHalfSize + newsize/2 ;
-            } else {
-                this._pulse.object.scale.x = 1 ;
-            }
-
-            this._tip.object.position.x = -this.barXHalfSize + this.barXSize*size ;
-            this._barFX.blink = false ;
-
-        }
-
-
-
-    }
-
-    ready() {
-
-        this._bar.position.z = 0.0 ;
-        this._barFX.object.position.z = 0.001 ;
-        this._pulse.object.position.z = 0.001 ;
-        this._tip.object.position.z = 0.031 ;
-
-
-        this._tip.object.scale.x = 1.6 ;
-        this._tip.object.scale.y = 1.6 ;
-
-        this._barFX.object.scale.x = 1.02 ;
-        this._barFX.object.scale.y = 1.8 ;
-        this._barFX.object.material.map.repeat.x = -1 ;
-
-        this._barFXRed.object.scale.x = 1.02 ;
-        this._barFXRed.object.scale.y = 1.8 ;
-
-    }
-
-    animate() {
-
-
-    }
-
-    update(delta) {
-
-
-    }
-
-    get object () {
-        return this._object ;
-    }
+    setsize(value){this._bar.material.uniforms.lifeFill.value=Math.max(0,Math.min(1,Number(value)||0));}
+    get object(){return this._object;}
 }

@@ -2304,10 +2304,13 @@ class SelectionBrowserTests(unittest.TestCase):
             self.page.emulate_media(reduced_motion='no-preference')
             self.page.evaluate("""()=>{
               window.electricDisposed=false;
+              window.lifeFrameDisposed=false;
               engine.stage._playerStages[0]._lifeBar._electric._texture.addEventListener('dispose',()=>window.electricDisposed=true);
+              engine.stage._playerStages[0]._lifeBar._bar._frameTexture.addEventListener('dispose',()=>window.lifeFrameDisposed=true);
               PiuTouchEditor.cancel();
             }""")
             self.assertTrue(self.page.evaluate('electricDisposed'))
+            self.assertTrue(self.page.evaluate('lifeFrameDisposed'))
         self.assertFalse(self.errors)
 
     def test_electric_life_bar_animation_avoids_canvas_and_texture_uploads(self):

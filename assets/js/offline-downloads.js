@@ -384,7 +384,7 @@
       if(preparing&&supported)void navigator.serviceWorker.getRegistration(base.href).then(registration=>{
         for(const worker of [registration?.installing,registration?.active])worker?.postMessage({type:'piu:cancel-shell'});
       });
-    },setOnlyDownloaded(value){try{localStorage.setItem('piu_offline_only',String(value));}catch(_){}}};
+    },setOnlyDownloaded(value){try{localStorage.setItem('piu_offline_only',String(value));}catch(_){}emit();}};
   if(supported){
     root.addEventListener('online',()=>{fallbackLibraries.clear();emit();});
     navigator.serviceWorker.addEventListener('message',event=>{

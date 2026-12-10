@@ -227,6 +227,42 @@ class OfflineTests(unittest.TestCase):
         self.page.wait_for_function('songsJson?.children[0].children.length===2')
         self.assertFalse(self.errors)
 
+    def test_offline_result_theme_is_prepared_before_reveal_and_plays_without_new_download(self):
+        self.load()
+        self.page.evaluate('PiuOffline.prepare()')
+        self.page.evaluate('PiuOffline.download(songsJson.children[0].children.slice(0,1),resources)')
+        self.page.wait_for_function('!!navigator.serviceWorker.controller')
+        self.context.set_offline(True)
+        self.page.wait_for_function("PiuResultAssets.audio('theme').readyState>=3",timeout=15000)
+        self.page.evaluate('PiuResultAssets.prepare()')
+        before=self.page.evaluate("performance.getEntriesByType('resource').filter(r=>r.name.includes('PHOENIX_2_RESULT_GRADE.mp3')).length")
+        self.page.evaluate("""()=>{
+          window.preparedTheme=PiuResultAssets.audio('theme');
+          const config=createSingleConfig();window.resultShownAt=performance.now();
+          PiuResults.show({...config.record,config,previousBest:null,performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}});
+        }""")
+        self.page.wait_for_function("!preparedTheme.paused&&preparedTheme.currentTime>0",timeout=1500)
+        self.assertLess(self.page.evaluate('performance.now()-resultShownAt'),1500)
+        self.assertEqual(self.page.evaluate("performance.getEntriesByType('resource').filter(r=>r.name.includes('PHOENIX_2_RESULT_GRADE.mp3')).length"),before)
+        self.page.wait_for_function("[...document.querySelectorAll('[data-judgment-art] img')].every(image=>image.complete&&image.naturalWidth>0)")
+        self.page.evaluate("""()=>{
+          const config=createSingleConfig();
+          sessionStorage.setItem('piu_single_result',JSON.stringify({...config.record,config,previousBest:null,
+            performance:{p:100,gr:0,go:0,b:0,m:0,maxCombo:100}}));
+        }""")
+        self.page.reload(wait_until='domcontentloaded')
+        self.page.wait_for_function("document.body.classList.contains('results-active')")
+        self.page.wait_for_function("PiuResultAssets.audio('theme').readyState>=3",timeout=1500)
+        # A fresh document may require a real gesture despite having buffered audio.
+        if self.page.evaluate("PiuResultAssets.audio('theme').paused"):
+            self.page.locator('#score').click()
+        self.page.wait_for_function("(()=>{const audio=PiuResultAssets.audio('theme');return audio.readyState>=3&&!audio.paused&&audio.currentTime>0;})()",timeout=1500)
+        self.page.wait_for_function("!document.documentElement.classList.contains('restoring-result')")
+        self.page.evaluate('PiuResults.close()')
+        self.page.mouse.click(10,10)
+        self.assertTrue(self.page.evaluate("PiuResultAssets.audio('theme').paused"))
+        self.assertFalse(self.errors)
+
     def test_failed_interface_install_is_not_reported_ready(self):
         self.load()
         self.server.fail_shell=True

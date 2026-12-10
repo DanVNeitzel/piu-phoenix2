@@ -13,13 +13,10 @@
   let promotionFinished=Promise.resolve(),resolvePromotionFinished=()=>{};
   let countEntries=[],comparisonSignature=null;
   let retryConfig = null;
-  const resultTheme=new Audio('assets/sounds/PHOENIX_2_RESULT_GRADE.mp3');
-  resultTheme.loop=true;resultTheme.preload='none';resultTheme.volume=.9;
-  const countSound=new Audio('assets/sounds/_RESULT_GRADE.mp3');
-  countSound.loop=false;countSound.preload='auto';countSound.volume=.9;
+  const resultTheme=root.PiuResultAssets.audio('theme');
+  const countSound=root.PiuResultAssets.audio('count');
   function stopCountSound(){countSound.pause();countSound.currentTime=0;}
-  const promotionSound=new Audio('assets/sounds/PHOENIX_USBRESULT_LEVELUP.wav');
-  promotionSound.loop=false;promotionSound.preload='auto';promotionSound.volume=.9;
+  const promotionSound=root.PiuResultAssets.audio('promotion');
   function stopPromotionSound(){promotionSound.pause();promotionSound.currentTime=0;}
   const grayExports = new Map();
   const portrait = matchMedia('(orientation:portrait)');
@@ -255,8 +252,20 @@
       // New entries are advanced by the next shared frame.
     }else animateNumbers(entries);
   }
-  function stopTheme(){resultTheme.pause();resultTheme.currentTime=0;}
-  function playTheme(){stopMusicPreview();resetAudio();resultTheme.play().catch(()=>{});}
+  let themeBlocked=false,themePlayVersion=0;
+  function stopTheme(){themePlayVersion++;themeBlocked=false;resultTheme.pause();resultTheme.currentTime=0;}
+  function startTheme(){
+    const version=++themePlayVersion;themeBlocked=false;
+    resultTheme.play().catch(error=>{
+      if(version===themePlayVersion&&error.name==='NotAllowedError'&&!leaving&&document.body.classList.contains('results-active'))themeBlocked=true;
+    });
+  }
+  function playTheme(){stopMusicPreview();resetAudio();startTheme();}
+  function resumeTheme(event){
+    if(event.isTrusted&&themeBlocked&&!leaving&&!document.hidden&&document.body.classList.contains('results-active'))startTheme();
+  }
+  document.addEventListener('pointerdown',resumeTheme,true);
+  document.addEventListener('keydown',resumeTheme,true);
   async function fadeOut(){
     if(leaving || !document.body.classList.contains('results-active') || root.PiuScoreShare?.isBusy())return false;
     leaving=true;
@@ -282,6 +291,7 @@
     requestAnimationFrame(() => document.querySelector('#online-song .listSong.active:not(.wheel-ghost)')?.focus({preventScroll:true}));
   }
   function show(incoming) {
+    void root.PiuResultAssets.prepare();
     root.PiuTitleUnlock?.cancel();
     root.PiuJudgmentArt?.prepare();root.PiuNextStage?.prepare();
     root.PiuNextStage?.cancel();
