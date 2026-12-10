@@ -11,6 +11,7 @@
     element.classList.add('control-mode');
     element.setAttribute('aria-label','Controle: '+label.toLowerCase());
     element.title='Controle: '+label.toLowerCase();
+    root.PiuCommandIcons?.apply(element,'control',touch?'pad':'keyboard');
   }
   root.PiuControlMode={render};
 })(globalThis);
