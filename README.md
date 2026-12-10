@@ -1,6 +1,6 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.236 · Atualizado em 10/12/2026**
+**Versão 0.8.238 · Atualizado em 10/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
 

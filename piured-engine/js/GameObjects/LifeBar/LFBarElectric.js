@@ -13,7 +13,10 @@ class LFBarElectric extends GameObject {
         const material=new THREE.ShaderMaterial({
             uniforms:{
                 electricMap:{value:this._texture},electricFrame:{value:0},lifeFill:{value:this._life},
-                electricOverscan:{value:new THREE.Vector2(1.12,2.6)}
+                electricOverscan:{value:new THREE.Vector2(1.12,2.6)},
+                // Visible opening of barra_double.png after the front's 1.01 x 1.05 scale.
+                fillRect:{value:new THREE.Vector4(.5+(33/2146-.5)*1.01,.5+(26/116-.5)*1.05,
+                    2082/2146*1.01,59/116*1.05)}
             },
             vertexShader:`varying vec2 electricUv;
                 uniform vec2 electricOverscan;
@@ -25,6 +28,7 @@ class LFBarElectric extends GameObject {
                 }`,
             fragmentShader:`uniform sampler2D electricMap;
                 uniform float electricFrame;uniform float lifeFill;uniform vec2 electricOverscan;
+                uniform vec4 fillRect;
                 varying vec2 electricUv;
                 vec3 energyColor(float x){
                     if(x<.2)return mix(vec3(.929,.145,.980),vec3(.510,.239,1.),x/.2);
@@ -42,8 +46,9 @@ class LFBarElectric extends GameObject {
                     vec3 color=energy.rgb*energy.a;float alpha=energy.a;
                     // The fill is separate from the baked arcs so every life change is immediate.
                     vec2 barUv=(electricUv-.5)*electricOverscan+.5;
-                    float x=(barUv.x-.023)/.954;
-                    if(x>=0.&&x<=lifeFill&&barUv.y>=.25&&barUv.y<=.75){
+                    vec2 fillUv=(barUv-fillRect.xy)/fillRect.zw;
+                    float x=fillUv.x;
+                    if(x>=0.&&x<=lifeFill&&fillUv.y>=0.&&fillUv.y<=1.){
                         color=1.-(1.-color)*(1.-energyColor(x)*.8);
                         alpha=1.-(1.-alpha)*.2;
                     }

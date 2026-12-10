@@ -1,7 +1,21 @@
 {
-  "version": "0.8.236",
+  "version": "0.8.238",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Pontas do preenchimento sem falhas",
+      "items": [
+        "Recorte do degradê ajustado para não amostrar as colunas transparentes da imagem, eliminando falhas nas duas extremidades do preenchimento.",
+        "Correção aplicada no Single e Double, mantendo moldura, marcador azul, pulso e brilhos originais."
+      ]
+    },
+    {
+      "category": "Encaixe do brilho na barra de vida",
+      "items": [
+        "Corrigida a faixa sem cobertura na extremidade esquerda: o preenchimento elétrico agora acompanha a abertura e a escala da moldura atual.",
+        "Correção aplicada no Single e Double, mantendo o marcador azul e as animações originais; cobertura conferida nos 24 quadros do efeito."
+      ]
+    },
     {
       "category": "Degradê interno da barra de vida",
       "items": [
