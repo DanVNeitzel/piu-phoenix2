@@ -14,7 +14,7 @@
     for(const id of ['matching-close','matching-close-right'])byId(id).disabled=false;
     document.body.classList.toggle('matching-shifts-locked',locked);
   }
-  const canAccess=()=>root.PiuProfiles.hasProgression()&&!root.PiuModes?.isBasic();
+  const canAccess=()=>root.PiuProfiles.hasProgression()&&!root.PiuModes?.isBasic()&&!root.PiuChannels.isMatchingOffline();
   function status(message,error=false){byId('matching-status').textContent=message;byId('matching-phase-status').textContent=message;byId('matching-status').dataset.error=String(error);if(dialog?.dataset.phase==='invite')inviteStatus(message,error);}
   function renderBand(){
     byId('matching-banner').src=band.image;byId('matching-banner').alt=band.label;
@@ -260,11 +260,13 @@
     if(dialog?.open)close();
     if(gameFrame)gameFrame.contentWindow.leaveGame();
   });
-  root.addEventListener('offline',()=>{
-    if(!dialog?.open || dialog.dataset.phase!=='searching')return;
-    void cancel();dialog.dataset.phase='select';byId('matching-search').hidden=false;byId('matching-confirm').hidden=true;
-    status(root.PiuNetwork?.offlineText||'Sem internet. Tente novamente quando a conexão voltar.',true);
-  });
+  function syncOfflineAccess(){
+    if(root.PiuChannels.isMatchingOffline()&&dialog?.open){
+      void cancel();close();
+    }
+  }
+  for(const event of ['offline','piu:networkchange','piu:downloadschange'])root.addEventListener(event,syncOfflineAccess);
+  root.addEventListener('storage',event=>{if(event.key==='piu_offline_only')syncOfflineAccess();});
   root.addEventListener('piu:networkchange',event=>{
     if(event.detail.state!=='recovered'||!dialog?.open||searching||connection)return;
     if(dialog.dataset.phase==='select')status('Confirme para buscar outro jogador nesta faixa de nível.');

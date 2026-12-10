@@ -1,5 +1,7 @@
 # Jogar sem internet
 
+O canal **Online Matching** fica bloqueado, com cadeado e aviso, enquanto estiver sem conexão ou com **Mostrar só músicas baixadas** ativado. Para acessá-lo, conecte-se à internet, desative esse filtro e use um perfil local criado. Se a seleção de faixas ou a busca estiver aberta ao entrar no modo offline, ela será encerrada.
+
 1. Com internet, abra **Configurações → Downloads offline**.
 2. Clique em **Baixar interface** e aguarde a confirmação. O tamanho dessa etapa aparece antes de baixar. A seleção de canais e os botões de download de músicas ficam ocultos até a interface estar pronta, inclusive se a preparação falhar ou for cancelada.
 3. Marque os canais desejados e clique em **Baixar canais selecionados**. Músicas que aparecem em vários canais são baixadas uma vez. Também é possível baixar apenas a música selecionada. São salvos catálogo, charts, áudio, imagens disponíveis e a skin selecionada.

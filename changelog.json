@@ -1,7 +1,15 @@
 {
-  "version": "0.8.227",
+  "version": "0.8.228",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Online Matching bloqueado no modo offline",
+      "items": [
+        "Canal Online Matching exibe cadeado e motivo do bloqueio sem conexão ou com o filtro Mostrar só músicas baixadas ativado.",
+        "Bloqueio aplicado a teclado, toque e abertura direta; seleção de faixas e busca abertas são encerradas ao entrar no modo offline.",
+        "Canal liberado novamente ao recuperar a conexão e desativar o filtro offline, mantendo a exigência de um perfil local."
+      ]
+    },
     {
       "category": "Carregamento offline mais fluido",
       "items": [
