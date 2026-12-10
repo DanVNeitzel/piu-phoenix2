@@ -40,7 +40,7 @@
       image?.remove();element.classList.remove('has-command-icon');delete element.dataset.commandIcon;return;
     }
     element.classList.toggle('has-generic-command-icon',generic);
-    let cover=category==='noteskin'?element.querySelector(':scope>img:not(.command-icon-art)'):null;
+    let cover=category==='noteskin'||category==='control'?element.querySelector(':scope>img:not(.command-icon-art)'):null;
     if(generic&&category==='noteskin'&&root.PiuGameSettings){
       if(!cover){cover=document.createElement('img');cover.alt='';element.append(cover);}
       const coverPath=root.PiuGameSettings.skinImage(value);
