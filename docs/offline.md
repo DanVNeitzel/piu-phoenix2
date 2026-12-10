@@ -21,6 +21,10 @@ Se um áudio ou chart estiver ausente ou inválido, a fila continua com as outra
 
 ## Atualizações e manutenção
 
+Ao retornar da partida, a música e os efeitos da pontuação começam a carregar no início da página e os mesmos elementos de áudio são usados na reprodução. No modo offline, essa preparação também ocorre em períodos livres da interface. Imagens dos julgamentos, grades, plates e próxima etapa são antecipadas com até quatro decodificações simultâneas, sem segurar a abertura da tela. A confirmação da música também inicia essa preparação.
+
+Se o navegador exigir uma interação para liberar o som ao retornar da partida, a música da pontuação é retomada no próximo toque ou tecla. A contagem não é reiniciada e o som não volta após sair dos resultados.
+
 A interface carrega do seu próprio cache antes da indexação das músicas: imagens, animações e sons compartilhados não aguardam a leitura da biblioteca inteira. O índice de mídia usa até 12 leituras simultâneas e é reaproveitado enquanto o Service Worker estiver ativo. A verificação dos downloads também limita as leituras simultâneas, mantendo a conferência dos arquivos completos. Quando o navegador informa que está sem conexão, páginas e catálogo salvos são abertos diretamente do cache. Para receber essas melhorias, atualize a interface com internet; as músicas já baixadas são preservadas.
 
 O Service Worker `sw.js` tem escopo relativo à instalação, incluindo hospedagens em subdiretórios. Cada versão mantém sua interface em um cache separado dos downloads e dos dados dos jogadores. Uma instalação incompleta é descartada. A versão seguinte aguarda o fechamento das abas; o botão existente de atualização/reinício também pode ativá-la explicitamente. A interface anterior é preservada durante a transição.

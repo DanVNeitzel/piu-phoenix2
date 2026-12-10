@@ -1,7 +1,16 @@
 {
-  "version": "0.8.228",
+  "version": "0.8.229",
   "date": "2026-12-09",
   "updates": [
+    {
+      "category": "Pontuação e transições offline mais fluidas",
+      "items": [
+        "Música e efeitos da pontuação preparados antes da exibição, reaproveitando os mesmos elementos de áudio na reprodução.",
+        "Na volta da partida, a preparação começa no início da página; no modo offline, arquivos são antecipados durante períodos livres da interface.",
+        "Julgamentos, grades, plates e imagens da próxima etapa são preparados com até quatro decodificações simultâneas, sem bloquear a tela ou repetir arquivos já prontos.",
+        "Se o navegador bloquear a reprodução automática ao voltar da partida, a música da pontuação é retomada no próximo toque ou tecla, sem reiniciar a contagem."
+      ]
+    },
     {
       "category": "Online Matching bloqueado no modo offline",
       "items": [
