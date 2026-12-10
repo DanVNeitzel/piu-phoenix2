@@ -1,9 +1,9 @@
 @font-face{font-family:PhoenixCommandLabel;src:url('fonts/WorkSans-BlackItalic.woff') format('woff');font-weight:900;font-style:italic;font-display:swap}
 #arcade-command{--cw-icon-width:92px;--cw-icon-height:74px}
 /* Asset borders replace the old frame; original labels remain readable by assistive tools. */
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon>:not(.command-icon-art){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-command-icon>.command-icon-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;pointer-events:none}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay).has-command-icon{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay).has-command-icon>:not(.command-icon-art){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay).has-command-icon>.command-icon-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;pointer-events:none}
 #arcade-command #cw-choices .cw-item.has-command-icon{position:relative;padding:4px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #arcade-command #cw-choices .cw-item.has-command-icon>.command-icon-art{display:block!important;width:var(--cw-icon-width)!important;height:var(--cw-icon-height)!important;max-width:100%;max-height:100%;object-fit:contain}
 #arcade-command #cw-choices .cw-item.has-command-icon>:not(.command-icon-art){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
@@ -12,14 +12,14 @@
 @media(max-width:1023px),(orientation:portrait){#desktop-options button.has-command-icon,#performance .result-modifier.has-command-icon{width:48px!important;height:44px!important;min-height:44px!important}}
 
 /* Editable labels use the original blank Phoenix frame and the local heavy italic font. */
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-label{
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-label{
   position:absolute!important;inset:15% 9%!important;display:flex!important;align-items:center;justify-content:center;
   width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:none!important;
   font:italic 900 var(--command-label-size,14px)/1.05 PhoenixCommandLabel,Arial,sans-serif!important;letter-spacing:-.4px;text-align:center;white-space:var(--command-label-white-space,normal)!important;overflow-wrap:anywhere;text-wrap:balance;
   color:#f4f4f4!important;text-shadow:0 1px 0 #aaa,1px 2px 1px #000,-1px -1px 1px #000;pointer-events:none;
 }
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-generic-command-icon>.command-icon-label[data-length=medium]{font-size:11px!important}
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p).has-generic-command-icon>.command-icon-label[data-length=long]{font-size:9px!important}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay).has-generic-command-icon>.command-icon-label[data-length=medium]{font-size:11px!important}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay).has-generic-command-icon>.command-icon-label[data-length=long]{font-size:9px!important}
 #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label{inset:18% 10%!important;font-size:24px!important}
 #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=medium]{font-size:18px!important}
 #arcade-command #cw-choices .cw-item.has-generic-command-icon>.command-icon-label[data-length=long]{font-size:13px!important}
@@ -35,16 +35,16 @@
 /* The command artwork already contains its frame; the overlaid label needs none. */
 /* Autoplay uses the same frame width as the other icons, with two centered lines. */
 #desktop-options .active-command[data-active-modifier="autoplay"].has-command-icon{min-width:0!important;flex:0 0 auto!important}
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p)[data-active-modifier="autoplay"].has-generic-command-icon{--command-label-size:9px;--command-label-white-space:pre-line}
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay)[data-active-modifier="autoplay"].has-generic-command-icon{--command-label-size:9px;--command-label-white-space:pre-line}
 @media(max-width:1023px),(orientation:portrait){
-  :is(#desktop-options button,#performance .result-modifier,.options-block-r p)[data-active-modifier="autoplay"].has-generic-command-icon{--command-label-size:7.5px}
+  :is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay)[data-active-modifier="autoplay"].has-generic-command-icon{--command-label-size:7.5px}
 }
 #performance.phoenix-results .result-modifier.has-command-icon>.command-icon-label{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 #performance.phoenix-results #resultStageBreak.result-stage-break.has-command-icon>.command-icon-label{white-space:pre-line!important;font:italic 900 9px/1.05 PhoenixCommandLabel,Arial,sans-serif!important;overflow-wrap:normal;text-wrap:nowrap}
 
 /* Keep noteskin and input-mode artwork inside the shared blank frame. */
 #desktop-options .control-mode.has-command-icon{min-width:0!important;flex:0 0 auto!important}
-:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-cover{
+:is(#desktop-options button,#performance .result-modifier,.options-block-r p,#playControlMode,#game-autoplay,#arcade-command #cw-choices .cw-item).has-generic-command-icon>.command-icon-cover{
   position:absolute!important;inset:15% 10%!important;z-index:1;display:block!important;
   width:80%!important;height:70%!important;max-width:80%!important;max-height:70%!important;
   margin:0!important;padding:0!important;clip-path:none!important;object-fit:contain!important;pointer-events:none;
@@ -70,4 +70,10 @@
 }
 @media(max-width:1023px) and (orientation:landscape) and (max-height:300px){
   #arcade-command{--cw-icon-width:64px;--cw-icon-height:52px}
+}
+
+/* The autoplay status below the combo uses the same framed indicator. */
+body #game-autoplay.has-command-icon.has-generic-command-icon{position:fixed!important;width:61px;height:49px;letter-spacing:normal}
+@media(max-width:1023px),(orientation:portrait){
+  body #game-autoplay.has-command-icon.has-generic-command-icon{width:48px;height:44px}
 }

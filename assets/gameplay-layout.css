@@ -43,15 +43,6 @@ body #game-modifiers .active-command[data-active-modifier="autoplay"] small {
     text-wrap: nowrap
 }
 
-@media(max-width:1023px),(orientation:portrait) {
-    body .options-block-r .active-command[data-active-modifier="autoplay"],
-    body #game-modifiers .active-command[data-active-modifier="autoplay"] {
-        width: 68px !important;
-        min-width: 68px !important;
-        flex: 0 0 68px;
-    }
-}
-
 body .options-block-r .active-command strong {
     font-size: .85em
 }
@@ -337,6 +328,10 @@ body #game-modifiers>p{
 }
 body #game-modifiers #playSpeed{font-size:clamp(11px,calc(var(--game-hud-icon)*.28),25px)!important}
 body #game-modifiers #playNoteSkin{width:calc(var(--game-hud-icon)*.8)!important;height:calc(var(--game-hud-icon)*.8)!important}
+body #game-modifiers>p.active-command.has-generic-command-icon[data-active-modifier="autoplay"]{
+    --command-label-size:clamp(5.5px,calc(var(--game-hud-icon)*.17),12px);
+    --command-label-white-space:pre-line;
+}
 body .game-top-controls{
     position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
     display:flex;align-items:center;gap:var(--game-modifier-gap);z-index:200
