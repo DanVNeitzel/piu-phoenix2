@@ -12,6 +12,7 @@
   class Queue{
     constructor(){this.url=endpoint();this.token=null;this.closed=false;this.delivered=false;this.peer=null;}
     async request(action,data){
+      if(root.navigator?.onLine===false||root.PiuOffline?.onlyDownloaded())throw new Error('Busca indisponível no modo offline.');
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
       try{
         const response=await fetch(this.url+'/api/signaling/'+action,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(this.token?{Authorization:'Bearer '+this.token}:{})},body:data===undefined?undefined:JSON.stringify(data),signal:controller.signal,cache:'no-store',credentials:'omit'});
@@ -56,7 +57,7 @@
       this.closed=true;
       if(!this.delivered)this.peer?.disconnect('A busca foi cancelada.');
       const token=this.token;this.token=null;
-      if(token){
+      if(token&&root.navigator?.onLine!==false&&!root.PiuOffline?.onlyDownloaded()){
         const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
         try{await fetch(this.url+'/api/signaling/leave',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',credentials:'omit',keepalive:true,signal:controller.signal});}catch{}
         finally{clearTimeout(timeout);}

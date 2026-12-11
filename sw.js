@@ -1,6 +1,6 @@
 /* Explicit offline downloads. Never cache signaling, credentials or player data. */
 'use strict';
-const VERSION='0.8.251';
+const VERSION='0.8.252';
 const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
 const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
 let shellController=null;
@@ -144,7 +144,13 @@ async function networkResponse(request,bounded){
 }
 self.addEventListener('fetch',event=>{
   const request=event.request,address=new URL(request.url);
-  if(request.method!=='GET'||!/^https?:$/.test(address.protocol)||address.searchParams.has('network-check')||address.searchParams.has('version-check')||address.pathname.includes('/api/'))return;
+  if(!/^https?:$/.test(address.protocol))return;
+  const offline=self.navigator.onLine===false;
+  const networkOnly=request.method!=='GET'||address.searchParams.has('network-check')||address.searchParams.has('version-check')||address.pathname.includes('/api/');
+  if(networkOnly){
+    if(offline)event.respondWith(Promise.resolve(new Response('Offline',{status:503})));
+    return;
+  }
   const local=address.origin===BASE.origin&&address.pathname.startsWith(BASE.pathname);
   const catalogue=/\/songs\.json$/.test(address.pathname);
   event.respondWith((async()=>{
@@ -158,7 +164,6 @@ self.addEventListener('fetch',event=>{
     const pageURL=page?url(page):null;
     const cached=local?await cache.match(pageURL||request,{ignoreSearch:!navigation,ignoreVary:true}):null;
     const differentBuild=requestedVersion&&shellName!==PREFIX+'shell:'+requestedVersion;
-    const offline=self.navigator.onLine===false;
     // Interface assets must never wait for indexing hundreds of song caches.
     if(cached&&!differentBuild&&offline)return rangeResponse(request,cached);
     // Network-first navigation keeps update checks and fresh releases visible.
@@ -170,6 +175,9 @@ self.addEventListener('fetch',event=>{
       const media=await downloaded(new Request(request.url));
       if(media)return rangeResponse(request,media);
     }
+    // A cache miss is final while disconnected: let image/audio callers use
+    // their fallback immediately, without waking network/retry machinery.
+    if(offline)return new Response('Arquivo não disponível offline',{status:503});
     try{
       const response=await networkResponse(request,navigation||catalogue);
       if(response.ok||(!navigation&&!catalogue))return response;

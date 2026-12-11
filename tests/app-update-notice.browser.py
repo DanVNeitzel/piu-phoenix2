@@ -76,7 +76,8 @@ class UpdateNoticeBrowserTests(unittest.TestCase):
         Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.origin = 'http://127.0.0.1:' + str(cls.server.server_port)
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch()
+        import os
+        cls.browser = cls.playwright.chromium.launch(executable_path=os.environ.get('PIU_BROWSER_EXECUTABLE'))
 
     @classmethod
     def tearDownClass(cls):

@@ -35,6 +35,10 @@ A interface carrega do seu próprio cache antes da indexação das músicas: ima
 
 O Service Worker `sw.js` tem escopo relativo à instalação, incluindo hospedagens em subdiretórios. Cada versão mantém sua interface em um cache separado dos downloads e dos dados dos jogadores. Uma instalação incompleta é descartada. A versão seguinte aguarda o fechamento das abas; o botão existente de atualização/reinício também pode ativá-la explicitamente. A interface anterior é preservada durante a transição.
 
+A partir da versão 0.8.252, arquivos ausentes do cache recebem uma resposta local imediata quando o navegador informa que está offline, sem tentativa de rede. O favicon também faz parte da interface baixada. A verificação automática de versão e as chamadas de matchmaking ficam suspensas sem conexão ou com o filtro de músicas baixadas ativado. Para atualizar esses recursos, prepare a interface novamente com internet; as músicas baixadas são preservadas.
+
+A seleção interpreta o SSC em um Worker e mantém até 24 resultados de metadados em memória. Revisitar uma música preparada não repete o parser nem a espera de 100 ms usada para escolhas ainda não preparadas. Se o navegador bloquear Workers, a seleção usa o parser local como alternativa. O carrossel mantém os cartões e imagens vizinhas, e prepara apenas a arte próxima da seleção durante períodos livres. Na gameplay, texturas e shaders são preparados antes do áudio, com limites de espera de três segundos para texturas opcionais e de 1,5 segundo para o BGA; falhas opcionais não impedem jogar.
+
 Depois de alterar a versão e os arquivos da aplicação, execute:
 
 ```powershell

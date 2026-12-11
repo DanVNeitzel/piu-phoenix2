@@ -55,3 +55,12 @@ test('online navigation keeps network-first behavior and cached fallback',async(
   assert.equal(await (await request('index.html',{navigation:true})).text(),'home');
   assert.equal(stats.network,1);assert.equal(stats.scans,0);
 });
+test('offline cache misses, probes and API calls return immediately without network',async()=>{
+  const {request,stats}=worker();
+  for(const [path,options] of [
+    ['assets/missing.webp',{}],['missing/songs.json',{}],
+    ['changelog.json?version-check=1',{}],['changelog.json?network-check=1',{}],
+    ['api/signaling/state',{}],['api/signaling/leave',{method:'POST',body:'{}'}]
+  ])assert.equal((await request(path,options)).status,503,path);
+  assert.equal(stats.network,0);
+});

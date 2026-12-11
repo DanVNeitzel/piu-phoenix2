@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),version=JSON.parse(fs.readFileSync(path.join(root,'changelog.json'),'utf8')).version;
 function files(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(item=>item.isDirectory()?files(dir+'/'+item.name):[dir+'/'+item.name]);}
 const skins={},shell=[];
-for(const file of ['index.html','localStage.html','performance-test.html','changelog.json','manifest.json',...['assets','Demo','icon','piured-engine'].flatMap(files)]){
+for(const file of ['index.html','localStage.html','performance-test.html','changelog.json','manifest.json','favicon.png',...['assets','Demo','icon','piured-engine'].flatMap(files)]){
   if(!/\.(html|json|js|css|svg|png|jpe?g|webp|gif|woff2?|ttf|otf|mp3|wav|ogg|mp4|glsl|vert|frag)$/i.test(file))continue;
   if(/\.(png|jpe?g|gif)$/i.test(file)&&fs.existsSync(path.join(root,file.replace(/\.[^.]+$/,'.webp'))))continue;
   // Old pump art and matchmaking portraits are not required for local play.

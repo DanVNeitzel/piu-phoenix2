@@ -85,6 +85,7 @@
     } finally {clearTimeout(timeout);}
   }
   function check() {
+    if(navigator.onLine===false || root.PiuNetwork?.isOffline() || root.PiuOffline?.onlyDownloaded())return Promise.resolve();
     if(inFlight)return inFlight;
     if(updating || !eligible() || Date.now()-lastCheck<10000)return Promise.resolve();
     lastCheck=Date.now();
@@ -126,6 +127,7 @@
   ['shown.bs.modal','hidden.bs.modal'].forEach(name=>document.addEventListener(name,sync));
   document.addEventListener('visibilitychange',()=>{sync();if(!document.hidden)check();});
   root.addEventListener('focus',check);root.addEventListener('online',check);
+  root.addEventListener('piu:downloadschange',check);
   root.addEventListener('pageshow',()=>{sync();check();});
   setInterval(check,60000);
   sync();
