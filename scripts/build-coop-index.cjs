@@ -4,6 +4,7 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const coop=require('../assets/js/coop.js');
+require('../assets/js/library-media.js');
 const library=process.argv[2] || 'https://danvneitzel.github.io/piu-songs/';
 const generatedOn=process.argv[3] || new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());
 const normalize=value=>value.replace(/^\.\//,'');
@@ -21,7 +22,7 @@ async function main(){
     while(queue.length){
       const sscPath=queue.shift();
       try{
-        const url=new URL(sscPath.split('/').map(encodeURIComponent).join('/'),library);
+        const url=globalThis.PiuLibraryMedia.url(sscPath,library);
         const charts=coop.summaries(await (await response(url)).text());
         indexedPaths.push(sscPath);
         if(charts.some(chart=>chart.COOP))songs.push({sscPath,charts});

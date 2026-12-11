@@ -44,7 +44,7 @@
   }
   const chartURL=(entry,library)=>{
     const file=entry?.children?.find(item=>/\.ssc$/i.test(item.name));
-    return file?new URL(file.path.split('/').map(encodeURIComponent).join('/'),library).href:null;
+    return file?root.PiuLibraryMedia.url(file.path,library):null;
   };
   function offline(){return navigator.onLine===false||fallbackLibraries.size>0;}
   function onlyDownloaded(){try{return offline()||localStorage.getItem('piu_offline_only')==='true';}catch(_){return offline();}}
@@ -208,8 +208,8 @@
     const chart=chartURL(entry,library);if(!chart||has(entry,library))return;
     const name=prefix+'song:'+crypto.randomUUID(),cache=await caches.open(name),files=[];
     const urls=new Map(),omittedImages=[];
-    function add(value,required=false){const target=new URL(value,library);if(!['https:','http:'].includes(target.protocol))throw new Error('Endereço de arquivo inválido.');urls.set(target.href,required||urls.get(target.href)||false);}
-    const encoded=path=>path.split('/').map(encodeURIComponent).join('/');
+    function add(value,required=false){const target=new URL(value,library);if(!['https:','http:'].includes(target.protocol))throw new Error('Endereço de arquivo inválido.');const address=root.PiuLibraryMedia.url(target.href,library);urls.set(address,required||urls.get(address)||false);}
+    const encoded=path=>/^https?:\/\//i.test(path)?path:path.split('/').map(encodeURIComponent).join('/');
     // Match the picker: it uses the first chart/audio and the published artwork.
     const audio=entry.children.find(file=>/\.(mp3|ogg|wav)$/i.test(file.name));
     if(audio)add(encoded(audio.path),true);

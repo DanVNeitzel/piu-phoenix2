@@ -181,13 +181,21 @@
         const label=document.createElement('span');label.textContent=channelChartFilter.label;
         const number=document.createElement('strong');number.textContent=level==='27+'?level:String(level).padStart(2,'0');
         art.append(label,number);
-        const source=half?null:PiuLibrary.levelArtwork(channelChartFilter,level,songsJson?.levelArtworkExtension);
+        const source=PiuLibrary.levelArtwork(channelChartFilter,level,songsJson?.levelArtworkExtension);
         if(source){
           const image=document.createElement('img');image.className='bannerSong channel-level-image';
           image.alt=card.title;image.width=1280;image.height=1280;image.decoding='async';
           image.dataset.levelSrc=libraryUrl(source);
           art.classList.add('has-level-artwork');
-          image.onerror=()=>{image.remove();art.classList.remove('has-level-artwork');};
+          let triedAlternative=false;
+          image.onerror=()=>{
+            if(!triedAlternative){
+              triedAlternative=true;
+              image.dataset.levelSrc=libraryUrl(source.replace(/\.(webp|png)$/,source.endsWith('.webp')?'.png':'.webp'));
+              image.src=image.dataset.levelSrc;return;
+            }
+            image.onerror=null;image.remove();art.classList.remove('has-level-artwork');
+          };
           art.append(image);
         }
         card.append(art);

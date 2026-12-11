@@ -1,7 +1,28 @@
 {
-  "version": "0.8.248",
-  "date": "2026-12-10",
+  "version": "0.8.251",
+  "date": "2026-12-11",
   "updates": [
+    {
+      "category": "Artes dos níveis de H. Double",
+      "items": [
+        "H. Double passa a carregar as imagens half_double_lv da biblioteca, usando o mesmo sistema de artes WebP e fallback PNG do Single e do Double.",
+        "A moldura com texto gerada pelo jogo permanece apenas como alternativa quando a imagem do nível não está disponível."
+      ]
+    },
+    {
+      "category": "Correção dos arquivos de músicas com til no caminho",
+      "items": [
+        "Músicas da biblioteca publicada com ~ no caminho passam a usar os arquivos existentes no endereço direto do repositório, evitando os 404 do GitHub Pages.",
+        "O mesmo endereço é usado na verificação de charts, seleção, imagens, áudio, gameplay e downloads offline, preservando a identificação da música nos recordes."
+      ]
+    },
+    {
+      "category": "Artes WebP do Difficulty Zone",
+      "items": [
+        "Imagens dos níveis passam a priorizar WebP quando o catálogo não informa a extensão, acompanhando a conversão das artes da biblioteca.",
+        "Compatibilidade com bibliotecas mistas: tenta o formato alternativo PNG ou WebP uma única vez antes de exibir o nível sem imagem."
+      ]
+    },
     {
       "category": "Alinhamento dos blocos de configurações",
       "items": [
