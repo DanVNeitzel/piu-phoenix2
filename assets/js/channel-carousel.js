@@ -181,7 +181,7 @@
         const label=document.createElement('span');label.textContent=channelChartFilter.label;
         const number=document.createElement('strong');number.textContent=level==='27+'?level:String(level).padStart(2,'0');
         art.append(label,number);
-        const source=half?null:PiuLibrary.levelArtwork(channelChartFilter,level,songsJson?.levelArtworkExtension);
+        const source=PiuLibrary.levelArtwork(channelChartFilter,level,songsJson?.levelArtworkExtension);
         if(source){
           const image=document.createElement('img');image.className='bannerSong channel-level-image';
           image.alt=card.title;image.width=1280;image.height=1280;image.decoding='async';

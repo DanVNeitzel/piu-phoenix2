@@ -20,7 +20,7 @@
 // Catalog and media share the published GitHub Pages origin.
 let resources = 'https://danvneitzel.github.io/piu-songs/';
 const publishedLibrary = resources;
-function libraryUrl(path) { return new URL(path.split('/').map(encodeURIComponent).join('/'), resources).href; }
+function libraryUrl(path) { return PiuLibraryMedia.url(path,resources); }
 let songLoadVersion = 0;
 let songLoadController = null;
 const chartCache = new Map();

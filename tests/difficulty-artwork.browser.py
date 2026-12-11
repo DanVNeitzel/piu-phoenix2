@@ -16,7 +16,7 @@ class DifficultyArtwork(m.SelectionBrowserTests):
                 route.fulfill(status=200,body=(m.ROOT/'favicon.png').read_bytes(),content_type='image/png')
             else:route.fulfill(status=404,body='Not found')
         self.context.route('**/difficulty-zone/**/img/*',art)
-        for style in ['pump-single','pump-double']:
+        for style in ['pump-single','pump-double','pump-halfdouble']:
             self.server.difficulty_style=style;self.load()
             if style=='pump-double':self.page.evaluate("songsJson.levelArtworkExtension='png'")
             self.page.evaluate('change_stage(3)')
@@ -28,7 +28,7 @@ class DifficultyArtwork(m.SelectionBrowserTests):
             expect(missing.locator('img')).to_have_count(0)
             expect(missing.locator('strong')).to_have_text('03')
         self.assertFalse(self.errors)
-        for mode in ['single','double']:
+        for mode in ['single','double','halfdouble']:
             for ext in ['webp','png']:
                 self.assertTrue(any(f'/{mode}/img/' in url and url.endswith('_lv_03.'+ext) for url in requested))
 
