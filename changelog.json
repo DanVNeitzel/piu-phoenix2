@@ -1,7 +1,14 @@
 {
-  "version": "0.8.248",
-  "date": "2026-12-10",
+  "version": "0.8.249",
+  "date": "2026-12-11",
   "updates": [
+    {
+      "category": "Artes WebP do Difficulty Zone",
+      "items": [
+        "Imagens dos níveis passam a priorizar WebP quando o catálogo não informa a extensão, acompanhando a conversão das artes da biblioteca.",
+        "Compatibilidade com bibliotecas mistas: tenta o formato alternativo PNG ou WebP uma única vez antes de exibir o nível sem imagem."
+      ]
+    },
     {
       "category": "Alinhamento dos blocos de configurações",
       "items": [

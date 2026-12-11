@@ -1,140 +1,140 @@
 {
   "schema": 1,
-  "version": "0.8.248",
-  "bytes": 83126723,
+  "version": "0.8.249",
+  "bytes": 83127464,
   "shell": [
     {
-      "url": "assets/app-settings.css?v=0.8.248",
+      "url": "assets/app-settings.css?v=0.8.249",
       "bytes": 11242,
       "hash": "eca84dd600e62061eb58632f5af48006915f6cb6aa0bd79213003d00b9b95337"
     },
     {
-      "url": "assets/app-update-notice.css?v=0.8.248",
+      "url": "assets/app-update-notice.css?v=0.8.249",
       "bytes": 2800,
       "hash": "96cdbee2e08d5f71217022fe8376a39dca362e2fcbf21b20bd52b9063c89144e"
     },
     {
-      "url": "assets/arcade-arrows.css?v=0.8.248",
+      "url": "assets/arcade-arrows.css?v=0.8.249",
       "bytes": 1068,
       "hash": "ed548026ba08ea090318884a47a36f0de9d6aecb8b5ff21c364c6762b49192b6"
     },
     {
-      "url": "assets/arcade-modifiers.css?v=0.8.248",
+      "url": "assets/arcade-modifiers.css?v=0.8.249",
       "bytes": 3242,
       "hash": "75d4fa48e9b7f0bbfc3af6483241fd834d2592bed8d8aa8c1f769697fe7df524"
     },
     {
-      "url": "assets/arcade-navigation-labels.css?v=0.8.248",
+      "url": "assets/arcade-navigation-labels.css?v=0.8.249",
       "bytes": 711,
       "hash": "7e8b3df8d03df6e6f61f013cb0a6c10354eeac8bb8e2cbef01472e43a32a9d72"
     },
     {
-      "url": "assets/arcade-opening.css?v=0.8.248",
+      "url": "assets/arcade-opening.css?v=0.8.249",
       "bytes": 10961,
       "hash": "c551caba69d02eb4171f110ffba332fb0657e046b80a7a75973a9eae23c85fdf"
     },
     {
-      "url": "assets/arcade-typography.css?v=0.8.248",
+      "url": "assets/arcade-typography.css?v=0.8.249",
       "bytes": 9193,
       "hash": "b20f60f78fa0691bb19010f3136d1e9680382eeba08826143500ca3dd5907e58"
     },
     {
-      "url": "assets/basic-mode.css?v=0.8.248",
+      "url": "assets/basic-mode.css?v=0.8.249",
       "bytes": 8070,
       "hash": "c48f7dafb317dc759724e67a725d567675186cd948469a4d10a497c9682732f2"
     },
     {
-      "url": "assets/build/gameplay-engine.js?v=0.8.248",
+      "url": "assets/build/gameplay-engine.js?v=0.8.249",
       "bytes": 427192,
       "hash": "5760bb89772a28d1ad7759b8f06ebe5584d536ccab53841f2f56f07c8376480a"
     },
     {
-      "url": "assets/build/performance-scene.js?v=0.8.248",
+      "url": "assets/build/performance-scene.js?v=0.8.249",
       "bytes": 5170,
       "hash": "c8e33ae9e37082a59a5cc0eb7eca02b3f9d1b9952ff26fd42c1b4dd10c7b0477"
     },
     {
-      "url": "assets/build/selection-core.js?v=0.8.248",
+      "url": "assets/build/selection-core.js?v=0.8.249",
       "bytes": 111618,
       "hash": "60c34b495c0d08aa22f0f347684d1bf30f2f11320c3dace014e5b0e3ac9eba97"
     },
     {
-      "url": "assets/build/selection-ui.js?v=0.8.248",
+      "url": "assets/build/selection-ui.js?v=0.8.249",
       "bytes": 154747,
       "hash": "0e4bc9555980fc474b2a9d13c5db959a2d4a87f338d168ff30236b82138cd741"
     },
     {
-      "url": "assets/changelog.css?v=0.8.248",
+      "url": "assets/changelog.css?v=0.8.249",
       "bytes": 4609,
       "hash": "ef1d290685975285538e1ac142035f2a958407687476f1842347ee140c5b7da3"
     },
     {
-      "url": "assets/channel-carousel.css?v=0.8.248",
+      "url": "assets/channel-carousel.css?v=0.8.249",
       "bytes": 7085,
       "hash": "df23dbb046b145dc71e387dc852fc71b17686e50ff3b4af298dd2bd375bd7d09"
     },
     {
-      "url": "assets/channel-label.css?v=0.8.248",
+      "url": "assets/channel-label.css?v=0.8.249",
       "bytes": 748,
       "hash": "5a0d7b58909cb205eaab498a458e1a5eff5a4d36153535ffd5d9e0c4c863f758"
     },
     {
-      "url": "assets/channel-library.css?v=0.8.248",
+      "url": "assets/channel-library.css?v=0.8.249",
       "bytes": 2294,
       "hash": "4a4bd8500ea97e3ac8b1345282b0818ecd210df2a04981c1834dd7cfe72e9750"
     },
     {
-      "url": "assets/command-icons.css?v=0.8.248",
+      "url": "assets/command-icons.css?v=0.8.249",
       "bytes": 8767,
       "hash": "a37099f82d5c798879b2e067d945006d2dc8ab30809f54e9b1f7d871e1baf0b7"
     },
     {
-      "url": "assets/command-panel.css?v=0.8.248",
+      "url": "assets/command-panel.css?v=0.8.249",
       "bytes": 7644,
       "hash": "a8a495932462c204dbe18448c4e606964565866a5835ffea96e763873dd5f26f"
     },
     {
-      "url": "assets/coop.css?v=0.8.248",
+      "url": "assets/coop.css?v=0.8.249",
       "bytes": 4078,
       "hash": "081624fd272029d45701f22a635735ed9f521e288f4d79c7a0c8673f77dada8c"
     },
     {
-      "url": "assets/css/bga.css?v=0.8.248",
+      "url": "assets/css/bga.css?v=0.8.249",
       "bytes": 1060,
       "hash": "7c3599494df0cf8b7838e9d5416328554d52d7081e7fca8b4fefdaa6a319bbc8"
     },
     {
-      "url": "assets/css/bootstrap.min.css?v=0.8.248",
+      "url": "assets/css/bootstrap.min.css?v=0.8.249",
       "bytes": 163879,
       "hash": "ea203259c9f74b032fa833ea284ac4da8c9b8169e0c71b14a16c0605abf43a48"
     },
     {
-      "url": "assets/css/localStageStyle.css?v=0.8.248",
+      "url": "assets/css/localStageStyle.css?v=0.8.249",
       "bytes": 6615,
       "hash": "ec8f3733e9261e7efea5ae5a92f720f112e8a76b2b5db65fc4a5fd14a267536d"
     },
     {
-      "url": "assets/css/material_symbols_outlined.css?v=0.8.248",
+      "url": "assets/css/material_symbols_outlined.css?v=0.8.249",
       "bytes": 584,
       "hash": "381edd6fd0c651bfbc1ea160fb275fa54f4c6c8360a54d7a85c2d2e8a12d410c"
     },
     {
-      "url": "assets/css/mobile.css?v=0.8.248",
+      "url": "assets/css/mobile.css?v=0.8.249",
       "bytes": 113604,
       "hash": "be7d16f511799eee741407c7d8fafb7e56f57a787f72432d983f386d5d15b3e5"
     },
     {
-      "url": "assets/css/noteskin.css?v=0.8.248",
+      "url": "assets/css/noteskin.css?v=0.8.249",
       "bytes": 12112,
       "hash": "e0cc646ace7a4e4f84cab7671af851e8e21754dc30de77376619a8791ceda683"
     },
     {
-      "url": "assets/css/rush.css?v=0.8.248",
+      "url": "assets/css/rush.css?v=0.8.249",
       "bytes": 1039,
       "hash": "bab330d4cdddc94ca8ef9a7b2555e21304067fb676df4b92542b706089d75cfc"
     },
     {
-      "url": "assets/css/speed.css?v=0.8.248",
+      "url": "assets/css/speed.css?v=0.8.249",
       "bytes": 1022,
       "hash": "7fcdafd6c49ad5013eacfd0c96e62868d29111a9035477478437030d183f4584"
     },
@@ -149,12 +149,12 @@
       "hash": "71e6f846fcc91be414b863073432de938d5b73773fab098e5c9c139d25d1fc7c"
     },
     {
-      "url": "assets/desktop.css?v=0.8.248",
+      "url": "assets/desktop.css?v=0.8.249",
       "bytes": 11259,
       "hash": "551f09d04621fdef19dd523827361991166787f733019f6b25741b6f6441e5b4"
     },
     {
-      "url": "assets/feature-panels.css?v=0.8.248",
+      "url": "assets/feature-panels.css?v=0.8.249",
       "bytes": 7095,
       "hash": "400c9854aeb6f91b182fcc07101e454416165b7cde45f0515cf109e211201962"
     },
@@ -199,17 +199,17 @@
       "hash": "d6453340972bfa0d42a660765021a915703e4536adc37888fe8eba3981e0ad3d"
     },
     {
-      "url": "assets/game-pause.css?v=0.8.248",
+      "url": "assets/game-pause.css?v=0.8.249",
       "bytes": 2205,
       "hash": "f19287ea2dbd5302de3da23fa5b1ff2b0f4d91fb28544d7133bce1843cce54d5"
     },
     {
-      "url": "assets/gameplay-bga.css?v=0.8.248",
+      "url": "assets/gameplay-bga.css?v=0.8.249",
       "bytes": 477,
       "hash": "4c3a47f663fe075a74ed40db16ce83f02809f149fe5163f18af554d7e22ddab2"
     },
     {
-      "url": "assets/gameplay-layout.css?v=0.8.248",
+      "url": "assets/gameplay-layout.css?v=0.8.249",
       "bytes": 11334,
       "hash": "bffb43eef4b02909df7859b1fe4a3c868b9bfb39628c0320ca43cbda57b59174"
     },
@@ -2564,482 +2564,482 @@
       "hash": "169cb508fec73955821205b58afa01cefff850c06d7cfc4728326f977ae33776"
     },
     {
-      "url": "assets/js/ability-goals.js?v=0.8.248",
+      "url": "assets/js/ability-goals.js?v=0.8.249",
       "bytes": 3874,
       "hash": "8675e7a522c5ecc4a67b4af19424169abbdfa32dfdb39e04011853997218f80b"
     },
     {
-      "url": "assets/js/active-modifiers.js?v=0.8.248",
+      "url": "assets/js/active-modifiers.js?v=0.8.249",
       "bytes": 1599,
       "hash": "9fa5e6674a0297e26dea48fdaf382a7ece352b59a536ec310f830676466927fd"
     },
     {
-      "url": "assets/js/app-settings.js?v=0.8.248",
+      "url": "assets/js/app-settings.js?v=0.8.249",
       "bytes": 11833,
       "hash": "097d034a97ef9c46a436b92634b90907b413d9ac84acf8b290e8fb03c9f25d92"
     },
     {
-      "url": "assets/js/app-update-notice.js?v=0.8.248",
+      "url": "assets/js/app-update-notice.js?v=0.8.249",
       "bytes": 7994,
       "hash": "6b9cfd317b68597b9ee3beca6eb08b7ec29bc8de2127531e97bba9ad92b7e84c"
     },
     {
-      "url": "assets/js/app-update.js?v=0.8.248",
+      "url": "assets/js/app-update.js?v=0.8.249",
       "bytes": 2123,
       "hash": "c5fadf439c258c3946e753559e45e83b5c1312d69c7cb60e4efe490049aa7df1"
     },
     {
-      "url": "assets/js/arcade-keyboard.js?v=0.8.248",
+      "url": "assets/js/arcade-keyboard.js?v=0.8.249",
       "bytes": 4556,
       "hash": "e35eb57a4cc33b7e4c68d84cb450df567b10806891464b598075a18a865ddd34"
     },
     {
-      "url": "assets/js/arcade-modes.js?v=0.8.248",
+      "url": "assets/js/arcade-modes.js?v=0.8.249",
       "bytes": 4767,
       "hash": "ef995971a5adcce11f0e001007a816d7333eabe911d07cd57659a148411df674"
     },
     {
-      "url": "assets/js/arcade-opening.js?v=0.8.248",
+      "url": "assets/js/arcade-opening.js?v=0.8.249",
       "bytes": 5913,
       "hash": "8d32912f8b88a776ae4cab459e7f20da27adc11cc3df838dc4cec2aaf9f15899"
     },
     {
-      "url": "assets/js/arrow-feedback.js?v=0.8.248",
+      "url": "assets/js/arrow-feedback.js?v=0.8.249",
       "bytes": 906,
       "hash": "a575a2049d3ef2e40425668e3a94b4720fb02d94fa4136f0e68586b5977160ed"
     },
     {
-      "url": "assets/js/audio-calibration.js?v=0.8.248",
+      "url": "assets/js/audio-calibration.js?v=0.8.249",
       "bytes": 16163,
       "hash": "90fa2c837a5e0c3e91b547937fd110daf26533826d4a38b20dd4ae416e393ac4"
     },
     {
-      "url": "assets/js/bootstrap.min.js?v=0.8.248",
+      "url": "assets/js/bootstrap.min.js?v=0.8.249",
       "bytes": 59225,
       "hash": "494ccfbbe7b08d90a3e82b7056cf6c361e90fcb3058b5c35459f53c692a65641"
     },
     {
-      "url": "assets/js/channel-carousel.js?v=0.8.248",
-      "bytes": 20521,
-      "hash": "c76652d0878ca48636cba19fcc086a6edd7ac8fec49d2e1e3b447fe06129eac0"
+      "url": "assets/js/channel-carousel.js?v=0.8.249",
+      "bytes": 20873,
+      "hash": "4f26a7f0e7e8497ebb0e7056251726b935b2c35b2a5bab9cd395e3db005d7db2"
     },
     {
-      "url": "assets/js/channel-library.js?v=0.8.248",
+      "url": "assets/js/channel-library.js?v=0.8.249",
       "bytes": 7579,
-      "hash": "3c7c900f7bfe9af3c8f4be91e3b3a99bf1457a3d9e2cfa4314c763e1d3dd320f"
+      "hash": "f452375f09c2156cdab69b438b4ba503f3c9f4075d3325f0840ee45ca6280f02"
     },
     {
-      "url": "assets/js/command-audio.js?v=0.8.248",
+      "url": "assets/js/command-audio.js?v=0.8.249",
       "bytes": 558,
       "hash": "0be5c1cbc9343bbbacfa518d1ec8f4f96edd8fd5eaccea85d56dd84e11465436"
     },
     {
-      "url": "assets/js/command-icons.js?v=0.8.248",
+      "url": "assets/js/command-icons.js?v=0.8.249",
       "bytes": 5382,
       "hash": "78670d74a3ea0761041290dcbcdd7b1beb86dba44a467af979d0b422d5357237"
     },
     {
-      "url": "assets/js/command-panel.js?v=0.8.248",
+      "url": "assets/js/command-panel.js?v=0.8.249",
       "bytes": 21577,
       "hash": "50b43da60c86b9c34dd1604cae7e34f90b805913fb20ec795caa0a1e492f5b10"
     },
     {
-      "url": "assets/js/control-mode.js?v=0.8.248",
+      "url": "assets/js/control-mode.js?v=0.8.249",
       "bytes": 689,
       "hash": "d9df65c7f1edb4e2e6a03b8d295a9eb1d2f83fd588dfc7ac5d1021863d37f400"
     },
     {
-      "url": "assets/js/coop.js?v=0.8.248",
+      "url": "assets/js/coop.js?v=0.8.249",
       "bytes": 12021,
       "hash": "fec3c82e9c963a29d3766cb807f87350feca6f19de1cecfab27958681f512013"
     },
     {
-      "url": "assets/js/desktop.js?v=0.8.248",
+      "url": "assets/js/desktop.js?v=0.8.249",
       "bytes": 20576,
       "hash": "ddcc4579a16049714e13ee75b10a523bda88e61fe7b71e16cea2039694815061"
     },
     {
-      "url": "assets/js/exp-config.js?v=0.8.248",
+      "url": "assets/js/exp-config.js?v=0.8.249",
       "bytes": 3386,
       "hash": "b29d92ea6a55e6fb1a22d3098f0f9e2c2d9874c31e5e4842b89b559aa3d73985"
     },
     {
-      "url": "assets/js/feature-panels.js?v=0.8.248",
+      "url": "assets/js/feature-panels.js?v=0.8.249",
       "bytes": 9141,
       "hash": "94160b538ac29093add858f1b4cde3a1c61633aede9356d5bccad65cfa4cb5bf"
     },
     {
-      "url": "assets/js/game-settings.js?v=0.8.248",
+      "url": "assets/js/game-settings.js?v=0.8.249",
       "bytes": 6307,
       "hash": "01641fc40a6b0a39c25e9016eda1bece7a191e4d8f7c01175c6e0c2453fd5d26"
     },
     {
-      "url": "assets/js/game-shop.js?v=0.8.248",
+      "url": "assets/js/game-shop.js?v=0.8.249",
       "bytes": 8466,
       "hash": "fcb620f5bc12afbde55c85a89bdd6c349de86ba2f29d68621e810407efb7d06d"
     },
     {
-      "url": "assets/js/gameplay-bga.js?v=0.8.248",
+      "url": "assets/js/gameplay-bga.js?v=0.8.249",
       "bytes": 1739,
       "hash": "c11ef41e61007351cefdc38bfbb52ee460914aea3101e5221e37e77ecd7e8025"
     },
     {
-      "url": "assets/js/gameplay-fps.js?v=0.8.248",
+      "url": "assets/js/gameplay-fps.js?v=0.8.249",
       "bytes": 1110,
       "hash": "49003d7ef38754cd18c4706c84553be6e07e43679ad0868db0df9dd70afbc792"
     },
     {
-      "url": "assets/js/html2canvas.min.js?v=0.8.248",
+      "url": "assets/js/html2canvas.min.js?v=0.8.249",
       "bytes": 198708,
       "hash": "4917b15ac829f7546ab1c053b06499786b45a053169f31f436c16c8eb821414e"
     },
     {
-      "url": "assets/js/i18n-dictionary.js?v=0.8.248",
+      "url": "assets/js/i18n-dictionary.js?v=0.8.249",
       "bytes": 342988,
       "hash": "8307a8e0cfcf3f356d211838f61fa8dd02dad0c643df79d365f3c9ca7ae0ad16"
     },
     {
-      "url": "assets/js/i18n.js?v=0.8.248",
+      "url": "assets/js/i18n.js?v=0.8.249",
       "bytes": 6019,
       "hash": "742db2279331bd904bc5a8dc7f73ed6e2cbc608875b7bf3789f16e88ee8d7c7c"
     },
     {
-      "url": "assets/js/image-assets.js?v=0.8.248",
+      "url": "assets/js/image-assets.js?v=0.8.249",
       "bytes": 26357,
       "hash": "ee6a2616539d2d9c210f87f331ba2fb8fc2d96fc528594eb116c9fd832623d11"
     },
     {
-      "url": "assets/js/jquery-3.6.0.min.js?v=0.8.248",
+      "url": "assets/js/jquery-3.6.0.min.js?v=0.8.249",
       "bytes": 89503,
       "hash": "ce9d07500ad91ec2b524c270764ec4c9a33e78320d8d374ec400ede488f6251b"
     },
     {
-      "url": "assets/js/judgment-art.js?v=0.8.248",
+      "url": "assets/js/judgment-art.js?v=0.8.249",
       "bytes": 1613,
       "hash": "de3e7ec51fc1aa580a9d8154b48a327a611dd74925cc0777bd4fbfe86d6b147a"
     },
     {
-      "url": "assets/js/lazy-panels.js?v=0.8.248",
+      "url": "assets/js/lazy-panels.js?v=0.8.249",
       "bytes": 2620,
       "hash": "c350f4a70472c6157c21f6b794a8538ba1087ed367b3a3f123320acb45433028"
     },
     {
-      "url": "assets/js/level-art.js?v=0.8.248",
+      "url": "assets/js/level-art.js?v=0.8.249",
       "bytes": 1847,
       "hash": "6d5c431d0e8e3baa3afb5d91963cb629bf4d80e623b440065cc17d2770c23d39"
     },
     {
-      "url": "assets/js/life-electric.js?v=0.8.248",
+      "url": "assets/js/life-electric.js?v=0.8.249",
       "bytes": 2738,
       "hash": "d51f32592efad6fb997b7a53c2a9d90547fdf714bec5b6e0e00b9a627ad4347b"
     },
     {
-      "url": "assets/js/local-backup.js?v=0.8.248",
+      "url": "assets/js/local-backup.js?v=0.8.249",
       "bytes": 4516,
       "hash": "923205b0f3c03c3ceeff74a61cb46514b3ef70340ac6ac15478e873d8745c7c8"
     },
     {
-      "url": "assets/js/local-data.js?v=0.8.248",
+      "url": "assets/js/local-data.js?v=0.8.249",
       "bytes": 8758,
       "hash": "de56dac96a848ff042283439edac2e23ef3c23615d558d6ee157536e4cb54423"
     },
     {
-      "url": "assets/js/local-profiles.js?v=0.8.248",
+      "url": "assets/js/local-profiles.js?v=0.8.249",
       "bytes": 4938,
       "hash": "87dbe5214643a8d486782e2ce94a06dab3e4925b50a615e6c1a2e767a20649cf"
     },
     {
-      "url": "assets/js/local-records.js?v=0.8.248",
+      "url": "assets/js/local-records.js?v=0.8.249",
       "bytes": 6712,
       "hash": "dd53168d00579cc488decc68ff1f0631ff33e7cca1f8cf08fb82ac94e171473e"
     },
     {
-      "url": "assets/js/mobile.js?v=0.8.248",
+      "url": "assets/js/mobile.js?v=0.8.249",
       "bytes": 58474,
       "hash": "43a24b11d54e841f5f9a456081dc520dee39e8e5d390c7806ad45a039c1caf49"
     },
     {
-      "url": "assets/js/network-status.js?v=0.8.248",
+      "url": "assets/js/network-status.js?v=0.8.249",
       "bytes": 4570,
       "hash": "2821e1cd72c79d2c208dfef57a7d11a823f3c83c31a9c7037f516a4bbfaa30e5"
     },
     {
-      "url": "assets/js/next-stage.js?v=0.8.248",
+      "url": "assets/js/next-stage.js?v=0.8.249",
       "bytes": 4496,
       "hash": "e419b408f8adba4dda9be628a9b10d45942dc86cc9a76847fc6d7bb0c0c3cec4"
     },
     {
-      "url": "assets/js/noteskin-cosmetics.js?v=0.8.248",
+      "url": "assets/js/noteskin-cosmetics.js?v=0.8.249",
       "bytes": 1613,
       "hash": "54153f75183bd4c7d6fb65e8dbc0227501e2837a285b68e1af0707f34537de7a"
     },
     {
-      "url": "assets/js/offline-badges.js?v=0.8.248",
+      "url": "assets/js/offline-badges.js?v=0.8.249",
       "bytes": 1028,
       "hash": "cdbdb245c2a6b32ff90d3697c076bdca383e26765618b1b9bc8830781a15226e"
     },
     {
-      "url": "assets/js/offline-downloads-ui.js?v=0.8.248",
+      "url": "assets/js/offline-downloads-ui.js?v=0.8.249",
       "bytes": 13980,
       "hash": "dcaf9eaeef049d0c46fae668f334f10c9d129798f89ed18d086720ddb94360a6"
     },
     {
-      "url": "assets/js/offline-downloads.js?v=0.8.248",
+      "url": "assets/js/offline-downloads.js?v=0.8.249",
       "bytes": 25337,
       "hash": "51033dd3d169b5e7701adba36414708bf3aaae2b2c7e779cb50bdd835fbe2604"
     },
     {
-      "url": "assets/js/offline-index.js?v=0.8.248",
+      "url": "assets/js/offline-index.js?v=0.8.249",
       "bytes": 1420,
       "hash": "e4706ab80414362e9266561bfd380492bec1a60be378d9798abb639113ea9b00"
     },
     {
-      "url": "assets/js/offline-service.js?v=0.8.248",
+      "url": "assets/js/offline-service.js?v=0.8.249",
       "bytes": 4383,
       "hash": "fe12406e38264471f4dc7e96e6e2a393bc0b1f64e87d1857200ae7835d958297"
     },
     {
-      "url": "assets/js/offline-ui.js?v=0.8.248",
+      "url": "assets/js/offline-ui.js?v=0.8.249",
       "bytes": 4249,
       "hash": "117955cfb1ae8232f50550a430684eeaa61b590c1a4f7df1d76d6df68194707d"
     },
     {
-      "url": "assets/js/online-config.js?v=0.8.248",
+      "url": "assets/js/online-config.js?v=0.8.249",
       "bytes": 947,
       "hash": "f5c0b1c20116614266b6027b1c31060770c69fb178aa2e6d0ba55b67fce77596"
     },
     {
-      "url": "assets/js/online-connection.js?v=0.8.248",
+      "url": "assets/js/online-connection.js?v=0.8.249",
       "bytes": 3327,
       "hash": "a8b915b428e0ee6f90f5ce488e403e089c4ed9f152553df893a8a3f673ed703e"
     },
     {
-      "url": "assets/js/online-game.js?v=0.8.248",
+      "url": "assets/js/online-game.js?v=0.8.249",
       "bytes": 6846,
       "hash": "3d316067e45cc8e36f9448bb1645b914daeec62d870cc62df09465e920b87acd"
     },
     {
-      "url": "assets/js/online-ice.js?v=0.8.248",
+      "url": "assets/js/online-ice.js?v=0.8.249",
       "bytes": 4325,
       "hash": "e90a325a072c5d8a9f4c05a595a13257481a76c029ac969c06410d11824ffa28"
     },
     {
-      "url": "assets/js/online-matching.js?v=0.8.248",
+      "url": "assets/js/online-matching.js?v=0.8.249",
       "bytes": 22317,
       "hash": "74e040c60e1fa8cd46580f994ebcd29c89d7541b9f5e293e40c789c59f9669e3"
     },
     {
-      "url": "assets/js/online-peer.js?v=0.8.248",
+      "url": "assets/js/online-peer.js?v=0.8.249",
       "bytes": 22628,
       "hash": "9e1fd86630ce4caf841453fbbfd3acce6029b0cf9cae2eb57bef9f6068726cb4"
     },
     {
-      "url": "assets/js/online-results.js?v=0.8.248",
+      "url": "assets/js/online-results.js?v=0.8.249",
       "bytes": 9443,
       "hash": "440e200b53328a66f353d75f7f6c275293482553a7a47651842c0d4b244da4ec"
     },
     {
-      "url": "assets/js/online-signaling.js?v=0.8.248",
+      "url": "assets/js/online-signaling.js?v=0.8.249",
       "bytes": 4508,
       "hash": "b02848a68a687891866da7d99c638e9a2cfbd8f97bf2b87f3feabbf54e3eecbe"
     },
     {
-      "url": "assets/js/orientation-settings.js?v=0.8.248",
+      "url": "assets/js/orientation-settings.js?v=0.8.249",
       "bytes": 1954,
       "hash": "784561e0a3cfea06af36982cc04bb403a23b0f7ed536d74b7afc7c1d75613c89"
     },
     {
-      "url": "assets/js/performance-metrics.js?v=0.8.248",
+      "url": "assets/js/performance-metrics.js?v=0.8.249",
       "bytes": 763,
       "hash": "dc04a57a0ad671290d283d20ccb2f4fb686d2733ed9fcd2c0449670d49ed8c28"
     },
     {
-      "url": "assets/js/performance-scene.js?v=0.8.248",
+      "url": "assets/js/performance-scene.js?v=0.8.249",
       "bytes": 4225,
       "hash": "121a5a1db1cf803aebc4fae51fe019eb29c06ff1b94d88319cc548178fafbc3a"
     },
     {
-      "url": "assets/js/performance-test.js?v=0.8.248",
+      "url": "assets/js/performance-test.js?v=0.8.249",
       "bytes": 4112,
       "hash": "bfe8bd03174ecc09f180a16df1e9eb590fa1e443fbc3300034521510c19dbd08"
     },
     {
-      "url": "assets/js/player-panels.js?v=0.8.248",
+      "url": "assets/js/player-panels.js?v=0.8.249",
       "bytes": 23690,
       "hash": "678f4ae05f297795a1dff3eb7f277518a7e9f02105bce89c878968a19b2414c4"
     },
     {
-      "url": "assets/js/player-titles.js?v=0.8.248",
+      "url": "assets/js/player-titles.js?v=0.8.249",
       "bytes": 7006,
       "hash": "dbefb03336b68fbbbfa8961554ea6bb3a2b28c91eb48978118c24b712d0d1dc7"
     },
     {
-      "url": "assets/js/prestart.js?v=0.8.248",
+      "url": "assets/js/prestart.js?v=0.8.249",
       "bytes": 18809,
       "hash": "24b78bcd744c4bc5bf7ebe56165523ad23dc305be9a9e10d856de087c90603eb"
     },
     {
-      "url": "assets/js/profile-picker.js?v=0.8.248",
+      "url": "assets/js/profile-picker.js?v=0.8.249",
       "bytes": 7047,
       "hash": "f7e3d7f8d50f355423a5823af7a619fd390a1b9e5cfd0e36e12dd128ead66928"
     },
     {
-      "url": "assets/js/result-assets.js?v=0.8.248",
+      "url": "assets/js/result-assets.js?v=0.8.249",
       "bytes": 1817,
       "hash": "40b5284fb2868983c244650ded43970a8db04070bf7e79aafc4956cdf5d29901"
     },
     {
-      "url": "assets/js/results-view.js?v=0.8.248",
+      "url": "assets/js/results-view.js?v=0.8.249",
       "bytes": 30664,
       "hash": "8c24526eb9be39fb02f8fa6b6ef82aea214e05f287e62e43425cc020a724ca1c"
     },
     {
-      "url": "assets/js/score-share.js?v=0.8.248",
+      "url": "assets/js/score-share.js?v=0.8.249",
       "bytes": 8224,
       "hash": "4f5845dfb34ef5f7071df4bdf2a675364feee463ec021042aa0ef05612bfd885"
     },
     {
-      "url": "assets/js/scroll-settings.js?v=0.8.248",
+      "url": "assets/js/scroll-settings.js?v=0.8.249",
       "bytes": 3807,
       "hash": "7516d1fdcda2dd6232e749f73033a8b48a90cb1fc61e9b1fb34b122922defdda"
     },
     {
-      "url": "assets/js/selection-grades.js?v=0.8.248",
+      "url": "assets/js/selection-grades.js?v=0.8.249",
       "bytes": 1632,
       "hash": "54969223454b633ed57a2d0b9906fb00e7b9c31748202d0b2d9658e53ebf30af"
     },
     {
-      "url": "assets/js/song-transition.js?v=0.8.248",
+      "url": "assets/js/song-transition.js?v=0.8.249",
       "bytes": 4245,
       "hash": "994f686734697c37d93969f1833899f20a3977f55f698a2bf2c419e01100fd4b"
     },
     {
-      "url": "assets/js/title-unlock.js?v=0.8.248",
+      "url": "assets/js/title-unlock.js?v=0.8.249",
       "bytes": 4063,
       "hash": "5f3cee1d3bf0d4c1150cc10aabc443a458110aef548a2bece74c78b1f31701ac"
     },
     {
-      "url": "assets/js/touch-editor.js?v=0.8.248",
+      "url": "assets/js/touch-editor.js?v=0.8.249",
       "bytes": 11268,
       "hash": "c0b937bd851563c988b35da580c5a9d904a32adf81e0c88144da6edc7e2fb1e7"
     },
     {
-      "url": "assets/js/touch-layout-settings.js?v=0.8.248",
+      "url": "assets/js/touch-layout-settings.js?v=0.8.249",
       "bytes": 2027,
       "hash": "390486fc5e64a3f626cc98b538ae2487b0cb1d7fb01ecac055546b7c40007f51"
     },
     {
-      "url": "assets/js/touch-preview.js?v=0.8.248",
+      "url": "assets/js/touch-preview.js?v=0.8.249",
       "bytes": 2494,
       "hash": "9e0cb6d53ee2f44207f9ce925011b6dabaf7796578b7ddc35d1e11fa91cde806"
     },
     {
-      "url": "assets/js/zoom-lock.js?v=0.8.248",
+      "url": "assets/js/zoom-lock.js?v=0.8.249",
       "bytes": 658,
       "hash": "9bcfd04c0eaf2b9eeea79ca88c3b785f0f958cf53d1957a39d650ba2662add20"
     },
     {
-      "url": "assets/judgment-art.css?v=0.8.248",
+      "url": "assets/judgment-art.css?v=0.8.249",
       "bytes": 346,
       "hash": "23290879cfbcbcf4b48ba78cfd757b70a27454e009e97eb665b264d6a6fc2075"
     },
     {
-      "url": "assets/local-profiles.css?v=0.8.248",
+      "url": "assets/local-profiles.css?v=0.8.249",
       "bytes": 6243,
       "hash": "267681791aee6b6b8d59259e88240ce13af388b57829ed337db8efe1a057d323"
     },
     {
-      "url": "assets/mobile-arcade.css?v=0.8.248",
+      "url": "assets/mobile-arcade.css?v=0.8.249",
       "bytes": 16795,
       "hash": "0a53ee417d195b72717df74530c7f31f8b23b78efa9743cb3abb493f8e1b6622"
     },
     {
-      "url": "assets/network-status.css?v=0.8.248",
+      "url": "assets/network-status.css?v=0.8.249",
       "bytes": 1406,
       "hash": "9dc82510dd7a669afae7ec9da9652b53898a9fe16922b84439104483a4ed0580"
     },
     {
-      "url": "assets/next-stage.css?v=0.8.248",
+      "url": "assets/next-stage.css?v=0.8.249",
       "bytes": 4587,
       "hash": "e7a091fc268f916a12fb0479f55c8391b645b41fcdbd92ba22fcf415b152aa3b"
     },
     {
-      "url": "assets/offline-downloads.css?v=0.8.248",
+      "url": "assets/offline-downloads.css?v=0.8.249",
       "bytes": 2351,
       "hash": "b8f5e2b6de4e082afafbb4df11708de160f3e4e5602ab74f2d5f9cd64813c5d0"
     },
     {
-      "url": "assets/online-matching.css?v=0.8.248",
+      "url": "assets/online-matching.css?v=0.8.249",
       "bytes": 33735,
       "hash": "c1cf738686787a966219ee4312e602ace9d4a907f24ef48d3669742da95516c4"
     },
     {
-      "url": "assets/phoenix-levels.css?v=0.8.248",
+      "url": "assets/phoenix-levels.css?v=0.8.249",
       "bytes": 4354,
       "hash": "67fd6496c968233e21558114b815d8d3844c583eeded2cd67c27a7052bc7ff57"
     },
     {
-      "url": "assets/player-panels.css?v=0.8.248",
+      "url": "assets/player-panels.css?v=0.8.249",
       "bytes": 12816,
       "hash": "4edf26441a78aead02ea4642d0955040d1caf16fc00992b4b84840001e29545c"
     },
     {
-      "url": "assets/prestart.css?v=0.8.248",
+      "url": "assets/prestart.css?v=0.8.249",
       "bytes": 17535,
       "hash": "cb70aeca5705ea3be55bacd0325733948cb57807c9b66187af6f6115e52ac263"
     },
     {
-      "url": "assets/results-clarity.css?v=0.8.248",
+      "url": "assets/results-clarity.css?v=0.8.249",
       "bytes": 7599,
       "hash": "a82c731b130fdd306deb8df5e9e1ea671842893feafa393f8b5d87f17fc0a0e6"
     },
     {
-      "url": "assets/results-desktop.css?v=0.8.248",
+      "url": "assets/results-desktop.css?v=0.8.249",
       "bytes": 13865,
       "hash": "f8eacf17fe8bc6c81d6305810ad28b6532330ddf9aac7e1f6ffceb70b7b2f8d9"
     },
     {
-      "url": "assets/results-details.css?v=0.8.248",
+      "url": "assets/results-details.css?v=0.8.249",
       "bytes": 28937,
       "hash": "744c2ead281c51fc45071bfcdb3ad5b375e1a59a8dc6c3060fcc43187d755b56"
     },
     {
-      "url": "assets/results-landscape.css?v=0.8.248",
+      "url": "assets/results-landscape.css?v=0.8.249",
       "bytes": 12489,
       "hash": "072a9a8366f603ccf7e9792286f78456011d69710c8b0bb7303cf024852d5f23"
     },
     {
-      "url": "assets/results-mobile.css?v=0.8.248",
+      "url": "assets/results-mobile.css?v=0.8.249",
       "bytes": 26777,
       "hash": "5eadbc1c42ed000ad307a4069b26e705f2a1bed6a08ff425ab6a6b50dd81b3e1"
     },
     {
-      "url": "assets/results-portrait.css?v=0.8.248",
+      "url": "assets/results-portrait.css?v=0.8.249",
       "bytes": 15218,
       "hash": "d9ae2400f1e7bd0609496af970660a9f880d8cef964749b2b5f238ef8589ae62"
     },
     {
-      "url": "assets/results-wide.css?v=0.8.248",
+      "url": "assets/results-wide.css?v=0.8.249",
       "bytes": 8990,
       "hash": "bd5377720926d1b062e25a470d138b1dd4a2d1f3f8fa0cfd9c5ba784ebd2e4fd"
     },
     {
-      "url": "assets/results.css?v=0.8.248",
+      "url": "assets/results.css?v=0.8.249",
       "bytes": 15774,
       "hash": "1ee7779cfcf1465b68dd33d24b0da83bb378ade23fad105d5c84b84baf747295"
     },
     {
-      "url": "assets/score-share.css?v=0.8.248",
+      "url": "assets/score-share.css?v=0.8.249",
       "bytes": 2744,
       "hash": "5f63acf54e1478e79355cb927d0ef5697c04bca213143ff5b07eedaca9ada736"
     },
     {
-      "url": "assets/selection-background.css?v=0.8.248",
+      "url": "assets/selection-background.css?v=0.8.249",
       "bytes": 900,
       "hash": "4e0c650110c2f8623736ca403b4142fb75d95e0064ce041ec2153dabe774fe56"
     },
     {
-      "url": "assets/selection-grades.css?v=0.8.248",
+      "url": "assets/selection-grades.css?v=0.8.249",
       "bytes": 1568,
       "hash": "c3e8304eb37528dedb807bd66060137f91c195de0b6f1263f1f4f711bed37bb1"
     },
@@ -3054,17 +3054,17 @@
       "hash": "06f59c0e96a25b4a096266513942be6041db28397d9fafb43a43402da107c45d"
     },
     {
-      "url": "assets/selection-wide.css?v=0.8.248",
+      "url": "assets/selection-wide.css?v=0.8.249",
       "bytes": 6439,
       "hash": "b07e994c486080994089910bee5994085de4bdd8e5d98181aad075c0fdda8e86"
     },
     {
-      "url": "assets/song-launch.css?v=0.8.248",
+      "url": "assets/song-launch.css?v=0.8.249",
       "bytes": 1013,
       "hash": "0d03790c3d6929eab8d3b096abe47ce8c664154fd7937608c05653c709631547"
     },
     {
-      "url": "assets/song-transition.css?v=0.8.248",
+      "url": "assets/song-transition.css?v=0.8.249",
       "bytes": 3129,
       "hash": "1570c26b0e83c396d2f7907a0270ab99fcfab2d6ed8336ed84a29045041d8bda"
     },
@@ -3169,27 +3169,27 @@
       "hash": "01faed01867aa14bd5067a3686f56a2ce0ed949c54d2a7769afc4fb01fe917a7"
     },
     {
-      "url": "assets/title-unlock.css?v=0.8.248",
+      "url": "assets/title-unlock.css?v=0.8.249",
       "bytes": 5507,
       "hash": "7628e7c0dea466b3986f9830bd60f146915e60e6b902fbf8bfb9666efacd4ad1"
     },
     {
-      "url": "assets/touch-editor.css?v=0.8.248",
+      "url": "assets/touch-editor.css?v=0.8.249",
       "bytes": 4588,
       "hash": "b3549abd090a8db3ad2e5cfdd0537cff2341b991322bf63798652c75b7683095"
     },
     {
-      "url": "assets/touch-preview.css?v=0.8.248",
+      "url": "assets/touch-preview.css?v=0.8.249",
       "bytes": 843,
       "hash": "d2b28f75fe0290bed9e63f044d458f7fc962f2bdcb3c87279fc15d7f30e2e78a"
     },
     {
-      "url": "assets/vendor/fontawesome/css/fontawesome.min.css?v=0.8.248",
+      "url": "assets/vendor/fontawesome/css/fontawesome.min.css?v=0.8.249",
       "bytes": 56777,
       "hash": "4c17b497d3e115a551dc3c07980da341b51fd72eb2436d9106024a2a43640b9d"
     },
     {
-      "url": "assets/vendor/fontawesome/css/solid.min.css?v=0.8.248",
+      "url": "assets/vendor/fontawesome/css/solid.min.css?v=0.8.249",
       "bytes": 572,
       "hash": "1136ce38cf54f167da5e0d80916dadf906dda566054403be1c45ceb61f0441b6"
     },
@@ -3209,47 +3209,47 @@
       "hash": "f6ee3c2efcb203aa8d0482e851cd85f30aa067feca6975c716f8bcaa3b04a904"
     },
     {
-      "url": "assets/zoom-lock.css?v=0.8.248",
+      "url": "assets/zoom-lock.css?v=0.8.249",
       "bytes": 104,
       "hash": "eeff7118907126df8d90952f0ead8faf01e045dba9266bf593d69c8974a9e968"
     },
     {
       "url": "changelog.json",
-      "bytes": 97448,
-      "hash": "376ef0caff60815f5ec11a52a756b56e73571edc41815b5d636323ec2e137e9b"
+      "bytes": 97837,
+      "hash": "6c495c27d5d3737ffc1ff06880d8c01d029d999127f979644488381650ddb162"
     },
     {
-      "url": "Demo/BrowserInput.js?v=0.8.248",
+      "url": "Demo/BrowserInput.js?v=0.8.249",
       "bytes": 2186,
       "hash": "ff57617e1e80a51eb9a9057b4b3a0c713f8a0fd4c10a707197a6005320f7a748"
     },
     {
-      "url": "Demo/DemoLogic.js?v=0.8.248",
+      "url": "Demo/DemoLogic.js?v=0.8.249",
       "bytes": 13688,
       "hash": "a4a301775b03765d8a83fb97ce490251279a645c2e360a2d42460a1a861a960c"
     },
     {
-      "url": "Demo/Filter.js?v=0.8.248",
+      "url": "Demo/Filter.js?v=0.8.249",
       "bytes": 1364,
       "hash": "c3f3d6f7906060b2dce6d705d3b5d3729f5601682b7fbe5e96522c0ac04dd2e6"
     },
     {
-      "url": "Demo/LocalStage/GameplayLayout.js?v=0.8.248",
+      "url": "Demo/LocalStage/GameplayLayout.js?v=0.8.249",
       "bytes": 5547,
       "hash": "52c203834a001782f0ab8722ee8b09f731facd5657ccc344d1aa86c47053c59b"
     },
     {
-      "url": "Demo/LocalStage/RunLocalStage.js?v=0.8.248",
+      "url": "Demo/LocalStage/RunLocalStage.js?v=0.8.249",
       "bytes": 28013,
       "hash": "b16756444f64bdd3f553e30cac1f4734b3b112e55d35f25d1578fc247acb90de"
     },
     {
-      "url": "Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.248",
+      "url": "Demo/SongPicker/DiscoverLevelLocal.js?v=0.8.249",
       "bytes": 2437,
       "hash": "56266d0efa7cf2bc2b956481c53b56a72e851d75e7fe14d33826d85e4a94f8a1"
     },
     {
-      "url": "Demo/SongPicker/Utils.js?v=0.8.248",
+      "url": "Demo/SongPicker/Utils.js?v=0.8.249",
       "bytes": 48691,
       "hash": "7771dc34a3855342321ef27ad2eb0d6fc0084cb0f3f040e87021114041f14df5"
     },
@@ -3296,12 +3296,12 @@
     {
       "url": "index.html",
       "bytes": 86912,
-      "hash": "27136ef65a235c346ff4a33208f42a2376ae0c9eceb7ae909c0b69788024fe66"
+      "hash": "d6ee6eac91f232ca23fd3753afa28b0b8370f7e057c9d40b2e79c0586c524c45"
     },
     {
       "url": "localStage.html",
       "bytes": 10164,
-      "hash": "a3457289c7c118dbfc6dccb09cb22fff3df6afd2bf04bc60d16f4e34e7542204"
+      "hash": "b74e23480ef83aa2e3c31cf4c8446ed4f96e52236165ee900af2f7dfe7aad76f"
     },
     {
       "url": "manifest.json",
@@ -3311,420 +3311,420 @@
     {
       "url": "performance-test.html",
       "bytes": 638,
-      "hash": "16f02bdd2a004c56620b09264f0939793b3f9eb667baf9f906f371d55bb77fb5"
+      "hash": "4055279b047587f3ea30991e21d2a9bc273f01ad7732a8f9e9cd472869f48c0a"
     },
     {
-      "url": "piured-engine/js/Config/KeyInputConfig.js?v=0.8.248",
+      "url": "piured-engine/js/Config/KeyInputConfig.js?v=0.8.249",
       "bytes": 1831,
       "hash": "1a746bf2762e531c09f44b0ff11a71773dd60feba89a24fdfc6a85d80785ff91"
     },
     {
-      "url": "piured-engine/js/Config/PlayerConfig.js?v=0.8.248",
+      "url": "piured-engine/js/Config/PlayerConfig.js?v=0.8.249",
       "bytes": 3307,
       "hash": "e8874cd0f508e10fe9438023ed9ee002de9db632fddad61fee7fae0d3cb12621"
     },
     {
-      "url": "piured-engine/js/Config/RemoteInput.js?v=0.8.248",
+      "url": "piured-engine/js/Config/RemoteInput.js?v=0.8.249",
       "bytes": 1186,
       "hash": "a3b0dbb9387549431867a3aa038143f97738f8cba57c7939ad2b48dbd11c1d97"
     },
     {
-      "url": "piured-engine/js/Config/StageConfig.js?v=0.8.248",
+      "url": "piured-engine/js/Config/StageConfig.js?v=0.8.249",
       "bytes": 3370,
       "hash": "7f6e4c6c47e5fdaf72c87903080bca1f4072ecab2f6426d01f39d4b2441242d2"
     },
     {
-      "url": "piured-engine/js/Config/TouchInputConfig.js?v=0.8.248",
+      "url": "piured-engine/js/Config/TouchInputConfig.js?v=0.8.249",
       "bytes": 1825,
       "hash": "bad49a250ddfb89b1707e08da273e590901c88e5eca7a3a9549435568552bb0e"
     },
     {
-      "url": "piured-engine/js/Engine.js?v=0.8.248",
+      "url": "piured-engine/js/Engine.js?v=0.8.249",
       "bytes": 28408,
       "hash": "cafd18a0edbe4ed7d0026de2500cd9469137a3870dcd1c3ab8cec96b13fef97c"
     },
     {
-      "url": "piured-engine/js/GameObjects/AnimatedTextures/HoldExtensibleTexture.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/AnimatedTextures/HoldExtensibleTexture.js?v=0.8.249",
       "bytes": 2114,
       "hash": "b282180f2e349b29eb16d3fe6014184d41db4e619901ac068a33101fe5d98ab5"
     },
     {
-      "url": "piured-engine/js/GameObjects/AnimatedTextures/StepNoteTexture.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/AnimatedTextures/StepNoteTexture.js?v=0.8.249",
       "bytes": 2768,
       "hash": "bc1838b1a7a1079d8f95191eeda532f3f48c29e672ed4c83a73e791b31250a2c"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Beat2Speed.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Beat2Speed.js?v=0.8.249",
       "bytes": 3492,
       "hash": "4a58e45d9a821884e9a171db15681bffcc298122a86031f4bef6d62a29461dcd"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/BeatManager.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/BeatManager.js?v=0.8.249",
       "bytes": 7814,
       "hash": "472f80af244eb1f6ac3ba62993a0b2c3f6e535dae44d73505714ea449354222e"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Curve.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Curve.js?v=0.8.249",
       "bytes": 5694,
       "hash": "46dd225856e075c8afd8b7805e081e736a7903828d1693e767cd190485367d4e"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Interval.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Interval.js?v=0.8.249",
       "bytes": 2897,
       "hash": "ffd6bf720e541c2f77e8d5d21c3e49fc756f132644b94bd489965e542499fbb0"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Point.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Point.js?v=0.8.249",
       "bytes": 1248,
       "hash": "25d27bf9c680659227cb66653b5351b3f20d36b3c4b71d7e1330df09b8534edd"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Second2Beat.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Second2Beat.js?v=0.8.249",
       "bytes": 2224,
       "hash": "988146f95b7da7a8ddde679a9ef788535af2dc071a59e28f9131faca05aff623"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/Second2Displacement.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/Second2Displacement.js?v=0.8.249",
       "bytes": 4108,
       "hash": "909e5479d6d5691efbc8ad6d6c8f0be29109d6728b1b9f88a543f33a9d8c2263"
     },
     {
-      "url": "piured-engine/js/GameObjects/BeatManager/SongTime2Second.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/BeatManager/SongTime2Second.js?v=0.8.249",
       "bytes": 4195,
       "hash": "db22ef1da5a0fe3249f32dc584efd9772df425f0f7ad3c8da7fad4bb24b029fe"
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/Explosion.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/FX/Explosion.js?v=0.8.249",
       "bytes": 4164,
       "hash": "6ca166306f1da1bcf6935d748143171e56a5072e4d5001df1903c7e0449d8c60"
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/StepBounce.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/FX/StepBounce.js?v=0.8.249",
       "bytes": 3157,
       "hash": "53b31b0d970dee6a98f99bf095aab7266319caeeac53566e89c59f27c05c9722"
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/Tap.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/FX/Tap.js?v=0.8.249",
       "bytes": 2682,
       "hash": "fcd23e5cd59e3f2998441837a61b576de8407c9573cd391b473d316370af5ac0"
     },
     {
-      "url": "piured-engine/js/GameObjects/FX/WhiteTap.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/FX/WhiteTap.js?v=0.8.249",
       "bytes": 2693,
       "hash": "59795c8cddb400df275621fe0bd75c964505e5453dddb44aef4577b9adf3babf"
     },
     {
-      "url": "piured-engine/js/GameObjects/GameObject.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/GameObject.js?v=0.8.249",
       "bytes": 1163,
       "hash": "09c6d7be2aca78b488e0495de71ebb2e2e3a33503dc48cea107995c2f4cc5840"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/IInput.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/IInput.js?v=0.8.249",
       "bytes": 4386,
       "hash": "06ccdc08a831a375238f95c23befd49645d2a8e340f1ff647cf4876c1b4dd386"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/IPad.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/IPad.js?v=0.8.249",
       "bytes": 2508,
       "hash": "ee1601b03f2ff310392eed1fce707ec06bd0d5ae0ecb6bb794f76209b1ebca43"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/KeyInput.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/KeyInput.js?v=0.8.249",
       "bytes": 4392,
       "hash": "eb5c7ad4ce97a78087d266d32f5654707d92929d3ff399459a58ff83b3643a3e"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/Pad.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/Pad.js?v=0.8.249",
       "bytes": 6973,
       "hash": "6ccd9c3475e4ec9945d2898a58862db8cc7a1056381efc4e8f35525938796ef8"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchInput.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/TouchInput.js?v=0.8.249",
       "bytes": 14841,
       "hash": "9f7a85415ab08190c2b7461fede9f465884b47e2ddead0c969009ebbaa85fa67"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchPad.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/TouchPad.js?v=0.8.249",
       "bytes": 4190,
       "hash": "101dce02242dd097ec369a5039cac6a112ed4835082bde2498619ab447ce7b20"
     },
     {
-      "url": "piured-engine/js/GameObjects/Input/TouchTile.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Input/TouchTile.js?v=0.8.249",
       "bytes": 5285,
       "hash": "f79016a78b7a2acdb2c9bf7748a2ed64aaa7ec798937dda924700a51407f8983"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Banner.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/Banner.js?v=0.8.249",
       "bytes": 3930,
       "hash": "8d7b014a650576e3a13c18935887c487c38023c16014c46eff72e0dab7597ae7"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Combo.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/Combo.js?v=0.8.249",
       "bytes": 3253,
       "hash": "d2e851e4d96eba6b4361cce5eb9d485f7a9197fc7645da9939ebb191781fbb81"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Digit.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/Digit.js?v=0.8.249",
       "bytes": 2914,
       "hash": "eb7cedebbb78868303de7962abe54fe6d277b83d0b2ac72c12e336a2895552dd"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Digits.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/Digits.js?v=0.8.249",
       "bytes": 4235,
       "hash": "7a17096969f752d1c5d0fa8274135cd2a63fa77aaaf037c3f387864b1ebd7559"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/Judgment.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/Judgment.js?v=0.8.249",
       "bytes": 2983,
       "hash": "f6a4667ca84197774fe20d20ab90caf058dd33daae3913a7b4eacea40047ca9b"
     },
     {
-      "url": "piured-engine/js/GameObjects/Judgment/JudgmentScale.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Judgment/JudgmentScale.js?v=0.8.249",
       "bytes": 8841,
       "hash": "c4eab00825416e890322c377a8fb20ddd6cbb65f985cc183cd915060cd56a0fc"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBack.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBack.js?v=0.8.249",
       "bytes": 1778,
       "hash": "e28394503d4b79ee1703614518ce05d6c44a49f7af5178059bce972c97008ebf"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBar.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBar.js?v=0.8.249",
       "bytes": 5495,
       "hash": "526913644631debb56d4ecf4ea53e725fea37e9120de0bb63a287269e7ac3f19"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarElectric.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarElectric.js?v=0.8.249",
       "bytes": 5365,
       "hash": "44a63b3bcee93240fcf1bec0792cded7de781b30fc6846780d927295d97cfa45"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFX.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFX.js?v=0.8.249",
       "bytes": 2127,
       "hash": "77eeee6c714949aa4ff8232f475a0654344a640ac08899d890d765b30883fe4d"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFXRed.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFBarFXRed.js?v=0.8.249",
       "bytes": 2379,
       "hash": "5b0f631045c8cc30a0d1aa7b38ce65891335df86a20c81f51a31f262a5202dec"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFFront.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFFront.js?v=0.8.249",
       "bytes": 1665,
       "hash": "b0cc8e20a94ecf863896a3c813b3ddaddbf6029da2b2d28cca9a95657532c82f"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFPulse.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFPulse.js?v=0.8.249",
       "bytes": 3063,
       "hash": "c22698befd5fbc318949dbe534c85509bd8290f6c86c8fbf69e8fd7f8e6a3d00"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LFTip.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LFTip.js?v=0.8.249",
       "bytes": 1843,
       "hash": "23a6bfab279236141406bae3dd090b752613fd4bea46d697e123b3d8a4aa9da5"
     },
     {
-      "url": "piured-engine/js/GameObjects/LifeBar/LifeBar.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/LifeBar/LifeBar.js?v=0.8.249",
       "bytes": 2813,
       "hash": "ca0f9cc2060f2c292ab37c59d0706e1a4e9e3afd33cc7ad4ffb16398b1154520"
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/IStepQueue.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Sequence/IStepQueue.js?v=0.8.249",
       "bytes": 6109,
       "hash": "e5ff84fdab796c5c42c08570d0e6bc1d9a37da87dfd858b2ba720a1bd909539c"
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/FrameLog.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/FrameLog.js?v=0.8.249",
       "bytes": 2809,
       "hash": "1a6f3976ba26c73c80236f911463598c2e245c28b727ffeddabafe0b341ae005"
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/Id.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Sequence/SeqLog/Id.js?v=0.8.249",
       "bytes": 1070,
       "hash": "91bcdcbfab54140cc95e9226b27d74c0e56108de04c2d04de6fdfcdb05e1b0d3"
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/StepInfo.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Sequence/StepInfo.js?v=0.8.249",
       "bytes": 1336,
       "hash": "6331bd27298705eec850bb809ed594bdfb0ce4b8c0048a29a9d57939a91e04f0"
     },
     {
-      "url": "piured-engine/js/GameObjects/Sequence/StepQueue.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Sequence/StepQueue.js?v=0.8.249",
       "bytes": 18325,
       "hash": "895ae91d2d717779ca50ba0ab6a33d623001f80368e66e7e286a444292ca8cb9"
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Background.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Stage/Background.js?v=0.8.249",
       "bytes": 2612,
       "hash": "af055fd6cb51668bab547f6d7c704e16e4442800b489accf6750aaa686458f38"
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/PlayerStage.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Stage/PlayerStage.js?v=0.8.249",
       "bytes": 13580,
       "hash": "2690e7a7cbe21f997441184c6f23802b77c020c1a4b4eae90f69d707d54f8b86"
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Receptor.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Stage/Receptor.js?v=0.8.249",
       "bytes": 10056,
       "hash": "c0b74d3568ef266319a1aaf8ca2ef76ccd3c9e5c4726c211669d852442721046"
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Stage.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Stage/Stage.js?v=0.8.249",
       "bytes": 5806,
       "hash": "d54cea1faeec4cffc4ace39e899805119e23d780a20b8a4041c2f24bcbd6247e"
     },
     {
-      "url": "piured-engine/js/GameObjects/Stage/Steps.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/Stage/Steps.js?v=0.8.249",
       "bytes": 13226,
       "hash": "a451986f1ca330bcbd533176c3e07dd66a9a9d9a4298ba39a0db2839627b359d"
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/Hold.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/StepNotes/Hold.js?v=0.8.249",
       "bytes": 2183,
       "hash": "ba719e4a13e17348c8577e45da03e34fbc30b6461e8e067213a3a0c094634186"
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/StepHold.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/StepNotes/StepHold.js?v=0.8.249",
       "bytes": 5528,
       "hash": "2734a227d297c00a862a78cc734afba70b7634add465c3c27057bd52e4604166"
     },
     {
-      "url": "piured-engine/js/GameObjects/StepNotes/StepNote.js?v=0.8.248",
+      "url": "piured-engine/js/GameObjects/StepNotes/StepNote.js?v=0.8.249",
       "bytes": 1894,
       "hash": "1376178a7ca6cea73b0023abe28853030fc67cbdb2369fad54dc4a37308acd16"
     },
     {
-      "url": "piured-engine/js/pegjs-ssc-parser/parser/SSCParserClient.js?v=0.8.248",
+      "url": "piured-engine/js/pegjs-ssc-parser/parser/SSCParserClient.js?v=0.8.249",
       "bytes": 51488,
       "hash": "5b6c8043286edb287513ee0867ae239e0b5fe529612d435b7901527bbc0f545f"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/BackgroundGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/BackgroundGeometry.js?v=0.8.249",
       "bytes": 1307,
       "hash": "a5373572e1be23ee6757adf17211de1314aed37043f7543d3f276001767289c6"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/ComboGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/ComboGeometry.js?v=0.8.249",
       "bytes": 1206,
       "hash": "eb1d3394798dcb8156dc2f31120f533c323b53326b741284d044d533e61785bd"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/DigitGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/DigitGeometry.js?v=0.8.249",
       "bytes": 1229,
       "hash": "87bd5ea031b15d91bfd29f46ed1eb579004aef6292a3b65e4d7ad15930fc9a93"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/DLifeBarGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/DLifeBarGeometry.js?v=0.8.249",
       "bytes": 1165,
       "hash": "e435f18ecf2a842411cc99052808d5d386462e122d6988b11a5e1bbb5f851908"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/HoldGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/HoldGeometry.js?v=0.8.249",
       "bytes": 1062,
       "hash": "1649989f729e77a855039e8d4e5077e5b5955f140a9c615ff9de76d5feb75a47"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/JudgmentGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/JudgmentGeometry.js?v=0.8.249",
       "bytes": 1184,
       "hash": "d6d23ee8b85fb1c6c1ee0755ef0da67f984c7666c4d31a669f1edb3ac3eecfad"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/LifeBarGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/LifeBarGeometry.js?v=0.8.249",
       "bytes": 1164,
       "hash": "ff11cf538a373305d585cfba4bebdd505d5721b62b33fbc51e7015c42fce2db2"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/PulseGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/PulseGeometry.js?v=0.8.249",
       "bytes": 1186,
       "hash": "b569f9fbed815fd3c7fd05c18c5fdb1fd721f5317a055b124296d569d3f41a26"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/ReceptorGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/ReceptorGeometry.js?v=0.8.249",
       "bytes": 1185,
       "hash": "75dfde692cadfcae47b4b24d23305a1a92746e12d92fc3fcbeca23d23001995e"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/StepGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/StepGeometry.js?v=0.8.249",
       "bytes": 1162,
       "hash": "5f9bcab404d89b04d1cbbfbdf94a4419d52b8ca4e2be68ae5f252e674d2d9724"
     },
     {
-      "url": "piured-engine/js/Resources/Geometries/TipGeometry.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Geometries/TipGeometry.js?v=0.8.249",
       "bytes": 1160,
       "hash": "91ba0d1445be61dafc2e753716411b114cbab01a0eabd9c83110081318d41852"
     },
     {
-      "url": "piured-engine/js/Resources/Materials/AdditiveMaterial.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Materials/AdditiveMaterial.js?v=0.8.249",
       "bytes": 1948,
       "hash": "d996fa58f716abe99ad95e3d7f1e58e49ba576585779c0f57758f45136b3981d"
     },
     {
-      "url": "piured-engine/js/Resources/Materials/TransparentMaterial.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Materials/TransparentMaterial.js?v=0.8.249",
       "bytes": 1200,
       "hash": "eee6e0990dce3a38f6ecdb06ba07cc4cbe3ed4631fddcc40edbca9da51009b8f"
     },
     {
-      "url": "piured-engine/js/Resources/ResourceManager.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/ResourceManager.js?v=0.8.249",
       "bytes": 21598,
       "hash": "190b8b2bfca6275a800106abe71cb6e9040c56337d6e38e2489c2128969b62f3"
     },
     {
-      "url": "piured-engine/js/Resources/Shaders/BackgroundMaterial.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Shaders/BackgroundMaterial.js?v=0.8.249",
       "bytes": 4133,
       "hash": "fad216e0fd26e094fb0136877485cc1c0c7aa59db369925d74f700535a1c8715"
     },
     {
-      "url": "piured-engine/js/Resources/Shaders/ReceptorMaterial.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Shaders/ReceptorMaterial.js?v=0.8.249",
       "bytes": 1699,
       "hash": "2ad8282720a9932d218a6c9cd6ff9c72923a146cb090ad5f259a9a28e2968d35"
     },
     {
-      "url": "piured-engine/js/Resources/Textures/PNGTexture.js?v=0.8.248",
+      "url": "piured-engine/js/Resources/Textures/PNGTexture.js?v=0.8.249",
       "bytes": 2020,
       "hash": "2b5e3108eeb6d1fa65b82eabd1c567297dd79670538dc0a3fc299560e07cbefa"
     },
     {
-      "url": "piured-engine/js/Song/NoteData.js?v=0.8.248",
+      "url": "piured-engine/js/Song/NoteData.js?v=0.8.249",
       "bytes": 1580,
       "hash": "5ca96be99758d53ec45e6f56aa1a88f37c7d17cbd7578b0c632eaf90def71b06"
     },
     {
-      "url": "piured-engine/js/Song/Song.js?v=0.8.248",
+      "url": "piured-engine/js/Song/Song.js?v=0.8.249",
       "bytes": 12255,
       "hash": "7d09535910ec23817ffc107359a2c26ce41c1183fabf2a26656caba18686682a"
     },
     {
-      "url": "piured-engine/js/Structs/Holds.js?v=0.8.248",
+      "url": "piured-engine/js/Structs/Holds.js?v=0.8.249",
       "bytes": 3308,
       "hash": "a7656e9b1ef09cc47bfa168372fe1d119680a23a4f251f7342d80c73cd0c2f10"
     },
     {
-      "url": "piured-engine/js/Structs/HoldsState.js?v=0.8.248",
+      "url": "piured-engine/js/Structs/HoldsState.js?v=0.8.249",
       "bytes": 2906,
       "hash": "020317f398808dcdea3015a9ccb93b038e1809fb618bb5de2c0eef42214f65fc"
     },
     {
-      "url": "piured-engine/js/Utils/FileReader.js?v=0.8.248",
+      "url": "piured-engine/js/Utils/FileReader.js?v=0.8.249",
       "bytes": 2790,
       "hash": "b3aea4b06199116254fabe5d7cde15fde2be47625446b3448e7aa2bbbe3d9008"
     },
     {
-      "url": "piured-engine/lib/Coordinates.js?v=0.8.248",
+      "url": "piured-engine/lib/Coordinates.js?v=0.8.249",
       "bytes": 5687,
       "hash": "88fdc684034e912f3637c99d3de2f35407c422c368597fc2053d39f7a58c438b"
     },
     {
-      "url": "piured-engine/lib/stats.min.js?v=0.8.248",
+      "url": "piured-engine/lib/stats.min.js?v=0.8.249",
       "bytes": 2267,
       "hash": "5eb606ee732e02895db58c5714629b9221d8e9630d96e374539e337dc9a9f9bf"
     },
     {
-      "url": "piured-engine/lib/three.js?v=0.8.248",
+      "url": "piured-engine/lib/three.js?v=0.8.249",
       "bytes": 1179034,
       "hash": "2e33a6c74f2eb6acb59fde6e6a3a32225a87c0bfaff91cc1688ba02b27cabf41"
     },
     {
-      "url": "piured-engine/lib/tween.min.js?v=0.8.248",
+      "url": "piured-engine/lib/tween.min.js?v=0.8.249",
       "bytes": 4895,
       "hash": "08cd4f59c3e8ea5f608371d3e53f20799ce96c0b81c18e8cb6a705fdfc089e3c"
     },

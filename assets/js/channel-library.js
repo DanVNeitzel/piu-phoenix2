@@ -121,11 +121,11 @@
     const meter = Number(chart.METER);
     return chart.STEPSTYPE === filter.type && (filter.level === '27+' ? meter >= 27 : meter === Number(filter.level));
   }
-  function levelArtwork(filter, level, extension = 'png') {
+  function levelArtwork(filter, level, extension = 'webp') {
     const mode = {'pump-single':'single','pump-double':'double','pump-halfdouble':'halfdouble'}[filter?.type];
     const prefix = mode === 'halfdouble' ? 'half_double' : mode;
     const suffix = level === '27+' ? 'mais_27' : Number.isInteger(Number(level)) && Number(level) >= 1 && Number(level) <= 26 ? String(Number(level)).padStart(2,'0') : null;
-    const format = extension === 'webp' ? 'webp' : 'png';
+    const format = extension === 'png' ? 'png' : 'webp';
     return mode && suffix ? 'difficulty-zone/' + mode + '/img/' + prefix + '_lv_' + suffix + '.' + format : null;
   }
   function songCount(stage,catalog) {
