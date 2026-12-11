@@ -3127,7 +3127,8 @@ class Engine {
 
     //public
 
-    constructor({ transparentBackground = false } = {}) {
+    constructor({ transparentBackground = false, persistPreferences = true } = {}) {
+        this.persistPreferences = persistPreferences;
 
         this.clock = new THREE.Clock();
 
@@ -8110,7 +8111,7 @@ class JudgmentScale extends GameObject {
         this._lifeBar = lifeBar ;
         this.accuracyMargin = accuracyMargin ;
         this.levelStyle = levelStyle ;
-        localStorage.setItem("last_style", levelStyle);
+        if(engine.persistPreferences !== false)localStorage.setItem("last_style", levelStyle);
         this.levelDifficulty = levelDifficulty ;
         this._judgment = new Judgment(this._resourceManager) ;
         this._frameLog = frameLog ;

@@ -6,7 +6,7 @@ const {version}=JSON.parse(fs.readFileSync(path.join(root,'changelog.json'),'utf
 if(!/^\d+\.\d+\.\d+$/.test(version))throw new Error('Versão inválida no changelog.json.');
 let stale=false;
 require('./build-runtime-bundles.cjs');
-for(const name of ['index.html','localStage.html']){
+for(const name of ['index.html','localStage.html','performance-test.html']){
   const file=path.join(root,name),source=fs.readFileSync(file,'utf8');
   let updated=source.replace(/<(?:script|link)\b[^>]*>/gi,tag=>tag.replace(/\b(src|href)="([^"?#]+\.(?:js|css))(?:\?([^"#]*))?(#[^"]*)?"/gi,
     (match,attr,asset,query,hash)=>{

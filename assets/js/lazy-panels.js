@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const address=new URL(document.currentScript.src),base=new URL('../../',address),version=address.searchParams.get('v');
-  const groups={settings:{css:['assets/app-settings.css'],js:['assets/js/audio-calibration.js','assets/js/app-settings.js','assets/js/local-backup.js','assets/js/offline-downloads-ui.js']},
+  const groups={settings:{css:['assets/app-settings.css'],js:['assets/js/audio-calibration.js','assets/js/app-settings.js','assets/js/performance-test.js','assets/js/local-backup.js','assets/js/offline-downloads-ui.js']},
     players:{css:['assets/player-panels.css'],js:['assets/js/player-panels.js']}};
   const resources=new Map(),loaded=new Set();let revision=0,notice;
   function resource(path,css){

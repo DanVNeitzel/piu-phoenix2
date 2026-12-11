@@ -1,6 +1,6 @@
 /* Explicit offline downloads. Never cache signaling, credentials or player data. */
 'use strict';
-const VERSION='0.8.245';
+const VERSION='0.8.247';
 const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
 const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
 let shellController=null;
@@ -153,8 +153,10 @@ self.addEventListener('fetch',event=>{
     if(requestedVersion&&/^\d+\.\d+\.\d+$/.test(requestedVersion)&&await caches.has(PREFIX+'shell:'+requestedVersion))shellName=PREFIX+'shell:'+requestedVersion;
     const cache=await caches.open(shellName);
     const navigation=request.mode==='navigate';
-    const page=navigation&&local?(address.pathname===BASE.pathname||address.pathname===new URL('index.html',BASE).pathname?url('index.html'):address.pathname===new URL('localStage.html',BASE).pathname?url('localStage.html'):null):null;
-    const cached=local?await cache.match(page||request,{ignoreSearch:!navigation,ignoreVary:true}):null;
+    const page=navigation&&local?(address.pathname===BASE.pathname?url('index.html'):
+      ['index.html','localStage.html','performance-test.html'].find(name=>address.pathname===new URL(name,BASE).pathname)):null;
+    const pageURL=page?url(page):null;
+    const cached=local?await cache.match(pageURL||request,{ignoreSearch:!navigation,ignoreVary:true}):null;
     const differentBuild=requestedVersion&&shellName!==PREFIX+'shell:'+requestedVersion;
     const offline=self.navigator.onLine===false;
     // Interface assets must never wait for indexing hundreds of song caches.

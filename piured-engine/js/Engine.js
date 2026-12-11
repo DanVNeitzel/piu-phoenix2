@@ -179,7 +179,8 @@ class Engine {
 
     //public
 
-    constructor({ transparentBackground = false } = {}) {
+    constructor({ transparentBackground = false, persistPreferences = true } = {}) {
+        this.persistPreferences = persistPreferences;
 
         this.clock = new THREE.Clock();
 
