@@ -1,10 +1,28 @@
 /* Explicit offline downloads. Never cache signaling, credentials or player data. */
 'use strict';
-const VERSION='0.8.242';
+const VERSION='0.8.245';
 const BASE=new URL(self.registration.scope),PREFIX='piu-offline:'+encodeURIComponent(BASE.pathname)+':';
 const SHELL=PREFIX+'shell:'+VERSION,RECORD=new URL('__offline__/record',BASE).href;
 let shellController=null;
 const url=value=>new URL(value,BASE).href;
+if(typeof importScripts==='function')importScripts(url('assets/js/offline-index.js?v='+VERSION));
+function assetKey(value){const address=new URL(value,BASE);address.searchParams.delete('v');return address.href;}
+async function reusableShellFiles(){
+  const files=new Map();
+  for(const name of (await caches.keys()).filter(name=>name.startsWith(PREFIX+'shell:')&&name!==SHELL).reverse()){
+    try{
+      const cache=await caches.open(name),response=await cache.match(url('offline-manifest.json'));
+      if(!response)continue;
+      for(const file of (await response.json()).shell||[]){
+        if(/^[a-f0-9]{64}$/.test(file.hash||'')){
+          const key=assetKey(file.url)+'\n'+file.hash;
+          if(!files.has(key))files.set(key,{cache,address:url(file.url)});
+        }
+      }
+    }catch(_){}
+  }
+  return files;
+}
 async function notify(value){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage(value);}
 self.addEventListener('install',event=>event.waitUntil(prepareShell()));
 async function prepareShell(){
@@ -14,7 +32,7 @@ async function prepareShell(){
     const response=await fetch(url('offline-manifest.json?v='+VERSION),{cache:'no-store',signal:cancellation.signal});
     if(!response.ok)throw new Error('Manifesto indisponível');
     const manifest=await response.json();if(manifest.version!==VERSION)throw new Error('Versões incompatíveis');
-    const cache=await caches.open(SHELL),queue=[...manifest.shell];let done=0;
+    const cache=await caches.open(SHELL),queue=[...manifest.shell],reusable=await reusableShellFiles();let done=0,reused=0;
     const results=await Promise.allSettled(Array.from({length:6},async()=>{
       while(queue.length){
         cancellation.signal.throwIfAborted();
@@ -22,14 +40,17 @@ async function prepareShell(){
         const abort=()=>controller.abort();cancellation.signal.addEventListener('abort',abort,{once:true});
         const timeout=setTimeout(()=>controller.abort(),45000);
         try{
-          const file=await fetch(address,{cache:'reload',signal:controller.signal});
+          const old=reusable.get(assetKey(item.url)+'\n'+item.hash);
+          let file=old?await old.cache.match(old.address):null;
+          if(file)reused++;else file=await fetch(address,{cache:'reload',signal:controller.signal});
           if(!file.ok||file.status!==200)throw new Error('Arquivo indisponível: '+item.url);
           await cache.put(address,file);
         }finally{clearTimeout(timeout);cancellation.signal.removeEventListener('abort',abort);}
-        await notify({type:'piu:offline-progress',version:VERSION,done:++done,total:manifest.shell.length});
+        await notify({type:'piu:offline-progress',version:VERSION,done:++done,total:manifest.shell.length,reused});
       }
     }));
     const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
+    cancellation.signal.throwIfAborted();
     await cache.put(url('offline-manifest.json'),new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
   }catch(error){await caches.delete(SHELL);await notify({type:'piu:offline-error',message:error.message});throw error;}
   finally{if(shellController===cancellation)shellController=null;}
@@ -64,19 +85,37 @@ self.addEventListener('message',event=>{
 async function downloaded(request){
   if(!mediaIndex)mediaIndex=(async()=>{
     const index=new Map();
-    const queue=(await caches.keys()).filter(name=>name.startsWith(PREFIX+'song:')||name.startsWith(PREFIX+'skin:'));
+    const names=(await caches.keys()).filter(name=>name.startsWith(PREFIX+'song:')||name.startsWith(PREFIX+'skin:'));
+    const existing=new Set(names),known=new Set();
+    for(const row of await self.PiuOfflineIndex?.list(PREFIX)||[]){
+      if(!existing.has(row.cacheName)||!Array.isArray(row.files))continue;
+      for(const file of row.files)index.set(file.url,row.cacheName);
+      known.add(row.cacheName);
+    }
+    const queue=names.filter(name=>!known.has(name));
     await Promise.all(Array.from({length:Math.min(12,queue.length)},async()=>{
       while(queue.length){
         const name=queue.shift(),record=await (await caches.open(name)).match(RECORD);
         if(!record)continue;
-        try{for(const file of (await record.json()).files||[])index.set(file.url,name);}catch(_){}
+        try{
+          const data=await record.json();
+          for(const file of data.files||[])index.set(file.url,name);
+          await self.PiuOfflineIndex?.put({...data,cacheName:name,kind:name.startsWith(PREFIX+'skin:')?'skin':'song'});
+        }catch(_){}
       }
     }));
     return index;
   })();
   const address=new URL(request.url);address.search='';
   const index=await mediaIndex,name=index.get(request.url)||index.get(address.href);
-  if(name)return (await caches.open(name)).match(request,{ignoreSearch:true,ignoreVary:true});
+  if(name){
+    const cache=await caches.open(name),response=await cache.match(request,{ignoreSearch:true,ignoreVary:true});
+    if(response)return response;
+    // Partial eviction must never remain indexed as a complete download.
+    await cache.delete(RECORD);await self.PiuOfflineIndex?.remove(name);
+    for(const [file,owner]of index)if(owner===name)index.delete(file);
+    for(const client of await self.clients.matchAll())client.postMessage({type:'piu:refresh-downloads'});
+  }
 }
 async function rangeResponse(request,response){
   const range=request.headers.get('range');if(!range)return response;

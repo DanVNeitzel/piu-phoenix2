@@ -27,7 +27,7 @@ class ResultReturn(selection.SelectionBrowserTests):
             self.page.set_viewport_size({'width':width,'height':height})
             self.seed_result()
             blocked=[]
-            pattern='**/assets/js/offline-ui.js*'
+            pattern='**/assets/build/selection-ui.js*'
             self.context.route(pattern,lambda route:blocked.append(route))
             self.page.reload(wait_until='commit')
             self.page.wait_for_function('!!document.querySelector(".black_screen")')

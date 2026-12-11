@@ -70,10 +70,6 @@ class Hold extends GameObject {
 
     }
 
-    update(delta) {
-
-    }
-
     get object () {
         return this._mesh;
     }

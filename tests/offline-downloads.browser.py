@@ -1,6 +1,7 @@
 """Real service worker/cache tests: python tests/offline-downloads.browser.py."""
 import importlib.util
 import json
+import hashlib
 from pathlib import Path
 import unittest
 from functools import partial
@@ -42,6 +43,14 @@ def offline_get(self):
     elif release and path in ['/offline-manifest.json','/sw.js','/index.html','/localStage.html']:
         original=json.loads((fixture.ROOT/'changelog.json').read_text(encoding='utf-8'))['version']
         content=(fixture.ROOT/path.lstrip('/')).read_text(encoding='utf-8').replace(original,release)
+        if path=='/offline-manifest.json':
+            manifest=json.loads(content)
+            for item in manifest['shell']:
+                source=item['url'].split('?')[0]
+                if source in ['index.html','localStage.html']:
+                    body=(fixture.ROOT/source).read_text(encoding='utf-8').replace(original,release).encode('utf-8')
+                    item['hash']=hashlib.sha256(body).hexdigest()
+            content=json.dumps(manifest)
         self.send(content,'application/json' if path.endswith('.json') else 'application/javascript' if path.endswith('.js') else 'text/html')
     elif getattr(self.server,'broken_audio',False) and path.endswith('Test1.wav'):
         self.send_error(503)
