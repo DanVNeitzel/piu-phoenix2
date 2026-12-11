@@ -1,7 +1,14 @@
 {
-  "version": "0.8.247",
+  "version": "0.8.248",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Alinhamento dos blocos de configurações",
+      "items": [
+        "Blocos de uma mesma linha passam a ter a mesma altura e o teclado ocupa a próxima posição disponível, eliminando a coluna vazia ao lado do fundo da interface.",
+        "Teste de desempenho ocupa uma linha completa, evitando um grande espaço vazio ao lado dos resultados; layout de uma coluna preservado no celular."
+      ]
+    },
     {
       "category": "Correção do carregamento do teste de desempenho",
       "items": [
