@@ -118,5 +118,9 @@
     "piured-engine/js/GameObjects/Sequence/SeqLog/Id.js",
     "piured-engine/js/GameObjects/Sequence/SeqLog/FrameLog.js",
     "Demo/BrowserInput.js"
+  ],
+  "performance-scene": [
+    "assets/js/performance-metrics.js",
+    "assets/js/performance-scene.js"
   ]
 }

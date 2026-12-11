@@ -43,7 +43,7 @@ class JudgmentScale extends GameObject {
         this._lifeBar = lifeBar ;
         this.accuracyMargin = accuracyMargin ;
         this.levelStyle = levelStyle ;
-        localStorage.setItem("last_style", levelStyle);
+        if(engine.persistPreferences !== false)localStorage.setItem("last_style", levelStyle);
         this.levelDifficulty = levelDifficulty ;
         this._judgment = new Judgment(this._resourceManager) ;
         this._frameLog = frameLog ;

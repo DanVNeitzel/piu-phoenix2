@@ -40,14 +40,14 @@ def offline_get(self):
     elif getattr(self.server,'remote_library',None) and path=='/Demo/SongPicker/Utils.js':
         content=(fixture.ROOT/'Demo/SongPicker/Utils.js').read_text(encoding='utf-8').replace('https://danvneitzel.github.io/piu-songs/',self.server.remote_library+'/piu-songs/')
         self.send(content,'application/javascript')
-    elif release and path in ['/offline-manifest.json','/sw.js','/index.html','/localStage.html']:
+    elif release and path in ['/offline-manifest.json','/sw.js','/index.html','/localStage.html','/performance-test.html']:
         original=json.loads((fixture.ROOT/'changelog.json').read_text(encoding='utf-8'))['version']
         content=(fixture.ROOT/path.lstrip('/')).read_text(encoding='utf-8').replace(original,release)
         if path=='/offline-manifest.json':
             manifest=json.loads(content)
             for item in manifest['shell']:
                 source=item['url'].split('?')[0]
-                if source in ['index.html','localStage.html']:
+                if source in ['index.html','localStage.html','performance-test.html']:
                     body=(fixture.ROOT/source).read_text(encoding='utf-8').replace(original,release).encode('utf-8')
                     item['hash']=hashlib.sha256(body).hexdigest()
             content=json.dumps(manifest)

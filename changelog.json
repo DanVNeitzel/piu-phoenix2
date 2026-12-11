@@ -1,7 +1,23 @@
 {
-  "version": "0.8.245",
+  "version": "0.8.247",
   "date": "2026-12-10",
   "updates": [
+    {
+      "category": "Correção do carregamento do teste de desempenho",
+      "items": [
+        "Cálculos de FPS e execução da cena passam a ser entregues no mesmo bundle, evitando a falha PiuPerformanceMetrics is not defined quando a dependência separada não é carregada.",
+        "Validação do teste com o arquivo antigo de métricas bloqueado e execução offline com a interface atualizada."
+      ]
+    },
+    {
+      "category": "Teste de desempenho nas configurações",
+      "items": [
+        "Novo teste com uma cena Double PHOENIX 2, notas, holds e efeitos reais do motor; mede FPS ao vivo após aquecimento e apresenta média, FPS nas quedas de 1%, frames lentos e resolução.",
+        "Avaliação de fluidez boa, moderada ou limitada para a cena testada, sem alterar preferências, histórico ou recordes do jogador.",
+        "Teste pode ser cancelado, interrompe a medição quando a tela deixa de estar visível ou muda de tamanho e funciona offline após atualizar a interface.",
+        "Interface do teste disponível em português, inglês e espanhol."
+      ]
+    },
     {
       "category": "Desempenho da gameplay e memória dos resultados",
       "items": [

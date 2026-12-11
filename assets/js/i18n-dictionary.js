@@ -3660,6 +3660,29 @@ Commands reset|Comandos restaurados
 `;
   for(const line of aliases.trim().split('\n')){const [source,target]=line.split('|');dictionary[source]=dictionary[target];}
   // Both legacy source languages resolve to the same canonical row.
+  for(const [pt,en,es] of [
+    ['Teste de desempenho','Performance test','Prueba de rendimiento'],
+    ['Testar desempenho','Test performance','Probar rendimiento'],
+    ['Mede a fluidez com notas e efeitos PHOENIX 2 em Double. São 2 segundos de aquecimento e 10 de medição.','Measures smoothness with PHOENIX 2 notes and effects in Double. Includes 2 seconds of warmup and 10 seconds of measurement.','Mide la fluidez con notas y efectos PHOENIX 2 en Double. Incluye 2 segundos de preparación y 10 de medición.'],
+    ['O resultado estima a fluidez desta cena. Música, BGA, bateria e outros aplicativos podem alterar o desempenho.','The result estimates smoothness in this scene. Music, BGA, battery and other apps may affect performance.','El resultado estima la fluidez de esta escena. Música, BGA, batería y otras aplicaciones pueden afectar el rendimiento.'],
+    ['Cena de teste de desempenho','Performance test scene','Escena de prueba de rendimiento'],
+    ['Carregando cena…','Loading scene…','Cargando escena…'],
+    ['Cancelar teste','Cancel test','Cancelar prueba'],
+    ['Aquecendo…','Warming up…','Preparando…'],
+    ['FPS atual: {0} · {1} s restantes','Current FPS: {0} · {1} s remaining','FPS actual: {0} · {1} s restantes'],
+    ['Teste cancelado.','Test cancelled.','Prueba cancelada.'],
+    ['O módulo de medição não foi carregado. Atualize a interface e tente novamente.','The measurement module did not load. Update the interface and try again.','El módulo de medición no se cargó. Actualiza la interfaz e inténtalo de nuevo.'],
+    ['Não foi possível concluir o teste. Tente novamente.','The test could not finish. Try again.','No se pudo completar la prueba. Inténtalo de nuevo.'],
+    ['Não foi possível concluir o teste: {0}','The test could not finish: {0}','No se pudo completar la prueba: {0}'],
+    ['Teste interrompido. Mantenha a tela visível e na mesma orientação para medir novamente.','Test interrupted. Keep the screen visible and in the same orientation to measure again.','Prueba interrumpida. Mantén la pantalla visible y en la misma orientación para medir de nuevo.'],
+    ['Teste interrompido. Mantenha a tela visível para medir novamente.','Test interrupted. Keep the screen visible to measure again.','Prueba interrumpida. Mantén la pantalla visible para medir de nuevo.'],
+    ['Boa fluidez para esta cena.','Good smoothness for this scene.','Buena fluidez para esta escena.'],
+    ['Fluidez moderada. Pode apresentar quedas durante a partida.','Moderate smoothness. Frame drops may occur during play.','Fluidez moderada. Puede haber caídas durante la partida.'],
+    ['Desempenho limitado nesta cena. Feche outros aplicativos e tente novamente.','Limited performance in this scene. Close other apps and try again.','Rendimiento limitado en esta escena. Cierra otras aplicaciones e inténtalo de nuevo.'],
+    ['FPS médio: {0} · FPS nas quedas (1%): {1}','Average FPS: {0} · 1% low FPS: {1}','FPS medio: {0} · FPS en caídas (1%): {1}'],
+    ['Frames acima de 34 ms: {0}% · Resolução: {1} × {2}','Frames above 34 ms: {0}% · Resolution: {1} × {2}','Frames por encima de 34 ms: {0}% · Resolución: {1} × {2}'],
+    ['PHOENIX 2 · Double · efeitos ativos. Estimativa gráfica; músicas e BGAs podem ter desempenho diferente.','PHOENIX 2 · Double · effects enabled. Graphics estimate; songs and BGAs may perform differently.','PHOENIX 2 · Double · efectos activos. Estimación gráfica; las canciones y los BGA pueden rendir de forma diferente.']
+  ])dictionary[pt]={'pt-BR':pt,en,es};
   for(const entry of Object.values(dictionary))for(const locale of ['en','es'])if(!dictionary[entry[locale]])dictionary[entry[locale]]=entry;
   root.PiuDictionaries=dictionary;
 })(globalThis);
