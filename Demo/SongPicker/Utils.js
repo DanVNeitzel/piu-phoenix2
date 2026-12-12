@@ -23,6 +23,21 @@ const publishedLibrary = resources;
 function libraryUrl(path) { return PiuLibraryMedia.url(path,resources); }
 let songLoadVersion = 0;
 let songLoadController = null;
+let artworkIdle = null;
+function prepareNeighborArtwork(version) {
+  const run=()=>{
+    artworkIdle=null;if(version!==songLoadVersion)return;
+    const cards=[...document.querySelectorAll('#online-song .listSong:not(.wheel-ghost)')];
+    const index=cards.findIndex(card=>card.classList.contains('active'));
+    for(const card of cards.slice(Math.max(0,index-1),index+2)){
+      const image=card.querySelector('img');if(!image)continue;
+      image.loading='eager';image.decoding='async';
+      void image.decode?.().catch(()=>{});
+    }
+  };
+  if(artworkIdle!==null){if(window.cancelIdleCallback)cancelIdleCallback(artworkIdle);else clearTimeout(artworkIdle);}
+  artworkIdle=window.requestIdleCallback?requestIdleCallback(run,{timeout:500}):setTimeout(run,0);
+}
 const chartCache = new Map();
 let channelChartFilter = null;
 const difficultyIndexCache = new Map();
@@ -589,11 +604,13 @@ async function changeOnlineSong(i, preferredChart = null) {
   });
   document.dispatchEvent(new CustomEvent('piu:songchange'));
   try {
-    // Browse immediately; fetch and parse only after the choice has settled briefly.
-    await new Promise(resolve => setTimeout(resolve, 100));
+    prepareNeighborArtwork(version);
+    // Cold choices settle before downloading. A parsed choice is already ready:
+    // no fixed delay or repeat parsing while browsing downloaded/cached songs.
+    const path = chart ? libraryUrl(chart.path) : null;
+    if (!window.PiuChartMetadata?.has(path)) await new Promise(resolve => setTimeout(resolve, 100));
     if (version !== songLoadVersion) return;
     if (!chart) throw new Error('Esta música não possui arquivo SSC.');
-    const path = libraryUrl(chart.path);
     let content = chartCache.get(path);
     if (!content) {
       const response = await fetch(path, {signal:controller.signal});
@@ -601,7 +618,9 @@ async function changeOnlineSong(i, preferredChart = null) {
       content = await response.text(); chartCache.set(path, content);
     }
     if (version !== songLoadVersion) return;
-    discoverLevels(path, content);
+    const metadata = await PiuChartMetadata.load(path, content);
+    if (version !== songLoadVersion) return;
+    discoverLevels(path, content, metadata);
     chartInfoCache.set(path,Promise.resolve(selsong.levels));
     registerCoop(entry,selsong.levels);
     const coopCharts=selsong.levels.map((level,index)=>({level,index})).filter(item=>item.level.COOP);
@@ -724,13 +743,18 @@ function mountSongWindow(i){
   const holder=document.getElementById('online-song'),old=holder.querySelector('.active');
   const oldIndex=old?.dataset.songIndex,oldScreen=old?old.offsetLeft+old.offsetWidth/2-holder.scrollLeft:null;
   const position=songWindow.indices.indexOf(i),nodes=[];
+  const existing=new Map([...holder.querySelectorAll('.listSong:not(.wheel-ghost)')].map(card=>[Number(card.dataset.songIndex),card]));
   for(let offset=-6;offset<=6;offset++){
     const idx=songWindow.indices[(position+offset+songWindow.indices.length)%songWindow.indices.length];
-    const card=songCard(songWindow.stage,idx);card.removeAttribute('data-bs-toggle');
+    const card=existing.get(idx)||songCard(songWindow.stage,idx);card.removeAttribute('data-bs-toggle');
     card.setAttribute('aria-posinset',String(songWindow.indices.indexOf(idx)+1));
     card.setAttribute('aria-setsize',String(songWindow.indices.length));nodes.push(card);
   }
-  holder.replaceChildren(...nodes);
+  const keep=new Set(nodes);
+  for(const card of [...holder.children])if(!keep.has(card))card.remove();
+  // Keep neighboring nodes (and their decoded images, gestures and focus).
+  // Only the newly exposed edge needs a new card on an ordinary arrow press.
+  nodes.forEach((card,index)=>{if(holder.children[index]!==card)holder.insertBefore(card,holder.children[index]||null);});
   if(oldScreen!==null){
     const previous=nodes.find(card=>card.dataset.songIndex===oldIndex);
     if(previous)holder.scrollLeft=previous.offsetLeft+previous.offsetWidth/2-oldScreen;

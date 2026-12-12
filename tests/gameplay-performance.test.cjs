@@ -38,3 +38,22 @@ test('drawing buffer stays within desktop/mobile budgets without changing native
     assert.ok(width*height*ratio*ratio<=(mobile?1920*1080:3840*2160)+.01);
   }
 });
+test('visual preparation waits for textures and compiles before gameplay, with a bounded fallback',async()=>{
+  const ctx=environment();let release,deadline,compiled=0,cleared=0;
+  ctx.PNGTexture=class{constructor(){this.ready=new Promise(resolve=>release=resolve);}};
+  ctx.setTimeout=fn=>{deadline=fn;return 1;};ctx.clearTimeout=()=>cleared++;
+  ctx.compile=()=>compiled++;
+  vm.runInContext(`const visualEngine=Object.create(Engine.prototype);
+    visualEngine.renderer={compile};visualEngine.scene={};visualEngine.camera={};
+    visualEngine.stage={_resourceManager:{_textureDict:{skin:{tap:new PNGTexture()}}}};`,ctx);
+  const ready=vm.runInContext('visualEngine.prepareVisuals()',ctx);
+  assert.equal(compiled,0);release(true);await ready;
+  assert.equal(compiled,1);assert.equal(cleared,1);
+  vm.runInContext('visualEngine.stage._resourceManager._textureDict={missing:new PNGTexture()}',ctx);
+  const missing=vm.runInContext('visualEngine.prepareVisuals()',ctx);
+  deadline();await missing;
+  assert.equal(compiled,2);assert.equal(cleared,2);
+  vm.runInContext('visualEngine.paused=true',ctx);
+  const paused=vm.runInContext('visualEngine.prepareVisuals()',ctx);deadline();await paused;
+  assert.equal(compiled,2);
+});

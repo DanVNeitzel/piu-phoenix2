@@ -28,6 +28,8 @@ class PNGTexture {
         texturePath = globalThis.PiuImageAssets?.resolve(texturePath) || texturePath;
 
         this.clonedTextures = [] ;
+        let finish;
+        this.ready = new Promise(resolve => { finish = resolve; });
         let clonedTexturesLocal = this.clonedTextures ;
         let mapLocal =  new THREE.TextureLoader().load( texturePath ,
             function (){
@@ -37,7 +39,8 @@ class PNGTexture {
                 engine.renderer.initTexture(map) ;
             }
             onLoad?.(mapLocal);
-        }) ;
+            finish(true);
+        }, undefined, () => finish(false)) ;
 
 
         this._map = mapLocal ;

@@ -10,12 +10,26 @@
   const symbols={X:1,x:1,Y:2,y:2,Z:3,z:3};
   const type=note=>typeof note==='object' && note ? note.type : note;
   function analyze(chart){
-    const notes=(chart.NOTES || []).flat(2),players=new Set();
-    notes.forEach(note=>{const player=note?.player || symbols[type(note)];if(player)players.add(player);});
-    if([1,2,3].every(player=>players.has(player)) && notes.some(note=>!note?.player && ['1','2'].includes(type(note))))players.add(4);
+    const players=new Set();let ordinary=false,stepf2=false;
+    const visit=note=>{
+      const kind=type(note),symbol=symbols[kind],player=note?.player || symbol;
+      if(player)players.add(player);
+      if(symbol)stepf2=true;
+      if(!note?.player && (kind==='1'||kind==='2'))ordinary=true;
+    };
+    // SSC measures/rows and the compact summaries have different nesting.
+    // Visit both without allocating a flattened copy of every note.
+    for(const measure of chart.NOTES || []){
+      if(!Array.isArray(measure)){visit(measure);continue;}
+      for(const row of measure){
+        if(Array.isArray(row))for(const note of row)visit(note);
+        else visit(row);
+      }
+    }
+    if([1,2,3].every(player=>players.has(player)) && ordinary)players.add(4);
     const routine=chart.SOURCE_STEPSTYPE==='pump-routine' || chart.STEPSTYPE==='pump-routine';
     if(!routine && !players.size)return null;
-    if(routine && !notes.some(note=>symbols[type(note)]))for(let player=1;player<=Math.max(2,chart.ROUTINE_PLAYERS || 0);player++)players.add(player);
+    if(routine && !stepf2)for(let player=1;player<=Math.max(2,chart.ROUTINE_PLAYERS || 0);player++)players.add(player);
     return {players:[...players].sort((a,b)=>a-b),count:players.size,format:routine?'routine':'stepf2'};
   }
   function owner(note,coop){

@@ -2343,12 +2343,26 @@ a+"px",m=b,r=0);return b},update:function(){l=this.end()}}};
   const symbols={X:1,x:1,Y:2,y:2,Z:3,z:3};
   const type=note=>typeof note==='object' && note ? note.type : note;
   function analyze(chart){
-    const notes=(chart.NOTES || []).flat(2),players=new Set();
-    notes.forEach(note=>{const player=note?.player || symbols[type(note)];if(player)players.add(player);});
-    if([1,2,3].every(player=>players.has(player)) && notes.some(note=>!note?.player && ['1','2'].includes(type(note))))players.add(4);
+    const players=new Set();let ordinary=false,stepf2=false;
+    const visit=note=>{
+      const kind=type(note),symbol=symbols[kind],player=note?.player || symbol;
+      if(player)players.add(player);
+      if(symbol)stepf2=true;
+      if(!note?.player && (kind==='1'||kind==='2'))ordinary=true;
+    };
+    // SSC measures/rows and the compact summaries have different nesting.
+    // Visit both without allocating a flattened copy of every note.
+    for(const measure of chart.NOTES || []){
+      if(!Array.isArray(measure)){visit(measure);continue;}
+      for(const row of measure){
+        if(Array.isArray(row))for(const note of row)visit(note);
+        else visit(row);
+      }
+    }
+    if([1,2,3].every(player=>players.has(player)) && ordinary)players.add(4);
     const routine=chart.SOURCE_STEPSTYPE==='pump-routine' || chart.STEPSTYPE==='pump-routine';
     if(!routine && !players.size)return null;
-    if(routine && !notes.some(note=>symbols[type(note)]))for(let player=1;player<=Math.max(2,chart.ROUTINE_PLAYERS || 0);player++)players.add(player);
+    if(routine && !stepf2)for(let player=1;player<=Math.max(2,chart.ROUTINE_PLAYERS || 0);player++)players.add(player);
     return {players:[...players].sort((a,b)=>a-b),count:players.size,format:routine?'routine':'stepf2'};
   }
   function owner(note,coop){
@@ -3527,6 +3541,23 @@ class Engine {
 
     //private
 
+    async prepareVisuals() {
+        const textures = new Set();
+        const collect = value => {
+            if (value instanceof PNGTexture) textures.add(value);
+            else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+        };
+        collect(this.stage?._resourceManager?._textureDict);
+        // Missing optional art must not hold a match indefinitely. Compile the
+        // first shader programs before starting the audio/render timeline.
+        let timeout;
+        try {
+            await Promise.race([Promise.all([...textures].map(texture => texture.ready)),
+                new Promise(resolve => {timeout = setTimeout(resolve, 3000);})]);
+            if (!this.paused) this.renderer.compile(this.scene, this.camera);
+        } finally {clearTimeout(timeout);}
+    }
+
     performReady() {
         for (var i = 0 ; i < this._readyList.length ; i++ ) {
             this._readyList[i].ready() ;
@@ -4472,6 +4503,8 @@ class PNGTexture {
         texturePath = globalThis.PiuImageAssets?.resolve(texturePath) || texturePath;
 
         this.clonedTextures = [] ;
+        let finish;
+        this.ready = new Promise(resolve => { finish = resolve; });
         let clonedTexturesLocal = this.clonedTextures ;
         let mapLocal =  new THREE.TextureLoader().load( texturePath ,
             function (){
@@ -4481,7 +4514,8 @@ class PNGTexture {
                 engine.renderer.initTexture(map) ;
             }
             onLoad?.(mapLocal);
-        }) ;
+            finish(true);
+        }, undefined, () => finish(false)) ;
 
 
         this._map = mapLocal ;

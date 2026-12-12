@@ -579,6 +579,23 @@ class Engine {
 
     //private
 
+    async prepareVisuals() {
+        const textures = new Set();
+        const collect = value => {
+            if (value instanceof PNGTexture) textures.add(value);
+            else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+        };
+        collect(this.stage?._resourceManager?._textureDict);
+        // Missing optional art must not hold a match indefinitely. Compile the
+        // first shader programs before starting the audio/render timeline.
+        let timeout;
+        try {
+            await Promise.race([Promise.all([...textures].map(texture => texture.ready)),
+                new Promise(resolve => {timeout = setTimeout(resolve, 3000);})]);
+            if (!this.paused) this.renderer.compile(this.scene, this.camera);
+        } finally {clearTimeout(timeout);}
+    }
+
     performReady() {
         for (var i = 0 ; i < this._readyList.length ; i++ ) {
             this._readyList[i].ready() ;

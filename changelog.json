@@ -1,7 +1,17 @@
 {
-  "version": "0.8.251",
+  "version": "0.8.252",
   "date": "2026-12-11",
   "updates": [
+    {
+      "category": "Fluidez da seleção e preparação offline",
+      "items": [
+        "Seleção interpreta os charts em Worker e mantém um cache limitado de metadados, evitando repetir a leitura das notas e a espera fixa ao revisitar músicas.",
+        "Carrossel reaproveita cartões e imagens vizinhas, usa rolagem nativa do navegador e prepara a arte próxima à seleção em períodos livres.",
+        "Gameplay prepara texturas e shaders antes de iniciar a reprodução, com espera limitada para o BGA e os recursos opcionais.",
+        "Modo offline deixa de tentar rede para arquivos ausentes do cache, verificações automáticas de versão e chamadas de matchmaking; favicon passa a integrar a interface baixada.",
+        "Regressões de cache, Worker indisponível, navegação rápida e ausência de rede validadas no Brave."
+      ]
+    },
     {
       "category": "Artes dos níveis de H. Double",
       "items": [

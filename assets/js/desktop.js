@@ -106,10 +106,12 @@
       moveSong(side === 'Left' ? -1 : 1);
     }, true);
   });
-  let centeredSong = null, centerFrame = 0, motionFrame = 0;
+  let centeredSong = null, centerFrame = 0, motionTimer = null;
   function stopWheelMotion() {
-    cancelAnimationFrame(motionFrame);motionFrame=0;
-    byId('online-song').classList.remove('song-wheel-moving');
+    clearTimeout(motionTimer);motionTimer=null;
+    const wheel=byId('online-song');
+    if(wheel.classList.contains('song-wheel-moving'))wheel.scrollTo({left:wheel.scrollLeft,behavior:'instant'});
+    wheel.classList.remove('song-wheel-moving');
   }
   function scheduleCenter(smooth) {
     cancelAnimationFrame(centerFrame);
@@ -119,7 +121,11 @@
     if (!selecting()) return;
     const wheel = byId('online-song'), links = songLinks(), index = activeIndex(links);
     const all = [...wheel.querySelectorAll('.listSong')], position = all.indexOf(links[index]);
-    all.forEach((el, i) => { el.style.setProperty('--tilt', (i < position ? 16 : i > position ? -16 : 0) + 'deg'); el.setAttribute('aria-current', String(i === position)); });
+    all.forEach((el, i) => {
+      const tilt=(i < position ? 16 : i > position ? -16 : 0) + 'deg',current=String(i===position);
+      if(el.style.getPropertyValue('--tilt')!==tilt)el.style.setProperty('--tilt',tilt);
+      if(el.getAttribute('aria-current')!==current)el.setAttribute('aria-current',current);
+    });
     const selected = links[index];
     const previousIndex = links.indexOf(centeredSong);
     // Wrap directly across the ends instead of scrolling past every song.
@@ -129,15 +135,12 @@
     stopWheelMotion();
     if (selected) {
       const target=Math.max(0,Math.min(wheel.scrollWidth-wheel.clientWidth,selected.offsetLeft-(wheel.clientWidth-selected.offsetWidth)/2));
-      const from=wheel.scrollLeft,start=performance.now();
       wheel.classList.add('song-wheel-moving');
-      const move=now=>{
-        const progress=animate?Math.min(1,(now-start)/180):1;
-        wheel.scrollTo({left:from+(target-from)*(1-Math.pow(1-progress,3)),behavior:'instant'});
-        if(progress<1)motionFrame=requestAnimationFrame(move);
-        else {motionFrame=0;wheel.classList.remove('song-wheel-moving');}
-      };
-      move(start);
+      // Native scrolling can run on the compositor instead of repeatedly
+      // reading/writing scroll offsets on the UI thread throughout the motion.
+      wheel.scrollTo({left:target,behavior:animate?'smooth':'instant'});
+      if(animate)motionTimer=setTimeout(()=>{motionTimer=null;wheel.classList.remove('song-wheel-moving');},600);
+      else wheel.classList.remove('song-wheel-moving');
     }
     centeredSong = selected || null;
     const full=window.PiuSongWindow?.current();
@@ -261,6 +264,7 @@
   let scrollingByTouch=false,pointerActive=false,settleTimer=null;
   ['piu:favoritechange','piu:songchange','piu:stagechange'].forEach(name=>document.addEventListener(name,()=>{scrollingByTouch=false;clearTimeout(settleTimer);}));
   const wheel=byId('online-song');
+  wheel.addEventListener('scrollend',()=>{clearTimeout(motionTimer);motionTimer=null;wheel.classList.remove('song-wheel-moving');});
   wheel.addEventListener('pointerdown',event=>{
     if(desktop.matches && event.pointerType!=='touch')return;
     pointerActive=true;scrollingByTouch=true;

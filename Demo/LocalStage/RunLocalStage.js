@@ -272,9 +272,13 @@ try {
         window.PIU_SSC = {path:config.resources + config.sscpath, text:config.sscContent};
         engine = new Engine({transparentBackground:true});
         fpsCounter = PiuGameplayFPS.mount(engine,touchPreview);
+        let visualsReady = null;
         const stageConfig = new StageConfig(config.resources + config.sscpath, config.resources + config.mp3path, config.playback,
             config.offset, config.resourcePath, [config.noteskin], () => {
                 const start = async () => {
+                    if (finished) return;
+                    if (engine.paused) {startWhenReady = start; return;}
+                    await (visualsReady ??= Promise.all([engine.prepareVisuals(),gameplayBga?.ready]));
                     if (finished) return;
                     if (engine.paused) {startWhenReady = start; return;}
                     await engine.song.context.resume();

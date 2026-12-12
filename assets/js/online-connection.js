@@ -12,6 +12,7 @@
   class Connection{
     constructor(url,token=null){this.url=endpoint(url);this.token=token;this.clockOffset=0;this.bestRtt=Infinity;}
     async request(action,data){
+      if(root.navigator?.onLine===false||root.PiuOffline?.onlyDownloaded())throw new Error('Online Matching indisponível no modo offline.');
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7000),start=Date.now();
       try{
         const response=await fetch(this.url+'/api/online/'+action,{method:data===undefined?'GET':'POST',

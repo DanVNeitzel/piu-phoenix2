@@ -11,6 +11,14 @@
     layer.append(video);canvas.before(layer);canvas.classList.add('game-bga-canvas');
     if(engine.stage._bg)engine.stage._bg.object.visible=false;
     let disposed=false,playing=false;
+    let finishReady;
+    const ready=new Promise(resolve=>{
+      let timeout;
+      finishReady=()=>{clearTimeout(timeout);video.removeEventListener('loadeddata',finishReady);video.removeEventListener('error',finishReady);resolve();};
+      video.addEventListener('loadeddata',finishReady);video.addEventListener('error',finishReady);
+      timeout=setTimeout(finishReady,1500);
+      if(video.readyState>=2)finishReady();
+    });
     video.addEventListener('loadeddata',()=>layer.classList.add('is-ready'));
     video.addEventListener('error',()=>layer.classList.remove('is-ready'));
     function pause(){playing=false;video.pause();}
@@ -25,12 +33,12 @@
     }
     function destroy(){
       if(disposed)return;
-      disposed=true;pause();document.removeEventListener('visibilitychange',visibility);
+      disposed=true;finishReady();pause();document.removeEventListener('visibilitychange',visibility);
       video.removeAttribute('src');video.load();layer.remove();canvas.classList.remove('game-bga-canvas');
     }
     document.addEventListener('visibilitychange',visibility);
     resume();
-    return {pause,resume,destroy};
+    return {pause,resume,destroy,ready};
   }
   root.PiuGameplayBga={mount};
 })(globalThis);
