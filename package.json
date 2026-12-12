@@ -1,0 +1,17 @@
+{
+  "name": "piuweb-phoenix-hostinger",
+  "private": true,
+  "version": "0.8.253",
+  "description": "Ferramentas locais para a distribuição PHP com arquivos privados criptografados",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:hostinger": "node scripts/build-hostinger.cjs",
+    "check:release": "node scripts/sync-cache-versions.cjs --check",
+    "test:hostinger": "python tests/hostinger.browser.py"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

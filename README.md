@@ -1,8 +1,10 @@
 # PIUWeb · Phoenix 2
 
-**Versão 0.8.252 · Atualizado em 11/12/2026**
+**Versão 0.8.253 · Atualizado em 11/12/2026**
 
 Simulador de ritmo para navegador com interface inspirada no Pump It Up Phoenix 2, Basic Mode e Full Mode, perfis locais, seleção de músicas e dificuldades e controles por teclado ou toque. Inclui partidas online via WebRTC, BGA em vídeo, conquistas animadas e backup criptografado dos jogadores. O projeto usa a engine **PIURED** para carregar os charts e executar as partidas.
+
+Nesta branch, `npm run build:hostinger` gera uma distribuição PHP separada, com arquivos criptografados fora da pasta pública e chave no servidor. Consulte a [instalação, os limites de proteção e os testes para Hostinger](docs/hostinger-php.md). O conteúdo recebido pelo navegador continua extraível; a variante não promete impedir toda cópia.
 
 ## Preview
 

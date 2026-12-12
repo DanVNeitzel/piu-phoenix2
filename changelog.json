@@ -1,7 +1,16 @@
 {
-  "version": "0.8.252",
+  "version": "0.8.253",
   "date": "2026-12-11",
   "updates": [
+    {
+      "category": "Distribuição PHP para Hostinger",
+      "items": [
+        "Branch de proteção passa a gerar um pacote PHP separado, com arquivos e índice criptografados em AES-256-GCM fora de public_html e chave mantida somente no servidor.",
+        "JavaScript minificado sem sourcemaps e fontes redundantes dos bundles removidos da distribuição, preservando os avisos de licença.",
+        "Entrega PHP mantém URLs, Workers, Service Worker, cache offline e requisições parciais de áudio e vídeo; o manifesto offline recebe os hashes dos arquivos transformados.",
+        "Criptografia protege os arquivos armazenados no servidor; o conteúdo entregue ao navegador e os downloads offline continuam recuperáveis pelo usuário."
+      ]
+    },
     {
       "category": "Fluidez da seleção e preparação offline",
       "items": [

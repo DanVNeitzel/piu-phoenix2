@@ -1,0 +1,6 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+RewriteEngine On
+# Do not put source files or the private package here. Every game URL is virtual.
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L,QSA]
